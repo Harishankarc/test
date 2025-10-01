@@ -85,6 +85,17 @@
 
 @layer components {
   .bg-stats-card-blue {
-    @apply bg-[hsl(210,100%,96.1%)] text-card-foreground;
+    @apply bg-[hsl(210,100%,96.1%)] text-card-foreground transition-colors;
   }
+  .bg-stats-card-blue:hover {
+    @apply bg-[hsl(210,100%,94.1%)];
+  }
+  .bg-stats-card-blue:active {
+    @apply bg-[hsl(224,70%,40%)] text-white;
+  }
+  .bg-stats-card-blue:active .text-muted-foreground,
+  .bg-stats-card-blue:active .font-bold {
+    @apply text-white/90;
+  }
+
 }
