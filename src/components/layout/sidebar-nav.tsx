@@ -28,7 +28,7 @@ export function SidebarNav({ role }: SidebarNavProps) {
         <div className="flex items-center gap-2 p-2">
             <Logo className="size-8 shrink-0 text-sidebar-primary" />
             <div className="flex flex-col">
-                <p className="font-headline text-lg font-semibold text-sidebar-primary">JalSaathi</p>
+                <p className="font-headline text-lg font-semibold text-sidebar-primary">Jala Suraksha</p>
                 <p className="text-xs text-sidebar-foreground/70">Rural Water Supply</p>
             </div>
         </div>
@@ -56,7 +56,7 @@ export function SidebarNav({ role }: SidebarNavProps) {
       <SidebarFooter className='mt-auto'>
         <Separator className="my-2 bg-sidebar-border" />
         <div className="p-4 text-xs text-center text-sidebar-foreground/50">
-          <p>&copy; {new Date().getFullYear()} JalSaathi</p>
+          <p>&copy; {new Date().getFullYear()} Jala Suraksha</p>
         </div>
       </SidebarFooter>
     </>
