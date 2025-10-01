@@ -1,15 +1,10 @@
 'use server';
 
 import { cookies } from 'next/headers';
-import en from '@/locales/en.json';
-import hi from '@/locales/hi.json';
-import ta from '@/locales/ta.json';
-import te from '@/locales/te.json';
-import ml from '@/locales/ml.json';
+import type { Language } from '@/lib/i18n-data';
+import { translations } from '@/lib/i18n-data';
 
 const COOKIE_NAME = 'jalsaathi_lang';
-export const translations = { en, hi, ta, te, ml };
-export type Language = keyof typeof translations;
 
 export async function setLanguage(language: Language) {
   cookies().set(COOKIE_NAME, language, {

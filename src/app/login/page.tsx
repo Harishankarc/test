@@ -9,7 +9,9 @@ import { roles, UserRole } from '@/lib/roles';
 import { ArrowLeft } from 'lucide-react';
 import { LoginForm } from '@/components/auth/login-form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { setLanguage, getLanguage, translations, Language } from '@/lib/i18n';
+import { setLanguage, getLanguage } from '@/lib/i18n';
+import type { Language } from '@/lib/i18n-data';
+import { translations } from '@/lib/i18n-data';
 
 export default function LoginPage() {
   const [selectedRole, setSelectedRole] = useState<UserRole | null>(null);
