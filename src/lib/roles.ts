@@ -12,6 +12,8 @@ import {
   Users,
   Building,
   Siren,
+  FileText,
+  MessageSquare,
 } from 'lucide-react';
 
 export type NavItem = {
@@ -60,7 +62,7 @@ export const roles: Record<
   },
   public_user: {
     name: 'Public User',
-    permissions: ['/leakage-reporting', '/maintenance'],
+    permissions: ['/public/dashboard', '/public/quality', '/public/complaints'],
   }
 };
 
@@ -74,6 +76,10 @@ export const allNavItems: NavItem[] = [
   { path: '/maintenance', title: 'Maintenance', icon: Wrench },
   { path: '/analysis', title: 'Weekly Analysis', icon: BarChart3 },
   { path: '/atlas', title: 'Atlas (GIS)', icon: Map },
+  // Public user specific
+  { path: '/public/dashboard', title: 'Home', icon: LayoutDashboard },
+  { path: '/public/quality', title: 'Water Quality', icon: Droplets },
+  { path: '/public/complaints', title: 'Complaints', icon: MessageSquare },
 ];
 
 export const getNavItemsForRole = (role: UserRole): NavItem[] => {

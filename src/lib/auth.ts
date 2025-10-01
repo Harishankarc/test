@@ -13,7 +13,12 @@ export async function login(role: UserRole) {
     maxAge: 60 * 60 * 24 * 7, // One week
     path: '/',
   });
-  redirect('/dashboard');
+
+  if (role === 'public_user') {
+    redirect('/public/dashboard');
+  } else {
+    redirect('/dashboard');
+  }
 }
 
 export async function logout() {
