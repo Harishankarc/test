@@ -85,13 +85,17 @@
 
 @layer components {
   .bg-stats-card-blue {
-    @apply bg-[hsl(210,100%,96.1%)] text-card-foreground transition-colors;
+    @apply bg-[hsl(224,70%,30%)] text-white transition-colors;
+  }
+  .bg-stats-card-blue .text-muted-foreground,
+  .bg-stats-card-blue .font-bold {
+    @apply text-white/90;
   }
   .bg-stats-card-blue:hover {
-    @apply bg-[hsl(210,100%,94.1%)];
+    @apply bg-[hsl(224,70%,40%)];
   }
   .bg-stats-card-blue:active {
-    @apply bg-[hsl(224,70%,40%)] text-white;
+    @apply bg-[hsl(224,70%,20%)] text-white;
   }
   .bg-stats-card-blue:active .text-muted-foreground,
   .bg-stats-card-blue:active .font-bold {

@@ -49,14 +49,14 @@ export default function DashboardPage() {
           value="Safe"
           icon={Droplets}
           description="Last test: 2 hours ago"
-          className="bg-stats-card-blue [&_.font-bold]:text-green-500"
+          className="bg-stats-card-blue"
         />
         <StatsCard
           title="Active Alerts"
           value={alertData.length.toString()}
           icon={ShieldAlert}
           description={`${alertData.filter(a => a.priority === 'High').length} high priority`}
-          className="bg-stats-card-blue [&_.font-bold]:text-red-500"
+          className="bg-stats-card-blue"
         />
       </div>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
