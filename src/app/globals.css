@@ -6,8 +6,8 @@
   :root {
     --background: 210 40% 96.1%;
     --foreground: 222.2 84% 4.9%;
-    --card: 210 40% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card: 220 70% 30%;
+    --card-foreground: 210 40% 98%;
     --popover: 210 40% 100%;
     --popover-foreground: 222.2 84% 4.9%;
     --primary: 224 100% 59%;
@@ -29,7 +29,7 @@
     --chart-4: 30 80% 55%;
     --chart-5: 280 65% 60%;
     --radius: 0.5rem;
-    --sidebar-background: 210 40% 96.1%;
+    --sidebar-background: 200 100% 90%;
     --sidebar-foreground: 222.2 84% 4.9%;
     --sidebar-primary: 224 100% 59%;
     --sidebar-primary-foreground: 210 40% 98%;
@@ -41,7 +41,7 @@
   .dark {
     --background: 222.2 84% 4.9%;
     --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
+    --card: 220 70% 30%;
     --card-foreground: 210 40% 98%;
     --popover: 222.2 84% 4.9%;
     --popover-foreground: 210 40% 98%;
@@ -63,7 +63,7 @@
     --chart-3: 160 60% 45%;
     --chart-4: 30 80% 55%;
     --chart-5: 280 65% 60%;
-    --sidebar-background: 222.2 84% 4.9%;
+    --sidebar-background: 200 100% 90%;
     --sidebar-foreground: 210 40% 98%;
     --sidebar-primary: 210 40% 98%;
     --sidebar-primary-foreground: 222.2 84% 4.9%;

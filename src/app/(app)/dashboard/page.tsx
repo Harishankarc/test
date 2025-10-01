@@ -35,26 +35,28 @@ export default function DashboardPage() {
           value="45,000 L"
           icon={Waves}
           description="Target: 50,000 L"
+          className="bg-card text-card-foreground"
         />
         <StatsCard
           title="Active Pumps"
           value="2 / 4"
           icon={Power}
           description="1 pump has a fault"
+          className="bg-card text-card-foreground"
         />
         <StatsCard
           title="Water Quality"
           value="Safe"
           icon={Droplets}
           description="Last test: 2 hours ago"
-          className="[&_.font-bold]:text-accent"
+          className="bg-card text-card-foreground [&_.font-bold]:text-green-300"
         />
         <StatsCard
           title="Active Alerts"
           value={alertData.length.toString()}
           icon={ShieldAlert}
           description={`${alertData.filter(a => a.priority === 'High').length} high priority`}
-          className="[&_.font-bold]:text-destructive"
+          className="bg-card text-card-foreground [&_.font-bold]:text-red-400"
         />
       </div>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
