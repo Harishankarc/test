@@ -1,6 +1,7 @@
 
 {
     "welcome_title": "जल सुरक्षा में आपका स्वागत है",
+    "app_subtitle": "ग्रामीण जल आपूर्ति",
     "select_role_prompt": "साइन इन करने के लिए अपनी भूमिका चुनें",
     "select_language_prompt_multi": "Please select your preferred language / कृपया अपनी पसंदीदा भाषा चुनें /<br/> தயவுசெய்து விருப்ப மொழியைத் தேர்ந்தெடுக்கவும் / దయచేసి మీ ఇష్టభాషను ఎంచుకోండి /<br/> ദയവായി നിങ്ങളുടെ ഇഷ്ടഭാഷ തിരഞ്ഞെടുക്കുക",
     "vwsc_name": "VWSC सदस्य / ऑपरेटर",
@@ -22,5 +23,21 @@
     "login_success_title": "सफलता",
     "login_success_desc": "के रूप में लॉग इन किया गया",
     "login_failed_title": "लॉगिन विफल",
-    "login_failed_desc": "एक अप्रत्याशित त्रुटि हुई।"
+    "login_failed_desc": "एक अप्रत्याशित त्रुटि हुई।",
+    "notifications_button": "सूचनाएं",
+    "profile_button": "प्रोफ़ाइल",
+    "logout_button": "लॉग आउट",
+    "logging_out_button": "लॉग आउट हो रहा है...",
+    "nav_dashboard": "डैशबोर्ड",
+    "nav_alerts": "अलर्ट",
+    "nav_pump_status": "पंप स्थिति",
+    "nav_water_level": "जल स्तर",
+    "nav_water_quality": "पानी की गुणवत्ता",
+    "nav_leakage_reporting": "रिसाव रिपोर्टिंग",
+    "nav_maintenance": "रखरखाव",
+    "nav_analysis": "साप्ताहिक विश्लेषण",
+    "nav_atlas": "एटलस (GIS)",
+    "nav_public_home": "होम",
+    "nav_public_quality": "पानी की गुणवत्ता",
+    "nav_public_complaints": "शिकायतें"
 }

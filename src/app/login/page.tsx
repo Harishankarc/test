@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Logo } from '@/components/icons/logo';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -9,20 +9,27 @@ import { roles, UserRole } from '@/lib/roles';
 import { ArrowLeft } from 'lucide-react';
 import { LoginForm } from '@/components/auth/login-form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-
-import en from '@/locales/en.json';
-import hi from '@/locales/hi.json';
-import ta from '@/locales/ta.json';
-import te from '@/locales/te.json';
-import ml from '@/locales/ml.json';
-
-const translations = { en, hi, ta, te, ml };
-
-type Language = keyof typeof translations;
+import { setLanguage, getLanguage, translations, Language } from '@/lib/i18n';
 
 export default function LoginPage() {
   const [selectedRole, setSelectedRole] = useState<UserRole | null>(null);
-  const [language, setLanguage] = useState<Language>('en');
+  const [language, setLanguageState] = useState<Language>('en');
+  const [isPending, startTransition] = React.useTransition();
+
+  useEffect(() => {
+    async function fetchLanguage() {
+      const lang = await getLanguage();
+      setLanguageState(lang);
+    }
+    fetchLanguage();
+  }, []);
+
+  const handleLanguageChange = (value: Language) => {
+    setLanguageState(value);
+    startTransition(async () => {
+      await setLanguage(value);
+    });
+  }
 
   const t = translations[language];
 
@@ -58,7 +65,7 @@ export default function LoginPage() {
       <Card className="w-full max-w-2xl p-6 mb-8">
         <div className="flex flex-col items-center">
             <p className="text-sm text-center text-muted-foreground mb-2" dangerouslySetInnerHTML={{ __html: t['select_language_prompt_multi']}} />
-            <Select value={language} onValueChange={(value) => setLanguage(value as Language)}>
+            <Select value={language} onValueChange={(value) => handleLanguageChange(value as Language)} disabled={isPending}>
               <SelectTrigger className="w-[280px]">
                 <SelectValue placeholder="Select Language" />
               </SelectTrigger>

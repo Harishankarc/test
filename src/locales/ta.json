@@ -1,6 +1,7 @@
 
 {
     "welcome_title": "ஜல சுரக்ஷாவுக்கு வரவேற்கிறோம்",
+    "app_subtitle": "கிராமப்புற நீர் வழங்கல்",
     "select_role_prompt": "உள்நுழைய உங்கள் பங்கைத் தேர்ந்தெடுக்கவும்",
     "select_language_prompt_multi": "Please select your preferred language / कृपया अपनी पसंदीदा भाषा चुनें /<br/> தயவுசெய்து விருப்ப மொழியைத் தேர்ந்தெடுக்கவும் / దయచేసి మీ ఇష్టభాషను ఎంచుకోండి /<br/> ദയവായി നിങ്ങളുടെ ഇഷ്ടഭാഷ തിരഞ്ഞെടുക്കുക",
     "vwsc_name": "VWSC உறுப்பினர் / ஆபரேட்டர்",
@@ -22,5 +23,21 @@
     "login_success_title": "வெற்றி",
     "login_success_desc": "ஆக உள்நுழைந்துள்ளீர்கள்",
     "login_failed_title": "உள்நுழைவு தோல்வியடைந்தது",
-    "login_failed_desc": "எதிர்பாராத பிழை ஏற்பட்டது."
+    "login_failed_desc": "எதிர்பாராத பிழை ஏற்பட்டது.",
+    "notifications_button": "அறிவிப்புகள்",
+    "profile_button": "சுயவிவரம்",
+    "logout_button": "வெளியேறு",
+    "logging_out_button": "வெளியேறுகிறது...",
+    "nav_dashboard": "డాష్బోర్డ్",
+    "nav_alerts": "హెచ్చరికలు",
+    "nav_pump_status": "పంప్ స్థితి",
+    "nav_water_level": "నీటి మట్టం",
+    "nav_water_quality": "నీటి నాణ్యత",
+    "nav_leakage_reporting": "లీకేజ్ రిపోర్టింగ్",
+    "nav_maintenance": "నిర్వహణ",
+    "nav_analysis": "వారపు విశ్లేషణ",
+    "nav_atlas": "అట్లాస్ (GIS)",
+    "nav_public_home": "హోమ్",
+    "nav_public_quality": "నీటి నాణ్యత",
+    "nav_public_complaints": "ఫిర్యాదులు"
 }

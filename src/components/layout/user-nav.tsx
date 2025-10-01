@@ -17,8 +17,15 @@ import { logout } from '@/lib/auth';
 import { LogOut, User } from 'lucide-react';
 import { roles } from '@/lib/roles';
 
+export type UserNavProps = {
+  translations: {
+    profile: string;
+    logout: string;
+    logging_out: string;
+  }
+}
 
-export function UserNav() {
+export function UserNav({ translations }: UserNavProps) {
   const [isPending, startTransition] = React.useTransition();
   // In a real app, you'd get user data from a session context
   const [userRole, setUserRole] = React.useState('');
@@ -82,13 +89,13 @@ export function UserNav() {
         <DropdownMenuGroup>
           <DropdownMenuItem>
             <User className="mr-2 h-4 w-4" />
-            <span>Profile</span>
+            <span>{translations.profile}</span>
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={handleLogout} disabled={isPending}>
           <LogOut className="mr-2 h-4 w-4" />
-          <span>{isPending ? 'Logging out...' : 'Log out'}</span>
+          <span>{isPending ? translations.logging_out : translations.logout}</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

@@ -1,6 +1,7 @@
 
 {
     "welcome_title": "ജല സുരക്ഷയിലേക്ക് സ്വാഗതം",
+    "app_subtitle": "ഗ്രാമീണ ജലവിതരണം",
     "select_role_prompt": "സൈൻ ഇൻ ചെയ്യാൻ നിങ്ങളുടെ പങ്ക് തിരഞ്ഞെടുക്കുക",
     "select_language_prompt_multi": "Please select your preferred language / कृपया अपनी पसंदीदा भाषा चुनें /<br/> தயவுசெய்து விருப்ப மொழியைத் தேர்ந்தெடுக்கவும் / దయచేసి మీ ఇష్టభాషను ఎంచుకోండి /<br/> ദയവായി നിങ്ങളുടെ ഇഷ്ടഭാഷ തിരഞ്ഞെടുക്കുക",
     "vwsc_name": "VWSC അംഗം / ഓപ്പറേറ്റർ",
@@ -22,5 +23,21 @@
     "login_success_title": "വിജയം",
     "login_success_desc": "ആയി ലോഗിൻ ചെയ്തു",
     "login_failed_title": "ലോഗിൻ പരാജയപ്പെട്ടു",
-    "login_failed_desc": "അപ്രതീക്ഷിതമായ ഒരു പിശക് സംഭവിച്ചു."
+    "login_failed_desc": "അപ്രതീക്ഷിതമായ ഒരു പിശക് സംഭവിച്ചു.",
+    "notifications_button": "അറിയിപ്പുകൾ",
+    "profile_button": "പ്രൊഫൈൽ",
+    "logout_button": "ലോഗ് ഔട്ട്",
+    "logging_out_button": "ലോഗ് ഔട്ട് ചെയ്യുന്നു...",
+    "nav_dashboard": "ഡാഷ്ബോർഡ്",
+    "nav_alerts": "അലേർട്ടുകൾ",
+    "nav_pump_status": "പമ്പ് നില",
+    "nav_water_level": "ജലനിരപ്പ്",
+    "nav_water_quality": "ജലത്തിന്റെ ഗുണനിലവാരം",
+    "nav_leakage_reporting": "ചോർച്ച റിപ്പോർട്ടിംഗ്",
+    "nav_maintenance": "പരിപാലനം",
+    "nav_analysis": "പ്രതിവാര വിശകലനം",
+    "nav_atlas": "അറ്റ്ലസ് (GIS)",
+    "nav_public_home": "ഹോം",
+    "nav_public_quality": "ജലത്തിന്റെ ഗുണനിലവാരം",
+    "nav_public_complaints": "പരാതികൾ"
 }

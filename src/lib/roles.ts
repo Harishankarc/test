@@ -20,6 +20,7 @@ export type NavItem = {
   path: string;
   title: string;
   icon: LucideIcon;
+  translationKey: string;
 };
 
 export type UserRole = 'vwsc' | 'gp_head' | 'engineer' | 'public_user';
@@ -67,19 +68,19 @@ export const roles: Record<
 };
 
 export const allNavItems: NavItem[] = [
-  { path: '/dashboard', title: 'Dashboard', icon: LayoutDashboard },
-  { path: '/alerts', title: 'Alerts', icon: Siren },
-  { path: '/pump-status', title: 'Pump Status', icon: Power },
-  { path: '/water-level', title: 'Water Level', icon: Waves },
-  { path: '/water-quality', title: 'Water Quality', icon: Droplets },
-  { path: '/leakage-reporting', title: 'Leakage Reporting', icon: ShieldAlert },
-  { path: '/maintenance', title: 'Maintenance', icon: Wrench },
-  { path: '/analysis', title: 'Weekly Analysis', icon: BarChart3 },
-  { path: '/atlas', title: 'Atlas (GIS)', icon: Map },
+  { path: '/dashboard', title: 'Dashboard', icon: LayoutDashboard, translationKey: 'nav_dashboard' },
+  { path: '/alerts', title: 'Alerts', icon: Siren, translationKey: 'nav_alerts' },
+  { path: '/pump-status', title: 'Pump Status', icon: Power, translationKey: 'nav_pump_status' },
+  { path: '/water-level', title: 'Water Level', icon: Waves, translationKey: 'nav_water_level' },
+  { path: '/water-quality', title: 'Water Quality', icon: Droplets, translationKey: 'nav_water_quality' },
+  { path: '/leakage-reporting', title: 'Leakage Reporting', icon: ShieldAlert, translationKey: 'nav_leakage_reporting' },
+  { path: '/maintenance', title: 'Maintenance', icon: Wrench, translationKey: 'nav_maintenance' },
+  { path: '/analysis', title: 'Weekly Analysis', icon: BarChart3, translationKey: 'nav_analysis' },
+  { path: '/atlas', title: 'Atlas (GIS)', icon: Map, translationKey: 'nav_atlas' },
   // Public user specific
-  { path: '/public/dashboard', title: 'Home', icon: LayoutDashboard },
-  { path: '/public/quality', title: 'Water Quality', icon: Droplets },
-  { path: '/public/complaints', title: 'Complaints', icon: MessageSquare },
+  { path: '/public/dashboard', title: 'Home', icon: LayoutDashboard, translationKey: 'nav_public_home' },
+  { path: '/public/quality', title: 'Water Quality', icon: Droplets, translationKey: 'nav_public_quality' },
+  { path: '/public/complaints', title: 'Complaints', icon: MessageSquare, translationKey: 'nav_public_complaints' },
 ];
 
 export const getNavItemsForRole = (role: UserRole): NavItem[] => {

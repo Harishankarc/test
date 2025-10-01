@@ -1,6 +1,7 @@
 
 {
     "welcome_title": "Welcome to Jala Suraksha",
+    "app_subtitle": "Rural Water Supply",
     "select_role_prompt": "Select your role to sign in",
     "select_language_prompt_multi": "Please select your preferred language / कृपया अपनी पसंदीदा भाषा चुनें /<br/> தயவுசெய்து விருப்ப மொழியைத் தேர்ந்தெடுக்கவும் / దయచేసి మీ ఇష్టభాషను ఎంచుకోండి /<br/> ദയവായി നിങ്ങളുടെ ഇഷ്ടഭാഷ തിരഞ്ഞെടുക്കുക",
     "vwsc_name": "VWSC Member / Operator",
@@ -22,5 +23,21 @@
     "login_success_title": "Success",
     "login_success_desc": "Logged in as",
     "login_failed_title": "Login Failed",
-    "login_failed_desc": "An unexpected error occurred."
+    "login_failed_desc": "An unexpected error occurred.",
+    "notifications_button": "Notifications",
+    "profile_button": "Profile",
+    "logout_button": "Log out",
+    "logging_out_button": "Logging out...",
+    "nav_dashboard": "Dashboard",
+    "nav_alerts": "Alerts",
+    "nav_pump_status": "Pump Status",
+    "nav_water_level": "Water Level",
+    "nav_water_quality": "Water Quality",
+    "nav_leakage_reporting": "Leakage Reporting",
+    "nav_maintenance": "Maintenance",
+    "nav_analysis": "Weekly Analysis",
+    "nav_atlas": "Atlas (GIS)",
+    "nav_public_home": "Home",
+    "nav_public_quality": "Water Quality",
+    "nav_public_complaints": "Complaints"
 }

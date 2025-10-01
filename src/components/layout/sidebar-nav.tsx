@@ -16,9 +16,10 @@ import { Separator } from '../ui/separator';
 
 type SidebarNavProps = {
   role: UserRole;
+  translations: any;
 };
 
-export function SidebarNav({ role }: SidebarNavProps) {
+export function SidebarNav({ role, translations }: SidebarNavProps) {
   const pathname = usePathname();
   const navItems = getNavItemsForRole(role);
 
@@ -29,7 +30,7 @@ export function SidebarNav({ role }: SidebarNavProps) {
             <Logo className="size-8 shrink-0 text-sidebar-primary" />
             <div className="flex flex-col">
                 <p className="font-headline text-lg font-semibold text-sidebar-primary">Jala Suraksha</p>
-                <p className="text-xs text-sidebar-foreground/70">Rural Water Supply</p>
+                <p className="text-xs text-sidebar-foreground/70">{translations['app_subtitle']}</p>
             </div>
         </div>
       </SidebarHeader>
@@ -41,12 +42,12 @@ export function SidebarNav({ role }: SidebarNavProps) {
                 asChild
                 isActive={pathname === item.path}
                 tooltip={{
-                  children: item.title,
+                  children: translations[item.translationKey] || item.title,
                 }}
               >
                 <Link href={item.path}>
                   <item.icon />
-                  <span>{item.title}</span>
+                  <span>{translations[item.translationKey] || item.title}</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
