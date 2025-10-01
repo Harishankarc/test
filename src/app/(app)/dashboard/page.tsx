@@ -36,8 +36,8 @@ export default function DashboardPage() {
           className="[&_.font-bold]:text-destructive"
         />
       </div>
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
-        <Card className="lg:col-span-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
           <CardHeader>
             <CardTitle>Weekly Supply Hours</CardTitle>
             <CardDescription>Total water supply duration for the past 7 days.</CardDescription>
@@ -46,7 +46,7 @@ export default function DashboardPage() {
             <WeeklySupplyChart />
           </CardContent>
         </Card>
-        <Card className="lg:col-span-2">
+        <Card>
           <CardHeader>
             <CardTitle>Tank Water Levels</CardTitle>
             <CardDescription>Live status of main water tanks.</CardDescription>
