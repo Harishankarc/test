@@ -10,9 +10,21 @@ import { ArrowLeft } from 'lucide-react';
 import { LoginForm } from '@/components/auth/login-form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
+import en from '@/locales/en.json';
+import hi from '@/locales/hi.json';
+import ta from '@/locales/ta.json';
+import te from '@/locales/te.json';
+import ml from '@/locales/ml.json';
+
+const translations = { en, hi, ta, te, ml };
+
+type Language = keyof typeof translations;
+
 export default function LoginPage() {
   const [selectedRole, setSelectedRole] = useState<UserRole | null>(null);
-  const [language, setLanguage] = useState('en');
+  const [language, setLanguage] = useState<Language>('en');
+
+  const t = translations[language];
 
   if (selectedRole) {
     return (
@@ -21,14 +33,14 @@ export default function LoginPage() {
             <CardHeader className="relative items-center text-center">
                 <Button variant="ghost" size="icon" className="absolute left-4 top-4" onClick={() => setSelectedRole(null)}>
                     <ArrowLeft />
-                    <span className="sr-only">Back</span>
+                    <span className="sr-only">{t['back_button']}</span>
                 </Button>
                 <Logo className="mb-4 h-12 w-12 text-primary" />
                 <CardTitle className="text-2xl font-headline">Jala Suraksha</CardTitle>
-                <CardDescription>Sign in as {roles[selectedRole].name}</CardDescription>
+                <CardDescription>{t['sign_in_as']} {roles[selectedRole].name}</CardDescription>
             </CardHeader>
             <CardContent>
-                <LoginForm role={selectedRole} />
+                <LoginForm role={selectedRole} translations={t} />
             </CardContent>
         </Card>
       </main>
@@ -39,18 +51,14 @@ export default function LoginPage() {
     <main className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
       <div className="text-center mb-8">
         <Logo className="mb-4 h-14 w-14 text-primary inline-block" />
-        <h1 className="text-3xl font-bold font-headline">Welcome to Jala Suraksha</h1>
-        <p className="text-muted-foreground mt-2">Select your role to sign in</p>
+        <h1 className="text-3xl font-bold font-headline">{t['welcome_title']}</h1>
+        <p className="text-muted-foreground mt-2">{t['select_role_prompt']}</p>
       </div>
 
       <Card className="w-full max-w-2xl p-6 mb-8">
         <div className="flex flex-col items-center">
-            <p className="text-sm text-center text-muted-foreground mb-2">
-                Please select your preferred language / कृपया अपनी पसंदीदा भाषा चुनें /<br/> 
-                தயவுசெய்து விருப்ப மொழியைத் தேர்ந்தெடுக்கவும் / దయచేసి మీ ఇష్టభాషను ఎంచుకోండి /<br/> 
-                ദയവായി നിങ്ങളുടെ ഇഷ്ടഭാഷ തിരഞ്ഞെടുക്കുക
-            </p>
-            <Select value={language} onValueChange={setLanguage}>
+            <p className="text-sm text-center text-muted-foreground mb-2" dangerouslySetInnerHTML={{ __html: t['select_language_prompt_multi']}} />
+            <Select value={language} onValueChange={(value) => setLanguage(value as Language)}>
               <SelectTrigger className="w-[280px]">
                 <SelectValue placeholder="Select Language" />
               </SelectTrigger>
@@ -73,8 +81,8 @@ export default function LoginPage() {
             onClick={() => setSelectedRole(role)}
           >
             <CardHeader>
-              <CardTitle>{roles[role].name}</CardTitle>
-              <CardDescription>Click to sign in as a {roles[role].name}.</CardDescription>
+              <CardTitle>{t[`${role}_name`]}</CardTitle>
+              <CardDescription>{t[`${role}_desc`]}</CardDescription>
             </CardHeader>
           </Card>
         ))}

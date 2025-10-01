@@ -26,7 +26,7 @@ const formSchema = z.object({
   password: z.string().min(1, { message: 'Password is required' }),
 });
 
-export function LoginForm({ role }: { role: UserRole }) {
+export function LoginForm({ role, translations }: { role: UserRole, translations: any }) {
   const [isPending, startTransition] = React.useTransition();
   const { toast } = useToast();
 
@@ -47,13 +47,13 @@ export function LoginForm({ role }: { role: UserRole }) {
       try {
         await login(role);
         toast({
-          title: 'Success',
-          description: `Logged in as ${role}.`,
+          title: translations['login_success_title'],
+          description: `${translations['login_success_desc']} ${role}.`,
         });
       } catch (error) {
         toast({
-          title: 'Login Failed',
-          description: 'An unexpected error occurred.',
+          title: translations['login_failed_title'],
+          description: translations['login_failed_desc'],
           variant: 'destructive',
         });
       }
@@ -68,9 +68,9 @@ export function LoginForm({ role }: { role: UserRole }) {
           name="username"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Username</FormLabel>
+              <FormLabel>{translations['username_label']}</FormLabel>
               <FormControl>
-                <Input placeholder="Enter your username" {...field} disabled={isPending} />
+                <Input placeholder={translations['username_placeholder']} {...field} disabled={isPending} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -81,16 +81,16 @@ export function LoginForm({ role }: { role: UserRole }) {
           name="password"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Password</FormLabel>
+              <FormLabel>{translations['password_label']}</FormLabel>
               <FormControl>
-                <Input type="password" placeholder="Enter your password" {...field} disabled={isPending} />
+                <Input type="password" placeholder={translations['password_placeholder']} {...field} disabled={isPending} />
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
         <Button type="submit" className="w-full" disabled={isPending}>
-          {isPending ? <><Loader2 className="mr-2" /> Signing In...</> : 'Sign In'}
+          {isPending ? <><Loader2 className="mr-2" /> {translations['signing_in_button']}</> : translations['sign_in_button']}
         </Button>
       </form>
     </Form>
