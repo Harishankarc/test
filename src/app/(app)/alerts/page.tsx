@@ -41,10 +41,10 @@ export default function AlertsPage() {
                                       <Icon className="h-6 w-6 text-muted-foreground" />
                                     </div>
                                     <div className="space-y-1">
-                                        <p className="font-medium flex items-center gap-2">
+                                        <div className="font-medium flex items-center gap-2">
                                             {alert.title}
                                             <Badge variant={priorityVariant[alert.priority]}>{alert.priority}</Badge>
-                                        </p>
+                                        </div>
                                         <p className="text-sm text-muted-foreground">{alert.description}</p>
                                         <p className="text-xs text-muted-foreground">{alert.timestamp}</p>
                                     </div>

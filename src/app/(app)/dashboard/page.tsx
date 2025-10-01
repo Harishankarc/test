@@ -92,10 +92,10 @@ export default function DashboardPage() {
                                   <Icon className="h-5 w-5 text-muted-foreground" />
                                 </div>
                                 <div className="space-y-0.5">
-                                    <p className="font-medium text-sm flex items-center gap-2">
+                                    <div className="font-medium text-sm flex items-center gap-2">
                                         {alert.title}
                                         <Badge variant={priorityVariant[alert.priority]}>{alert.priority}</Badge>
-                                    </p>
+                                    </div>
                                     <p className="text-xs text-muted-foreground">{alert.description}</p>
                                 </div>
                                 <p className="text-xs text-muted-foreground justify-self-end">{alert.timestamp}</p>
