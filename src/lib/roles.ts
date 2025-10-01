@@ -1,3 +1,4 @@
+
 import type { LucideIcon } from 'lucide-react';
 import {
   LayoutDashboard,
@@ -18,26 +19,14 @@ export type NavItem = {
   icon: LucideIcon;
 };
 
-export type UserRole = 'operator' | 'vwsc' | 'gp_head' | 'engineer';
+export type UserRole = 'vwsc' | 'gp_head' | 'engineer' | 'public_user';
 
 export const roles: Record<
   UserRole,
   { name: string; permissions: string[] }
 > = {
-  operator: {
-    name: 'Operator / Field Staff',
-    permissions: [
-      '/dashboard',
-      '/pump-status',
-      '/water-level',
-      '/water-quality',
-      '/leakage-reporting',
-      '/maintenance',
-      '/atlas',
-    ],
-  },
   vwsc: {
-    name: 'VWSC Member',
+    name: 'VWSC Member / Operator',
     permissions: [
       '/dashboard',
       '/pump-status',
@@ -66,6 +55,10 @@ export const roles: Record<
     name: 'Block/District Engineer',
     permissions: ['/dashboard', '/analysis', '/atlas'],
   },
+  public_user: {
+    name: 'Public User',
+    permissions: ['/leakage-reporting', '/maintenance'],
+  }
 };
 
 export const allNavItems: NavItem[] = [

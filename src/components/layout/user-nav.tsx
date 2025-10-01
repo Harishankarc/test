@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -26,8 +27,8 @@ export function UserNav() {
     // This is a hacky way to get the cookie on the client.
     // In a real app, use a context provider that gets it from the server layout.
     const role = document.cookie.split('; ').find(row => row.startsWith('jalsaathi_user_role='))?.split('=')[1] || '';
-    setUserRole(role.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase()));
-    setUserName(role === 'gp_head' ? 'Sarpanch' : role === 'vwsc' ? 'VWSC Member' : role === 'engineer' ? 'Engineer' : 'Operator');
+    setUserRole(role.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()));
+    setUserName(role === 'gp_head' ? 'Sarpanch' : role === 'vwsc' ? 'VWSC Member' : role === 'engineer' ? 'Engineer' : 'Public User');
   }, []);
 
 
