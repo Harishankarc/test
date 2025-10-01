@@ -82,3 +82,9 @@
     @apply bg-background text-foreground;
   }
 }
+
+@layer components {
+  .bg-stats-card-blue {
+    @apply bg-[hsl(210,100%,96.1%)] text-card-foreground;
+  }
+}
