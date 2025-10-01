@@ -40,9 +40,6 @@ export default function LoginPage() {
         <h1 className="text-3xl font-bold font-headline">Welcome to Jala Suraksha</h1>
         <p className="text-muted-foreground">Select your role to sign in</p>
       </div>
-      <div className="text-center mb-4 text-sm text-muted-foreground">
-        <p>Select Language / अपनी भाषा चुने / अपनी भाषा निवडा / మూల భాషను ఎంచుకోండి / മലയാളം തിരഞ്ഞെടുക്കുക / மொழி தேர்ந்தெடுக்கவும்</p>
-      </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl">
         {(Object.keys(roles) as UserRole[]).map((role) => (
           <Card 
