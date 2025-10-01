@@ -15,7 +15,8 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { logout } from '@/lib/auth';
 import { LogOut, User } from 'lucide-react';
-import { usePathname } from 'next/navigation'; // This is a client component
+import { roles } from '@/lib/roles';
+
 
 export function UserNav() {
   const [isPending, startTransition] = React.useTransition();
@@ -26,9 +27,29 @@ export function UserNav() {
   React.useEffect(() => {
     // This is a hacky way to get the cookie on the client.
     // In a real app, use a context provider that gets it from the server layout.
-    const role = document.cookie.split('; ').find(row => row.startsWith('jalsaathi_user_role='))?.split('=')[1] || '';
-    setUserRole(role.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()));
-    setUserName(role === 'gp_head' ? 'Sarpanch' : role === 'vwsc' ? 'VWSC Member' : role === 'engineer' ? 'Engineer' : 'Public User');
+    const roleCookie = document.cookie.split('; ').find(row => row.startsWith('jalsaathi_user_role='))?.split('=')[1] || '';
+    
+    if (roleCookie && (roleCookie in roles)) {
+      const roleKey = roleCookie as keyof typeof roles;
+      setUserRole(roles[roleKey].name);
+
+      switch (roleKey) {
+        case 'gp_head':
+          setUserName('Sarpanch');
+          break;
+        case 'vwsc':
+          setUserName('VWSC Member');
+          break;
+        case 'engineer':
+          setUserName('Engineer');
+          break;
+        case 'public_user':
+          setUserName('Public User');
+          break;
+        default:
+          setUserName('User');
+      }
+    }
   }, []);
 
 
