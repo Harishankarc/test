@@ -1,0 +1,81 @@
+export type PumpStatus = {
+  id: string;
+  location: string;
+  status: 'Running' | 'Off' | 'Fault';
+  runningSince: string;
+  lastLog: string;
+  voltage: number;
+  current: number;
+};
+
+export const pumpStatusData: PumpStatus[] = [
+  { id: 'PMP-001', location: 'Main Well', status: 'Running', runningSince: '4h 30m', lastLog: '2 mins ago', voltage: 415, current: 20 },
+  { id: 'PMP-002', location: 'River Intake', status: 'Off', runningSince: 'N/A', lastLog: '1 hour ago', voltage: 0, current: 0 },
+  { id: 'PMP-003', location: 'Borewell 1', status: 'Running', runningSince: '1h 15m', lastLog: '5 mins ago', voltage: 412, current: 18 },
+  { id: 'PMP-004', location: 'Borewell 2', status: 'Fault', runningSince: 'N/A', lastLog: '3 hours ago', voltage: 380, current: 15 },
+];
+
+export type WaterLevel = {
+    id: string;
+    location: string;
+    level: number; // percentage
+    capacity: number; // in liters
+    lastUpdated: string;
+}
+
+export const waterLevelData: WaterLevel[] = [
+    { id: 'TNK-01', location: 'Main OHT', level: 75, capacity: 50000, lastUpdated: '10 mins ago' },
+    { id: 'TNK-02', location: 'Hamlet 1 OHT', level: 90, capacity: 20000, lastUpdated: '5 mins ago' },
+    { id: 'TNK-03', location: 'School Reservoir', level: 40, capacity: 10000, lastUpdated: '1 hour ago' },
+];
+
+export type MaintenanceTask = {
+    id: string;
+    title: string;
+    area: string;
+    status: 'Todo' | 'In Progress' | 'Done';
+    assignedTo: string;
+    reportedOn: string;
+    priority: 'High' | 'Medium' | 'Low';
+}
+
+export const maintenanceTaskData: MaintenanceTask[] = [
+    { id: 'MNT-101', title: 'Leakage near school', area: 'Pipeline D4', status: 'In Progress', assignedTo: 'Ram Singh', reportedOn: '2024-07-28', priority: 'High' },
+    { id: 'MNT-102', title: 'Valve 7 not opening', area: 'Valve Cluster 2', status: 'Todo', assignedTo: 'Unassigned', reportedOn: '2024-07-29', priority: 'Medium' },
+    { id: 'MNT-103', title: 'Pump 2 abnormal noise', area: 'River Intake', status: 'Todo', assignedTo: 'Sita Devi', reportedOn: '2024-07-29', priority: 'High' },
+    { id: 'MNT-104', title: 'Chlorine dosing unit cleaning', area: 'Main OHT', status: 'Done', assignedTo: 'Ram Singh', reportedOn: '2024-07-25', priority: 'Low' },
+];
+
+export const weeklySupplyData = [
+    { day: 'Mon', hours: 7.5 },
+    { day: 'Tue', hours: 8 },
+    { day: 'Wed', hours: 7 },
+    { day: 'Thu', hours: 8.2 },
+    { day: 'Fri', hours: 7.8 },
+    { day: 'Sat', hours: 8.5 },
+    { day: 'Sun', hours: 8.5 },
+];
+
+export const leakageReports = [
+  {
+    location: "Near village school",
+    affectedPopulation: 200,
+    waterLossRate: "50 liters/hour",
+    potentialWaterQualityImpact: "Low risk of contamination, but may cause localized water logging.",
+    gpsCoordinates: "26.8467° N, 80.9462° E"
+  },
+  {
+    location: "Main pipeline to Hamlet B",
+    affectedPopulation: 500,
+    waterLossRate: "200 liters/hour",
+    potentialWaterQualityImpact: "High risk of contamination due to proximity to drainage line. Potential for significant service disruption.",
+    gpsCoordinates: "26.8500° N, 80.9500° E"
+  },
+  {
+    location: "Distribution line, Ward 3",
+    affectedPopulation: 150,
+    waterLossRate: "30 liters/hour",
+    potentialWaterQualityImpact: "Minimal, but causing inconvenience to residents.",
+    gpsCoordinates: "26.8400° N, 80.9400° E"
+  }
+];

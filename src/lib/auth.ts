@@ -1,0 +1,28 @@
+'use server';
+
+import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
+import type { UserRole } from '@/lib/roles';
+
+const COOKIE_NAME = 'jalsaathi_user_role';
+
+export async function login(role: UserRole) {
+  cookies().set(COOKIE_NAME, role, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    maxAge: 60 * 60 * 24 * 7, // One week
+    path: '/',
+  });
+  redirect('/dashboard');
+}
+
+export async function logout() {
+  cookies().delete(COOKIE_NAME);
+  redirect('/login');
+}
+
+export async function getUserRole(): Promise<UserRole | null> {
+  const cookieStore = cookies();
+  const role = cookieStore.get(COOKIE_NAME)?.value;
+  return role ? (role as UserRole) : null;
+}
