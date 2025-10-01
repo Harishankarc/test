@@ -37,17 +37,18 @@ export function SidebarNav({ role }: SidebarNavProps) {
         <SidebarMenu>
           {navItems.map((item) => (
             <SidebarMenuItem key={item.path}>
-              <Link href={item.path} legacyBehavior passHref>
-                <SidebarMenuButton
-                  isActive={pathname === item.path}
-                  tooltip={{
-                    children: item.title,
-                  }}
-                >
+              <SidebarMenuButton
+                asChild
+                isActive={pathname === item.path}
+                tooltip={{
+                  children: item.title,
+                }}
+              >
+                <Link href={item.path}>
                   <item.icon />
                   <span>{item.title}</span>
-                </SidebarMenuButton>
-              </Link>
+                </Link>
+              </SidebarMenuButton>
             </SidebarMenuItem>
           ))}
         </SidebarMenu>
