@@ -66,7 +66,7 @@ export default function LoginPage() {
 
       <Card className="w-full max-w-2xl p-6 mb-8">
         <div className="flex flex-col items-center">
-            <p className="text-sm text-center text-muted-foreground mb-2" dangerouslySetInnerHTML={{ __html: t['select_language_prompt_multi']}} />
+            <p className="text-sm text-center text-foreground font-semibold mb-2" dangerouslySetInnerHTML={{ __html: t['select_language_prompt_multi']}} />
             <Select value={language} onValueChange={(value) => handleLanguageChange(value as Language)} disabled={isPending}>
               <SelectTrigger className="w-[280px]">
                 <SelectValue placeholder="Select Language" />
