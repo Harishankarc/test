@@ -19,15 +19,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <Sidebar>
           <SidebarNav role={userRole} />
         </Sidebar>
-        <SidebarRail />
-        <SidebarInset>
-          <div className="flex h-full flex-col">
+        <div className="flex flex-col w-full">
             <Header />
             <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
               {children}
             </main>
-          </div>
-        </SidebarInset>
+        </div>
       </div>
     </SidebarProvider>
   );
