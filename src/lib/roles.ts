@@ -11,6 +11,7 @@ import {
   BarChart3,
   Users,
   Building,
+  Siren,
 } from 'lucide-react';
 
 export type NavItem = {
@@ -29,6 +30,7 @@ export const roles: Record<
     name: 'VWSC Member / Operator',
     permissions: [
       '/dashboard',
+      '/alerts',
       '/pump-status',
       '/water-level',
       '/water-quality',
@@ -42,6 +44,7 @@ export const roles: Record<
     name: 'Gram Panchayat Head',
     permissions: [
       '/dashboard',
+      '/alerts',
       '/pump-status',
       '/water-level',
       '/water-quality',
@@ -53,7 +56,7 @@ export const roles: Record<
   },
   engineer: {
     name: 'Block/District Engineer',
-    permissions: ['/dashboard', '/analysis', '/atlas'],
+    permissions: ['/dashboard', '/alerts', '/analysis', '/atlas'],
   },
   public_user: {
     name: 'Public User',
@@ -63,6 +66,7 @@ export const roles: Record<
 
 export const allNavItems: NavItem[] = [
   { path: '/dashboard', title: 'Dashboard', icon: LayoutDashboard },
+  { path: '/alerts', title: 'Alerts', icon: Siren },
   { path: '/pump-status', title: 'Pump Status', icon: Power },
   { path: '/water-level', title: 'Water Level', icon: Waves },
   { path: '/water-quality', title: 'Water Quality', icon: Droplets },

@@ -79,3 +79,19 @@ export const leakageReports = [
     gpsCoordinates: "26.8400° N, 80.9400° E"
   }
 ];
+
+export type Alert = {
+  id: string;
+  type: 'Leakage' | 'Water Quality' | 'Pump Fault';
+  priority: 'High' | 'Medium' | 'Low';
+  title: string;
+  description: string;
+  timestamp: string;
+}
+
+export const alertData: Alert[] = [
+    { id: 'A-001', type: 'Leakage', priority: 'High', title: 'Major Leakage Detected', description: 'Significant water loss from main pipeline to Hamlet B.', timestamp: '2 hours ago' },
+    { id: 'A-002', type: 'Pump Fault', priority: 'Medium', title: 'Pump 4 showing fault', description: 'Pump at Borewell 2 is not operational. Voltage is low.', timestamp: '3 hours ago' },
+    { id: 'A-003', type: 'Water Quality', priority: 'High', title: 'High Turbidity at River Intake', description: 'Turbidity at 2.5 NTU, which is above the safe limit.', timestamp: '1 day ago' },
+    { id: 'A-004', type: 'Leakage', priority: 'Low', title: 'Minor Leakage Reported', description: 'Small leak reported in distribution line, Ward 3.', timestamp: '1 day ago' },
+];
