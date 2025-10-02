@@ -1,64 +1,10 @@
 {
-  "entities": {
-    "Asset": {
-      "title": "Asset",
-      "type": "object",
-      "properties": {
-        "assetId": { "type": "string" },
-        "type": {
-          "type": "string",
-          "enum": ["pump", "pipeline", "valve", "tank", "household", "testPoint"]
-        },
-        "name": { "type": "string" },
-        "status": {
-          "type": "string",
-          "enum": ["working", "attention", "faulty"]
-        },
-        "location": {
-          "type": "object",
-          "properties": {
-            "latitude": { "type": "number" },
-            "longitude": { "type": "number" }
-          },
-          "required": ["latitude", "longitude"]
-        },
-        "path": {
-            "type": "array",
-            "items": {
-                "type": "array",
-                "items": { "type": "number" },
-                "minItems": 2,
-                "maxItems": 2
-            }
-        },
-        "lastUpdated": { "type": "string", "format": "date-time" },
-        "details": {
-          "type": "object",
-          "properties": {
-            "pumpRunningHours": { "type": "number" },
-            "flowRate": { "type": "number" },
-            "leakDetected": { "type": "boolean" },
-            "waterQuality": { "type": "string" },
-            "ph": { "type": "number" },
-            "turbidity": { "type": "number" },
-            "chlorine": { "type": "number" },
-            "description": { "type": "string" }
-          }
-        }
-      },
-      "required": ["assetId", "type", "name", "status", "location", "lastUpdated"]
-    }
-  },
+  "entities": {},
   "auth": {
     "providers": [
       "password",
       "anonymous"
     ]
   },
-  "firestore": {
-    "/villages/{villageId}/assets/{assetId}": {
-      "schema": { "$ref": "#/entities/Asset" },
-      "description": "Stores all water supply assets for a specific village."
-    }
-  }
+  "firestore": {}
 }

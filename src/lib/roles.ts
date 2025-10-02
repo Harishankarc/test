@@ -42,7 +42,6 @@ export const roles: Record<
       '/leakage-reporting',
       '/maintenance',
       '/analysis',
-      '/atlas',
     ],
   },
   gp_head: {
@@ -56,12 +55,11 @@ export const roles: Record<
       '/leakage-reporting',
       '/maintenance',
       '/analysis',
-      '/atlas',
     ],
   },
   engineer: {
     name: 'Block/District Engineer',
-    permissions: ['/dashboard', '/alerts', '/analysis', '/atlas'],
+    permissions: ['/dashboard', '/alerts', '/analysis'],
   },
   public_user: {
     name: 'Public User',
@@ -78,7 +76,6 @@ export const allNavItems: NavItem[] = [
   { path: '/leakage-reporting', title: 'Leakage Reporting', icon: ShieldAlert, translationKey: 'nav_leakage_reporting' },
   { path: '/maintenance', title: 'Maintenance', icon: Wrench, translationKey: 'nav_maintenance' },
   { path: '/analysis', title: 'Weekly Analysis', icon: BarChart3, translationKey: 'nav_analysis' },
-  { path: '/atlas', title: 'Atlas (GIS)', icon: Map, translationKey: 'nav_atlas' },
   // Public user specific
   { path: '/home', title: 'Home', icon: Home, translationKey: 'nav_public_home' },
   { path: '/public-alerts', title: 'Alerts', icon: Siren, translationKey: 'nav_public_alerts'},
