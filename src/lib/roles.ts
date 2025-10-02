@@ -15,6 +15,7 @@ import {
   MessageSquare,
   Bot,
   Home,
+  Map,
 } from 'lucide-react';
 
 export type NavItem = {
@@ -41,6 +42,7 @@ export const roles: Record<
       '/leakage-reporting',
       '/maintenance',
       '/analysis',
+      '/atlas',
     ],
   },
   gp_head: {
@@ -54,11 +56,12 @@ export const roles: Record<
       '/leakage-reporting',
       '/maintenance',
       '/analysis',
+      '/atlas',
     ],
   },
   engineer: {
     name: 'Block/District Engineer',
-    permissions: ['/dashboard', '/alerts', '/analysis'],
+    permissions: ['/dashboard', '/alerts', '/analysis', '/atlas'],
   },
   public_user: {
     name: 'Public User',
@@ -68,6 +71,7 @@ export const roles: Record<
 
 export const allNavItems: NavItem[] = [
   { path: '/dashboard', title: 'Dashboard', icon: LayoutDashboard, translationKey: 'nav_dashboard' },
+  { path: '/atlas', title: 'Atlas (GIS)', icon: Map, translationKey: 'nav_atlas' },
   { path: '/alerts', title: 'Alerts', icon: Siren, translationKey: 'nav_alerts' },
   { path: '/pump-status', title: 'Pump Status', icon: Power, translationKey: 'nav_pump_status' },
   { path: '/water-level', title: 'Water Level', icon: Waves, translationKey: 'nav_water_level' },
