@@ -1,3 +1,4 @@
+
 export type PumpStatus = {
   id: string;
   location: string;
@@ -94,4 +95,16 @@ export const alertData: Alert[] = [
     { id: 'A-002', type: 'Pump Fault', priority: 'Medium', title: 'Pump 4 showing fault', description: 'Pump at Borewell 2 is not operational. Voltage is low.', timestamp: '3 hours ago' },
     { id: 'A-003', type: 'Water Quality', priority: 'High', title: 'High Turbidity at River Intake', description: 'Turbidity at 2.5 NTU, which is above the safe limit.', timestamp: '1 day ago' },
     { id: 'A-004', type: 'Leakage', priority: 'Low', title: 'Minor Leakage Reported', description: 'Small leak reported in distribution line, Ward 3.', timestamp: '1 day ago' },
+];
+
+export type SupplyTiming = {
+    area: string;
+    time: string;
+    status: 'Completed' | 'Ongoing' | 'Upcoming';
+};
+  
+export const supplyTimingsData: SupplyTiming[] = [
+    { area: 'Hamlet 1, 2', time: '6:00 AM - 8:00 AM', status: 'Completed' },
+    { area: 'Hamlet 3, 4', time: '8:30 AM - 10:30 AM', status: 'Ongoing' },
+    { area: 'Village Center', time: '5:00 PM - 7:00 PM', status: 'Upcoming' },
 ];

@@ -2,7 +2,16 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { Bot, MessageSquare, Siren } from "lucide-react";
+import { Bot, MessageSquare, Siren, Clock } from "lucide-react";
+import { supplyTimingsData } from "@/lib/placeholder-data";
+import { Badge } from "@/components/ui/badge";
+
+const statusVariant = {
+    'Completed': 'secondary',
+    'Ongoing': 'default',
+    'Upcoming': 'outline',
+} as const;
+
 
 export default function PublicDashboardPage() {
     return (
@@ -36,6 +45,27 @@ export default function PublicDashboardPage() {
                             </Link>
                         </Button>
                     </div>
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                        <Clock className="h-6 w-6 text-primary" />
+                        Today's Water Supply Schedule
+                    </CardTitle>
+                    <CardDescription>Estimated water supply timings for different areas.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    {supplyTimingsData.map((timing, index) => (
+                        <div key={index} className="flex items-center justify-between p-3 rounded-lg bg-secondary/50">
+                            <div>
+                                <p className="font-semibold">{timing.area}</p>
+                                <p className="text-sm text-muted-foreground">{timing.time}</p>
+                            </div>
+                            <Badge variant={statusVariant[timing.status]}>{timing.status}</Badge>
+                        </div>
+                    ))}
                 </CardContent>
             </Card>
         </div>
