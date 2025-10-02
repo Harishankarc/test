@@ -1,25 +1,36 @@
 'use client';
 
-import { useCollection, type WithId } from '@/firebase/firestore/use-collection';
-import { collection, query, where, DocumentData, CollectionReference, Query, Firestore } from 'firebase/firestore';
+import { useCollection } from '@/firebase/firestore/use-collection';
+import { collection } from 'firebase/firestore';
 import { useFirebase, useMemoFirebase, useUser } from '@/firebase';
 
 export interface Asset {
     assetId: string;
-    type: 'pump' | 'pipeline' | 'valve' | 'tank' | 'household' | 'test-point';
+    type: 'pump' | 'pipeline' | 'valve' | 'tank' | 'household' | 'test-point' | 'reservoir';
     name: string;
-    status: 'working' | 'attention' | 'faulty';
+    status: 'working' | 'attention' | 'faulty' | 'on' | 'off';
     location: {
         latitude: number;
         longitude: number;
     };
     lastUpdated: string; // ISO 8601 date string
     details?: {
-        pumpRunningHours?: number;
-        flowRate?: number;
-        leakDetected?: boolean;
-        waterQuality?: string;
+        lengthKm?: number;
+        flowCapacityMLD?: number;
         pressure?: number;
+        capacityLiters?: number;
+        currentWaterLevelPercent?: number;
+        tds?: number;
+        ph?: number;
+        turbidity?: number;
+        flowRate?: number;
+        householdCount?: number;
+        dailyUsageLiters?: number;
+        areaSqKm?: number;
+        storageCapacityML?: number;
+        currentLevelM?: number;
+        pumpingCapacityMLD?: number;
+        powerConsumptionKW?: number;
     };
     nodes?: Array<{
         latitude: number;

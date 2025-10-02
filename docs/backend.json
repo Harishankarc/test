@@ -13,7 +13,7 @@
         "type": {
           "type": "string",
           "description": "The type of the asset.",
-          "enum": ["pump", "pipeline", "valve", "tank", "household", "test-point"]
+          "enum": ["pump", "pipeline", "valve", "tank", "household", "test-point", "reservoir"]
         },
         "name": {
           "type": "string",
@@ -22,7 +22,7 @@
         "status": {
           "type": "string",
           "description": "The current operational status of the asset.",
-          "enum": ["working", "attention", "faulty"]
+          "enum": ["working", "attention", "faulty", "on", "off"]
         },
         "location": {
           "type": "object",
@@ -39,16 +39,27 @@
         "details": {
           "type": "object",
           "properties": {
-            "pumpRunningHours": { "type": "number" },
+            "lengthKm": { "type": "number" },
+            "flowCapacityMLD": { "type": "number" },
+            "pressure": { "type": "number" },
+            "capacityLiters": { "type": "number" },
+            "currentWaterLevelPercent": { "type": "number" },
+            "tds": { "type": "number" },
+            "ph": { "type": "number" },
+            "turbidity": { "type": "number" },
             "flowRate": { "type": "number" },
-            "leakDetected": { "type": "boolean" },
-            "waterQuality": { "type": "string" },
-            "pressure": { "type": "number" }
+            "householdCount": { "type": "number" },
+            "dailyUsageLiters": { "type": "number" },
+            "areaSqKm": { "type": "number" },
+            "storageCapacityML": { "type": "number" },
+            "currentLevelM": { "type": "number" },
+            "pumpingCapacityMLD": { "type": "number" },
+            "powerConsumptionKW": { "type": "number" }
           }
         },
         "nodes": {
           "type": "array",
-          "description": "For pipelines, an array of lat/lng coordinates.",
+          "description": "For pipelines or polygons, an array of lat/lng coordinates.",
           "items": {
             "type": "object",
             "properties": {
