@@ -48,7 +48,12 @@ const sampleData = {
       {
           id: 't1',
           coordinates: [80.648, 16.503] as LngLatLike,
-          description: '<strong>Test Point 1</strong><p>Last Test: 2024-07-29<br/>pH: 7.2</p>'
+          description: '<strong>Test Point 1</strong><p>Last Test: 2024-07-29<br/>pH: 7.2<br/>Turbidity: 0.8 NTU<br/>Chlorine: 0.6 ppm</p>'
+      },
+      {
+          id: 't2',
+          coordinates: [80.656, 16.506] as LngLatLike,
+          description: '<strong>Test Point 2</strong><p>Last Test: 2024-07-29<br/>pH: 7.4<br/>Turbidity: 0.5 NTU<br/>Chlorine: 0.8 ppm</p>'
       }
   ]
 };
@@ -66,7 +71,7 @@ export function Map() {
 
     map.current = new mapboxgl.Map({
       container: mapContainer.current,
-      style: 'mapbox://styles/mapbox/streets-v11',
+      style: 'mapbox://styles/mapbox/streets-v11', // Atlas-style background
       center: [80.65, 16.505], // Centered on the sample data area
       zoom: 13,
     });
@@ -96,7 +101,7 @@ export function Map() {
                 'line-cap': 'round',
             },
             paint: {
-                'line-color': '#2962FF', // Deep blue color
+                'line-color': '#2962FF', // Deep blue color for pipelines
                 'line-width': 3,
             },
         });
@@ -124,8 +129,17 @@ export function Map() {
         });
 
         // --- Add Test Point Markers ---
+        // These markers indicate sensor locations for water quality testing.
         sampleData.testPoints.forEach(point => {
-            new mapboxgl.Marker({ color: '#FFEB3B' }) // Yellow marker
+            const el = document.createElement('div');
+            el.className = 'marker';
+            el.style.backgroundColor = '#FFC107'; // Yellow color for test points
+            el.style.width = '12px';
+            el.style.height = '12px';
+            el.style.borderRadius = '50%';
+            el.style.border = '2px solid white';
+
+            new mapboxgl.Marker(el)
                 .setLngLat(point.coordinates)
                 .setPopup(new mapboxgl.Popup({ offset: 25 }).setHTML(point.description))
                 .addTo(mapInstance);
