@@ -7,7 +7,6 @@ import {
   Droplets,
   ShieldAlert,
   Wrench,
-  Map,
   BarChart3,
   Users,
   Building,
