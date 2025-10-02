@@ -6,32 +6,42 @@ import React, { useRef, useState, useEffect } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, Polyline } from 'react-leaflet';
 import type { LatLngExpression, Map as LeafletMap } from 'leaflet';
 import L from 'leaflet';
-import { usePipelines, usePumpsAndTanks, useTestPoints } from '@/hooks/use-atlas-data';
+import { useAssets } from '@/hooks/use-atlas-data';
+import type { Asset } from '@/hooks/use-atlas-data';
 
 // --- Custom Icon Definitions ---
 const createIcon = (color: string, size: number = 15) => {
     return L.divIcon({
-        html: `<svg width="${size}" height="${size}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="50" fill="${color}" stroke="white" stroke-width="10"/></svg>`,
+        html: `<svg width="${size}" height="${size}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="45" fill="${color}" stroke="white" stroke-width="10"/></svg>`,
         className: 'bg-transparent border-0',
         iconSize: [size, size],
         iconAnchor: [size/2, size/2],
     });
 };
 
-const pumpIconWorking = createIcon('#64DD17', 20);
-const pumpIconFaulty = createIcon('#D32F2F', 20);
-const testPointIcon = createIcon('#FFC107', 15);
+const iconStatusMap = {
+    working: createIcon('#28a745', 20), // Green
+    attention: createIcon('#ffc107', 20), // Yellow
+    faulty: createIcon('#dc3545', 20), // Red
+};
+
+const getIconForAsset = (asset: Asset) => {
+    if (asset.type === 'testPoint') {
+        return iconStatusMap.attention;
+    }
+    return iconStatusMap[asset.status as keyof typeof iconStatusMap] || createIcon('#6c757d', 15); // Default gray
+}
 
 // The actual map component that renders the map and its layers.
-// It is designed to be simple and receive its state from the wrapper.
-function MapComponent() {
-  const { data: pipelines, isLoading: pipelinesLoading } = usePipelines();
-  const { data: pumpsAndTanks, isLoading: pumpsLoading } = usePumpsAndTanks();
-  const { data: testPoints, isLoading: testPointsLoading } = useTestPoints();
+function MapComponent({ villageId }: { villageId: string }) {
+  const { data: assets, isLoading } = useAssets(villageId);
 
-  if (pipelinesLoading || pumpsLoading || testPointsLoading) {
+  if (isLoading) {
     return null; // Don't render layers until data is loaded
   }
+
+  const pipelines = assets?.filter(a => a.type === 'pipeline' && a.path) || [];
+  const markers = assets?.filter(a => a.type !== 'pipeline' && a.location) || [];
 
   return (
     <>
@@ -39,7 +49,7 @@ function MapComponent() {
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
-      {pipelines && pipelines.map(pipeline => (
+      {pipelines.map(pipeline => (
         <Polyline
             key={pipeline.id}
             pathOptions={{ color: '#2962FF', weight: 3 }}
@@ -47,26 +57,23 @@ function MapComponent() {
         />
       ))}
       
-      {pumpsAndTanks && pumpsAndTanks.map(asset => (
+      {markers.map(asset => (
         <Marker 
           key={asset.id} 
-          position={asset.coordinates as LatLngExpression}
-          icon={asset.status === 'working' ? pumpIconWorking : pumpIconFaulty}
+          position={[asset.location.latitude, asset.location.longitude]}
+          icon={getIconForAsset(asset)}
         >
           <Popup>
-            <div dangerouslySetInnerHTML={{ __html: asset.description }} />
-          </Popup>
-        </Marker>
-      ))}
-
-      {testPoints && testPoints.map(point => (
-        <Marker 
-          key={point.id} 
-          position={point.coordinates as LatLngExpression} 
-          icon={testPointIcon}
-        >
-          <Popup>
-             <div dangerouslySetInnerHTML={{ __html: point.description }} />
+            <div className="space-y-1">
+                <h4 className="font-bold text-base">{asset.name}</h4>
+                <p><strong>Type:</strong> <span className="capitalize">{asset.type}</span></p>
+                <p><strong>Status:</strong> <span className="capitalize">{asset.status}</span></p>
+                {asset.details?.flowRate && <p><strong>Flow:</strong> {asset.details.flowRate} L/min</p>}
+                {asset.details?.ph !== undefined && <p><strong>pH:</strong> {asset.details.ph}</p>}
+                {asset.details?.turbidity !== undefined && <p><strong>Turbidity:</strong> {asset.details.turbidity} NTU</p>}
+                {asset.details?.description && <p>{asset.details.description}</p>}
+                <p className="text-xs text-muted-foreground pt-1">Last updated: {new Date(asset.lastUpdated).toLocaleString()}</p>
+            </div>
           </Popup>
         </Marker>
       ))}
@@ -92,7 +99,7 @@ export function Map() {
           style={{ height: '100%', width: '100%' }}
           whenCreated={map => { mapRef.current = map; }}
         >
-          <MapComponent />
+          <MapComponent villageId="village_1" />
         </MapContainer>
       );
     }

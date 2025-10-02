@@ -1,42 +1,48 @@
 'use client';
 
-import { useCollection } from '@/firebase';
+import { useCollection, useFirestore } from '@/firebase';
 import { useMemo } from 'react';
-import { collection, query, CollectionReference, Query, DocumentData } from 'firebase/firestore';
-import { useFirestore } from '@/firebase';
+import { collection, query, DocumentData, Query } from 'firebase/firestore';
 
-// A type guard to check if a value is a CollectionReference
-function isCollectionReference(value: any): value is CollectionReference {
-    return value && typeof value.path === 'string' && typeof value.id === 'string';
+export interface Asset {
+  id: string;
+  assetId: string;
+  type: 'pump' | 'pipeline' | 'valve' | 'tank' | 'household' | 'testPoint';
+  name: string;
+  status: 'working' | 'attention' | 'faulty';
+  location: {
+    latitude: number;
+    longitude: number;
+  };
+  path?: [number, number][];
+  lastUpdated: string;
+  details?: {
+    pumpRunningHours?: number;
+    flowRate?: number;
+    leakDetected?: boolean;
+    waterQuality?: string;
+    ph?: number;
+    turbidity?: number;
+    chlorine?: number;
+    description?: string;
+  };
 }
 
-function useMemoizedCollection(path: string) {
+export function useAssets(villageId: string) {
     const firestore = useFirestore();
     
-    const collectionRef = useMemo(() => {
-        if (!firestore) return null;
-        return collection(firestore, path);
-    }, [firestore, path]);
+    const assetsCollectionRef = useMemo(() => {
+        if (!firestore || !villageId) return null;
+        return collection(firestore, 'villages', villageId, 'assets');
+    }, [firestore, villageId]);
     
-    // This is a workaround to mark the memoized value
     const memoizedQuery = useMemo(() => {
-        if (!collectionRef) return null;
-        const q = query(collectionRef);
+        if (!assetsCollectionRef) return null;
+        const q = query(assetsCollectionRef);
+        // This is a workaround to mark the memoized value for the useCollection hook
         (q as any).__memo = true;
         return q as Query<DocumentData> & { __memo?: boolean };
-    }, [collectionRef]);
+    }, [assetsCollectionRef]);
 
-    return useCollection(memoizedQuery);
-}
-
-export function usePipelines() {
-    return useMemoizedCollection('pipelines');
-}
-
-export function usePumpsAndTanks() {
-    return useMemoizedCollection('pumpsAndTanks');
-}
-
-export function useTestPoints() {
-    return useMemoizedCollection('testPoints');
+    return useCollection<Asset>(memoizedQuery);
 }
