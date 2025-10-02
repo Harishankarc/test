@@ -1,346 +1,49 @@
 {
   "entities": {
     "Pipeline": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Pipeline",
       "type": "object",
-      "description": "Represents a water pipeline segment in the rural water supply system.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the pipeline segment."
-        },
-        "gramPanchayatId": {
-          "type": "string",
-          "description": "Reference to GramPanchayat. (Relationship: GramPanchayat 1:N Pipeline) The ID of the Gram Panchayat to which this pipeline belongs."
-        },
-        "startLatitude": {
-          "type": "number",
-          "description": "Latitude of the pipeline's starting point."
-        },
-        "startLongitude": {
-          "type": "number",
-          "description": "Longitude of the pipeline's starting point."
-        },
-        "endLatitude": {
-          "type": "number",
-          "description": "Latitude of the pipeline's ending point."
-        },
-        "endLongitude": {
-          "type": "number",
-          "description": "Longitude of the pipeline's ending point."
-        },
-        "diameter": {
-          "type": "number",
-          "description": "Diameter of the pipeline in inches or mm."
-        },
-        "material": {
-          "type": "string",
-          "description": "Material of the pipeline (e.g., PVC, steel)."
-        },
-        "installationDate": {
-          "type": "string",
-          "description": "Date when the pipeline was installed.",
-          "format": "date-time"
+        "path": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": { "type": "number" },
+            "minItems": 2,
+            "maxItems": 2
+          }
         }
       },
-      "required": [
-        "id",
-        "gramPanchayatId",
-        "startLatitude",
-        "startLongitude",
-        "endLatitude",
-        "endLongitude"
-      ]
+      "required": ["path"]
     },
-    "PumpStation": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "PumpStation",
+    "PumpAndTank": {
+      "title": "PumpAndTank",
       "type": "object",
-      "description": "Represents a pump station in the rural water supply system.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the pump station."
+        "coordinates": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 2,
+          "maxItems": 2
         },
-        "gramPanchayatId": {
-          "type": "string",
-          "description": "Reference to GramPanchayat. (Relationship: GramPanchayat 1:N PumpStation) The ID of the Gram Panchayat to which this pump station belongs."
-        },
-        "latitude": {
-          "type": "number",
-          "description": "Latitude of the pump station."
-        },
-        "longitude": {
-          "type": "number",
-          "description": "Longitude of the pump station."
-        },
-        "name": {
-          "type": "string",
-          "description": "Name or label of the pump station."
-        },
-        "capacity": {
-          "type": "number",
-          "description": "Pumping capacity of the station (e.g., liters per hour)."
-        },
-        "status": {
-          "type": "string",
-          "description": "Operational status of the pump station (e.g., working, faulty, needs attention)."
-        }
+        "status": { "type": "string", "enum": ["working", "faulty"] },
+        "description": { "type": "string" }
       },
-      "required": [
-        "id",
-        "gramPanchayatId",
-        "latitude",
-        "longitude",
-        "name"
-      ]
+      "required": ["coordinates", "status", "description"]
     },
-    "StorageTank": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "StorageTank",
+    "TestPoint": {
+      "title": "TestPoint",
       "type": "object",
-      "description": "Represents a water storage tank in the rural water supply system.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the storage tank."
+        "coordinates": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 2,
+          "maxItems": 2
         },
-        "gramPanchayatId": {
-          "type": "string",
-          "description": "Reference to GramPanchayat. (Relationship: GramPanchayat 1:N StorageTank) The ID of the Gram Panchayat to which this storage tank belongs."
-        },
-        "latitude": {
-          "type": "number",
-          "description": "Latitude of the storage tank."
-        },
-        "longitude": {
-          "type": "number",
-          "description": "Longitude of the storage tank."
-        },
-        "capacity": {
-          "type": "number",
-          "description": "Storage capacity of the tank (e.g., liters)."
-        },
-        "currentLevel": {
-          "type": "number",
-          "description": "Current water level in the tank (e.g., percentage full)."
-        }
+        "description": { "type": "string" }
       },
-      "required": [
-        "id",
-        "gramPanchayatId",
-        "latitude",
-        "longitude",
-        "capacity"
-      ]
-    },
-    "Household": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Household",
-      "type": "object",
-      "description": "Represents a household connected to the water supply system.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the household."
-        },
-        "gramPanchayatId": {
-          "type": "string",
-          "description": "Reference to GramPanchayat. (Relationship: GramPanchayat 1:N Household) The ID of the Gram Panchayat to which this household belongs."
-        },
-        "latitude": {
-          "type": "number",
-          "description": "Latitude of the household."
-        },
-        "longitude": {
-          "type": "number",
-          "description": "Longitude of the household."
-        },
-        "address": {
-          "type": "string",
-          "description": "Address of the household."
-        },
-        "connectionStatus": {
-          "type": "string",
-          "description": "Status of the water connection (e.g., active, inactive)."
-        }
-      },
-      "required": [
-        "id",
-        "gramPanchayatId",
-        "latitude",
-        "longitude",
-        "address"
-      ]
-    },
-    "LeakageReport": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "LeakageReport",
-      "type": "object",
-      "description": "Represents a reported leakage incident.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the leakage report."
-        },
-        "pipelineId": {
-          "type": "string",
-          "description": "Reference to Pipeline. (Relationship: Pipeline 1:N LeakageReport) The ID of the pipeline where the leakage occurred."
-        },
-        "reporterId": {
-          "type": "string",
-          "description": "Reference to User. (Relationship: User 1:N LeakageReport) The ID of the user who reported the leakage."
-        },
-        "latitude": {
-          "type": "number",
-          "description": "Latitude of the leakage location."
-        },
-        "longitude": {
-          "type": "number",
-          "description": "Longitude of the leakage location."
-        },
-        "reportDate": {
-          "type": "string",
-          "description": "Date when the leakage was reported.",
-          "format": "date-time"
-        },
-        "status": {
-          "type": "string",
-          "description": "Status of the leakage (e.g., reported, under repair, repaired)."
-        },
-        "estimatedWaterLoss": {
-          "type": "number",
-          "description": "Estimated water loss due to the leakage (e.g., liters per hour)."
-        }
-      },
-      "required": [
-        "id",
-        "pipelineId",
-        "reporterId",
-        "latitude",
-        "longitude",
-        "reportDate"
-      ]
-    },
-    "WaterQualityTest": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "WaterQualityTest",
-      "type": "object",
-      "description": "Represents a water quality test result.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the water quality test."
-        },
-        "gramPanchayatId": {
-          "type": "string",
-          "description": "Reference to GramPanchayat. (Relationship: GramPanchayat 1:N WaterQualityTest) The ID of the Gram Panchayat where the test was conducted."
-        },
-        "testDate": {
-          "type": "string",
-          "description": "Date when the water quality test was performed.",
-          "format": "date-time"
-        },
-        "ph": {
-          "type": "number",
-          "description": "pH value of the water sample."
-        },
-        "turbidity": {
-          "type": "number",
-          "description": "Turbidity of the water sample (e.g., NTU)."
-        },
-        "chlorine": {
-          "type": "number",
-          "description": "Chlorine level in the water sample (e.g., ppm)."
-        },
-        "tds": {
-          "type": "number",
-          "description": "Total dissolved solids in the water sample (e.g., ppm)."
-        },
-        "latitude": {
-          "type": "number",
-          "description": "Latitude of the sampling location."
-        },
-        "longitude": {
-          "type": "number",
-          "description": "Longitude of the sampling location."
-        }
-      },
-      "required": [
-        "id",
-        "gramPanchayatId",
-        "testDate",
-        "ph",
-        "turbidity",
-        "chlorine",
-        "tds"
-      ]
-    },
-    "GramPanchayat": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "GramPanchayat",
-      "type": "object",
-      "description": "Represents a Gram Panchayat.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Gram Panchayat."
-        },
-        "name": {
-          "type": "string",
-          "description": "Name of the Gram Panchayat."
-        },
-        "latitude": {
-          "type": "number",
-          "description": "Latitude of the Gram Panchayat center."
-        },
-        "longitude": {
-          "type": "number",
-          "description": "Longitude of the Gram Panchayat center."
-        }
-      },
-      "required": [
-        "id",
-        "name",
-        "latitude",
-        "longitude"
-      ]
-    },
-    "User": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "User",
-      "type": "object",
-      "description": "Represents a user of the application.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the user."
-        },
-        "gramPanchayatId": {
-          "type": "string",
-          "description": "Reference to GramPanchayat. (Relationship: GramPanchayat 1:N User) The ID of the Gram Panchayat to which this user belongs."
-        },
-        "role": {
-          "type": "string",
-          "description": "Role of the user (e.g., Operator, VWSC Member, Gram Panchayat Head)."
-        },
-        "name": {
-          "type": "string",
-          "description": "Name of the user."
-        },
-        "email": {
-          "type": "string",
-          "description": "Email of the user.",
-          "format": "email"
-        }
-      },
-      "required": [
-        "id",
-        "gramPanchayatId",
-        "role",
-        "name"
-      ]
+      "required": ["coordinates", "description"]
     }
   },
   "auth": {
@@ -350,164 +53,17 @@
     ]
   },
   "firestore": {
-    "structure": [
-      {
-        "path": "gramPanchayats/{gramPanchayatId}",
-        "definition": {
-          "entityName": "GramPanchayat",
-          "schema": {
-            "$ref": "#/backend/entities/GramPanchayat"
-          },
-          "description": "Stores information about each Gram Panchayat.",
-          "params": [
-            {
-              "name": "gramPanchayatId",
-              "description": "The unique identifier for the Gram Panchayat."
-            }
-          ]
-        }
-      },
-      {
-        "path": "users/{userId}",
-        "definition": {
-          "entityName": "User",
-          "schema": {
-            "$ref": "#/backend/entities/User"
-          },
-          "description": "Stores user information, including role and Gram Panchayat affiliation. The gramPanchayatId is used for authorization purposes.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier for the user."
-            }
-          ]
-        }
-      },
-      {
-        "path": "gramPanchayats/{gramPanchayatId}/pumpStations/{pumpStationId}",
-        "definition": {
-          "entityName": "PumpStation",
-          "schema": {
-            "$ref": "#/backend/entities/PumpStation"
-          },
-          "description": "Stores information about pump stations. Includes denormalized 'gramPanchayatId' for authorization independence.",
-          "params": [
-            {
-              "name": "gramPanchayatId",
-              "description": "The unique identifier for the Gram Panchayat."
-            },
-            {
-              "name": "pumpStationId",
-              "description": "The unique identifier for the pump station."
-            }
-          ]
-        }
-      },
-      {
-        "path": "gramPanchayats/{gramPanchayatId}/storageTanks/{storageTankId}",
-        "definition": {
-          "entityName": "StorageTank",
-          "schema": {
-            "$ref": "#/backend/entities/StorageTank"
-          },
-          "description": "Stores information about water storage tanks. Includes denormalized 'gramPanchayatId' for authorization independence.",
-          "params": [
-            {
-              "name": "gramPanchayatId",
-              "description": "The unique identifier for the Gram Panchayat."
-            },
-            {
-              "name": "storageTankId",
-              "description": "The unique identifier for the storage tank."
-            }
-          ]
-        }
-      },
-      {
-        "path": "gramPanchayats/{gramPanchayatId}/households/{householdId}",
-        "definition": {
-          "entityName": "Household",
-          "schema": {
-            "$ref": "#/backend/entities/Household"
-          },
-          "description": "Stores information about households connected to the water supply. Includes denormalized 'gramPanchayatId' for authorization independence.",
-          "params": [
-            {
-              "name": "gramPanchayatId",
-              "description": "The unique identifier for the Gram Panchayat."
-            },
-            {
-              "name": "householdId",
-              "description": "The unique identifier for the household."
-            }
-          ]
-        }
-      },
-      {
-        "path": "gramPanchayats/{gramPanchayatId}/pipelines/{pipelineId}",
-        "definition": {
-          "entityName": "Pipeline",
-          "schema": {
-            "$ref": "#/backend/entities/Pipeline"
-          },
-          "description": "Stores information about water pipelines. Includes denormalized 'gramPanchayatId' for authorization independence.",
-          "params": [
-            {
-              "name": "gramPanchayatId",
-              "description": "The unique identifier for the Gram Panchayat."
-            },
-            {
-              "name": "pipelineId",
-              "description": "The unique identifier for the pipeline."
-            }
-          ]
-        }
-      },
-      {
-        "path": "gramPanchayats/{gramPanchayatId}/waterQualityTests/{waterQualityTestId}",
-        "definition": {
-          "entityName": "WaterQualityTest",
-          "schema": {
-            "$ref": "#/backend/entities/WaterQualityTest"
-          },
-          "description": "Stores water quality test results. Includes denormalized 'gramPanchayatId' for authorization independence.",
-          "params": [
-            {
-              "name": "gramPanchayatId",
-              "description": "The unique identifier for the Gram Panchayat."
-            },
-            {
-              "name": "waterQualityTestId",
-              "description": "The unique identifier for the water quality test."
-            }
-          ]
-        }
-      },
-      {
-        "path": "gramPanchayats/{gramPanchayatId}/pipelines/{pipelineId}/leakageReports/{leakageReportId}",
-        "definition": {
-          "entityName": "LeakageReport",
-          "schema": {
-            "$ref": "#/backend/entities/LeakageReport"
-          },
-          "description": "Stores leakage reports associated with specific pipelines. Includes denormalized 'gramPanchayatId' inherited from the parent `gramPanchayats/{gramPanchayatId}` document for authorization independence.",
-          "params": [
-            {
-              "name": "gramPanchayatId",
-              "description": "The unique identifier for the Gram Panchayat."
-            },
-            {
-              "name": "pipelineId",
-              "description": "The unique identifier for the pipeline."
-            },
-            {
-              "name": "leakageReportId",
-              "description": "The unique identifier for the leakage report."
-            }
-          ]
-        }
-      }
-    ],
-    "reasoning": "The Firestore structure is designed to be secure, scalable, and easily debuggable, following the principles of Authorization Independence, Clarity of Intent, and DBAC. It leverages denormalization and structural segregation to simplify security rules and enable secure list operations. The design addresses the requirements for the Rural Water Supply Monitoring app (JalSaathi) by organizing data related to Gram Panchayats, water infrastructure, and user roles. This will enable complex features such as role-based access control, offline data synchronization, and predictive analytics.\n\n**Authorization Independence:**\n\n*   `gramPanchayats/{gramPanchayatId}`: Each document stores information about a specific Gram Panchayat.\n*   `users/{userId}`: Each user document includes `gramPanchayatId` and `role`, enabling role-based access control.\n*   All other entities (PumpStations, StorageTanks, Households, Pipelines, WaterQualityTests) include the `gramPanchayatId` which is denormalized from the parent `gramPanchayats/{gramPanchayatId}` document. This design enables authorization rules to be written without the need for `get()` calls, ensuring that security rules are atomic.\n*   Leakage Reports are stored as a subcollection of the `Pipeline` document, and also contain the `gramPanchayatId` denormalized from the parent document `gramPanchayats/{gramPanchayatId}` to ensure authorization independence.\n\n\n**Structural Segregation:**\n\n*   All documents within a collection share the same security requirements. For example, all `PumpStation` documents have the same authorization needs within a given Gram Panchayat. This simplifies rules by eliminating the need to differentiate access based on document-specific attributes.\n\n**Access Modeling:**\n\n*   Path-based ownership is used for user-related data (`users/{userId}`).\n*   The `GramPanchayat` owns data related to water infrastructure using `gramPanchayats/{gramPanchayatId}/{collection}/{documentId}`.\n\n**QAPs (Rules are not Filters):**\n\n*   The structure enables secure `list` operations by using segregation and including the `gramPanchayatId` in every document. Rules can efficiently filter data based on the user's `gramPanchayatId` and role, ensuring that users can only access data relevant to their Gram Panchayat.\n\n\n**Scalability:**\n\n*   New villages can be easily added by creating new `GramPanchayat` documents and associating infrastructure data with the corresponding `gramPanchayatId`.\n\n**Predictive Insights Layer:**\n\n*   The structure facilitates the creation of a heatmap layer by storing water infrastructure data with geolocation fields and status information. Analysis of this data can highlight zones likely to face shortages or contamination.\n"
+    "/pipelines/{pipelineId}": {
+      "schema": { "$ref": "#/entities/Pipeline" },
+      "description": "Stores the geographical paths of water pipelines."
+    },
+    "/pumpsAndTanks/{pumpId}": {
+      "schema": { "$ref": "#/entities/PumpAndTank" },
+      "description": "Stores data for pump stations and water tanks."
+    },
+    "/testPoints/{pointId}": {
+      "schema": { "$ref": "#/entities/TestPoint" },
+      "description": "Stores data for water quality test points."
+    }
   }
 }
