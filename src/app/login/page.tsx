@@ -68,17 +68,17 @@ export default function LoginPage() {
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-blue-100 to-background p-4">
-      <div className="text-center mb-8">
+      <div className="text-center mb-4">
         <Logo className="mb-4 h-16 w-16 md:h-20 md:w-20 text-primary inline-block" />
         <h1 className="text-3xl md:text-4xl font-bold font-headline text-blue-800">Welcome to Jala Suraksha</h1>
         <p className="text-muted-foreground mt-1 text-base">"Safe Water, Every Drop Matters"</p>
       </div>
 
-      <Card className="w-full max-w-sm p-6 mb-8 shadow-md rounded-xl border border-gray-300 bg-white/50 backdrop-blur-sm">
+      <Card className="w-full max-w-sm p-4 mb-6 shadow-md rounded-xl border border-gray-300 bg-white/50 backdrop-blur-sm">
         <div className="flex flex-col items-center">
-            <p className="text-sm text-center text-muted-foreground mb-4" dangerouslySetInnerHTML={{ __html: t['select_language_prompt_multi']}} />
+            <p className="text-sm text-center text-muted-foreground mb-2">Select Language</p>
             <Select value={language} onValueChange={(value) => handleLanguageChange(value as Language)} disabled={isPending}>
-              <SelectTrigger className="w-full max-w-xs bg-white">
+              <SelectTrigger className="w-full max-w-[200px] bg-white h-9">
                 <SelectValue placeholder="Select Language" />
               </SelectTrigger>
               <SelectContent>
