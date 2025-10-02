@@ -63,7 +63,7 @@ export const roles: Record<
   },
   public_user: {
     name: 'Public User',
-    permissions: ['/public/dashboard', '/public/quality', '/public/complaints', '/public/alerts'],
+    permissions: ['/public/dashboard', '/public-alerts', '/public/quality', '/public/complaints'],
   }
 };
 
@@ -79,7 +79,7 @@ export const allNavItems: NavItem[] = [
   { path: '/atlas', title: 'Atlas (GIS)', icon: Map, translationKey: 'nav_atlas' },
   // Public user specific
   { path: '/public/dashboard', title: 'Home', icon: LayoutDashboard, translationKey: 'nav_public_home' },
-  { path: '/public/alerts', title: 'Alerts', icon: Siren, translationKey: 'nav_public_alerts'},
+  { path: '/public-alerts', title: 'Alerts', icon: Siren, translationKey: 'nav_public_alerts'},
   { path: '/public/quality', title: 'Water Quality', icon: Droplets, translationKey: 'nav_public_quality' },
   { path: '/public/complaints', title: 'Complaints', icon: MessageSquare, translationKey: 'nav_public_complaints' },
 ];
