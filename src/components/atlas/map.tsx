@@ -1,3 +1,4 @@
+
 'use client';
 
 import 'leaflet/dist/leaflet.css';
@@ -24,13 +25,12 @@ const testPointIcon = createIcon('#FFC107', 15);
 // The actual map component that renders the map and its layers.
 // It is designed to be simple and receive its state from the wrapper.
 function MapComponent() {
-  const center: LatLngExpression = [16.505, 80.65];
   const { data: pipelines, isLoading: pipelinesLoading } = usePipelines();
   const { data: pumpsAndTanks, isLoading: pumpsLoading } = usePumpsAndTanks();
   const { data: testPoints, isLoading: testPointsLoading } = useTestPoints();
 
   if (pipelinesLoading || pumpsLoading || testPointsLoading) {
-    return <div>Loading map data...</div>;
+    return null; // Don't render layers until data is loaded
   }
 
   return (

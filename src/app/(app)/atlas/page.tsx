@@ -8,10 +8,15 @@ import React from 'react';
 
 
 export default function AtlasPage() {
-  const DynamicMap = React.useMemo(() => dynamic(() => import('@/components/atlas/map').then((mod) => mod.Map), {
-    ssr: false,
-    loading: () => <Skeleton className="h-full w-full" />,
-  }), []);
+  // Dynamically import the Map component with SSR turned off.
+  // The useMemo hook ensures that the component is only loaded once.
+  const DynamicMap = React.useMemo(() => dynamic(
+    () => import('@/components/atlas/map').then((mod) => mod.Map), 
+    {
+      ssr: false,
+      loading: () => <Skeleton className="h-full w-full" />,
+    }
+  ), []);
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 h-full">
