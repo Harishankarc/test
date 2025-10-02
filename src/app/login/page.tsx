@@ -37,7 +37,7 @@ export default function LoginPage() {
 
   if (selectedRole) {
     return (
-      <main className="flex min-h-screen flex-col items-center justify-center bg-gray-100 p-4">
+      <main className="flex min-h-screen flex-col items-center justify-center bg-gray-100 dark:bg-slate-900 p-4">
          <Card className="w-full max-w-sm">
             <CardHeader className="relative items-center text-center">
                 <Button variant="ghost" size="icon" className="absolute left-4 top-4" onClick={() => setSelectedRole(null)}>
@@ -57,14 +57,14 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-gray-100 p-4">
+    <main className="flex min-h-screen flex-col items-center justify-center bg-blue-50 p-4">
       <div className="text-center mb-8">
         <Logo className="mb-4 h-16 w-16 md:h-20 md:w-20 text-primary inline-block" />
-        <h1 className="text-3xl font-bold font-headline">{t['welcome_title']}</h1>
+        <h1 className="text-3xl font-bold font-headline text-blue-700">Welcome to Jala Suraksha</h1>
         <p className="text-muted-foreground mt-2">{t['select_role_prompt']}</p>
       </div>
 
-      <Card className="w-full max-w-2xl p-6 mb-8 shadow-md rounded-xl border border-gray-300">
+      <Card className="w-full max-w-2xl p-6 mb-8 shadow rounded-xl border border-gray-300">
         <div className="flex flex-col items-center">
             <p className="text-sm text-center text-muted-foreground mb-4" dangerouslySetInnerHTML={{ __html: t['select_language_prompt_multi']}} />
             <Select value={language} onValueChange={(value) => handleLanguageChange(value as Language)} disabled={isPending}>
@@ -87,7 +87,7 @@ export default function LoginPage() {
         {(Object.keys(roles) as UserRole[]).map((role) => (
           <Card 
             key={role}
-            className="cursor-pointer hover:bg-muted/50 hover:border-primary transition-all rounded-lg shadow-sm"
+            className="cursor-pointer hover:bg-muted/50 hover:border-primary transition-all rounded-lg shadow-sm bg-card"
             onClick={() => setSelectedRole(role)}
           >
             <CardHeader>
