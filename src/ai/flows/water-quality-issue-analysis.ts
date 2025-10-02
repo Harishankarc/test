@@ -8,7 +8,6 @@
 
 import {ai} from '@/ai/genkit';
 import {
-  analyzeWaterQualityIssue,
   WaterQualityIssueAnalysisInput,
   WaterQualityIssueAnalysisInputSchema,
   WaterQualityIssueAnalysisOutput,
