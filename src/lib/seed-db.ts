@@ -1,5 +1,5 @@
 import { initializeApp } from 'firebase/app';
-import { getFirestore, collection, writeBatch } from 'firebase/firestore';
+import { getFirestore, collection, writeBatch, doc } from 'firebase/firestore';
 import { firebaseConfig } from '@/firebase/config';
 
 // Initialize a temporary Firebase app for the script
@@ -16,7 +16,7 @@ const assets = [
     status: "working",
     location: { latitude: 26.852, longitude: 80.950 },
     lastUpdated: new Date().toISOString(),
-    details: { pumpRunningHours: 5, flowRate: 25, leakDetected: false, waterQuality": "safe" }
+    details: { pumpRunningHours: 5, flowRate: 25, leakDetected: false, waterQuality: "safe" }
   },
   {
     assetId: "pump002",
@@ -25,7 +25,7 @@ const assets = [
     status: "attention",
     location: { latitude: 26.860, longitude: 80.942 },
     lastUpdated: new Date().toISOString(),
-    details: { pumpRunningHours: 8, flowRate: 20, leakDetected": false, waterQuality": "safe" }
+    details: { pumpRunningHours: 8, flowRate: 20, leakDetected: false, waterQuality: "safe" }
   },
   {
     assetId: "tank01",
@@ -67,10 +67,8 @@ async function seedDatabase() {
     const assetsCollectionRef = collection(db, 'villages', villageId, 'assets');
 
     assets.forEach((asset) => {
-      const docRef = collection(assetsCollectionRef, asset.assetId).parent;
-      if (docRef) {
-         batch.set(docRef.doc(asset.assetId), asset);
-      }
+      const docRef = doc(assetsCollectionRef, asset.assetId);
+      batch.set(docRef, asset);
     });
 
     await batch.commit();
