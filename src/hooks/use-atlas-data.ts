@@ -2,7 +2,7 @@
 
 import { useCollection, type WithId } from '@/firebase/firestore/use-collection';
 import { collection, query, where, DocumentData, CollectionReference, Query, Firestore } from 'firebase/firestore';
-import { useFirebase, useMemoFirebase } from '@/firebase';
+import { useFirebase, useMemoFirebase, useUser } from '@/firebase';
 
 export interface Asset {
     assetId: string;
@@ -29,13 +29,18 @@ export interface Asset {
 
 export const useAssets = (villageId: string) => {
     const { firestore } = useFirebase();
+    const { user, isUserLoading } = useUser();
 
     const assetsQuery = useMemoFirebase(() => {
-        if (!firestore || !villageId) return null;
+        // Wait until Firebase is ready and the user is authenticated.
+        if (!firestore || !villageId || isUserLoading || !user) return null;
         return collection(firestore, 'villages', villageId, 'assets');
-    }, [firestore, villageId]);
+    }, [firestore, villageId, user, isUserLoading]);
 
     const { data: assets, isLoading, error } = useCollection<Asset>(assetsQuery);
 
-    return { assets, isLoading, error };
+    // Combine auth loading and data loading states
+    const combinedIsLoading = isUserLoading || isLoading;
+
+    return { assets, isLoading: combinedIsLoading, error };
 };
