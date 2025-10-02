@@ -3,27 +3,16 @@
  * @fileOverview A friendly AI chatbot for the public user of the Jala Suraksha app.
  *
  * - jalaSurakshaAssistant - A function that handles the chatbot interaction.
- * - JalaSurakshaAssistantInput - The input type for the chatbot.
- * - JalaSurakshaAssistantOutput - The return type for the chatbot.
  */
 
 import {ai} from '@/ai/genkit';
 import {googleAI} from '@genkit-ai/google-genai';
-import {z} from 'genkit';
-
-export const JalaSurakshaAssistantInputSchema = z.object({
-  query: z.string().describe("The user's question or message to the assistant."),
-});
-export type JalaSurakshaAssistantInput = z.infer<
-  typeof JalaSurakshaAssistantInputSchema
->;
-
-export const JalaSurakshaAssistantOutputSchema = z.object({
-  response: z.string().describe("The assistant's helpful and friendly reply."),
-});
-export type JalaSurakshaAssistantOutput = z.infer<
-  typeof JalaSurakshaAssistantOutputSchema
->;
+import {
+  JalaSurakshaAssistantInput,
+  JalaSurakshaAssistantInputSchema,
+  JalaSurakshaAssistantOutput,
+  JalaSurakshaAssistantOutputSchema,
+} from '@/ai/schemas';
 
 export async function jalaSurakshaAssistant(
   input: JalaSurakshaAssistantInput

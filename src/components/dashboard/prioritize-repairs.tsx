@@ -1,7 +1,8 @@
 'use client';
 
 import React from 'react';
-import { prioritizeLeakageRepairs, type PrioritizeLeakageRepairsOutput } from '@/ai/flows/prioritize-leakage-repairs';
+import { prioritizeLeakageRepairs } from '@/ai/flows/prioritize-leakage-repairs';
+import type { PrioritizeLeakageRepairsOutput } from '@/ai/schemas';
 import { leakageReports } from '@/lib/placeholder-data';
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
