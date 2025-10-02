@@ -67,8 +67,8 @@ export function Map() {
     map.current = new mapboxgl.Map({
       container: mapContainer.current,
       style: 'mapbox://styles/mapbox/streets-v11',
-      center: [78.9629, 20.5937],
-      zoom: 4,
+      center: [80.65, 16.505], // Centered on the sample data area
+      zoom: 13,
     });
     
     const mapInstance = map.current;
@@ -137,6 +137,5 @@ export function Map() {
   }, []);
 
   // The div with the ref is where the map will be rendered.
-  // The 'w-full h-full' classes make it responsive to its container's size.
   return <div ref={mapContainer} className="w-full h-full rounded-lg" />;
 }
