@@ -1,6 +1,6 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Layers, MapPin, Pipette, RadioTower } from 'lucide-react';
-import { Map } from '@/components/atlas/map';
+import { DynamicMap } from '@/components/atlas/dynamic-map';
 
 export default function AtlasPage() {
   return (
@@ -13,7 +13,7 @@ export default function AtlasPage() {
             </CardHeader>
             <CardContent className="flex-1 p-0">
                 <div className="relative w-full h-full rounded-b-lg overflow-hidden">
-                    <Map />
+                    <DynamicMap />
                 </div>
             </CardContent>
         </Card>
