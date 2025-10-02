@@ -7,13 +7,12 @@ import { Skeleton } from '@/components/ui/skeleton';
 import React from 'react';
 
 
-const DynamicMap = dynamic(() => import('@/components/atlas/map').then((mod) => mod.Map), {
-  ssr: false,
-  loading: () => <Skeleton className="h-full w-full" />,
-});
-
-
 export default function AtlasPage() {
+  const DynamicMap = React.useMemo(() => dynamic(() => import('@/components/atlas/map').then((mod) => mod.Map), {
+    ssr: false,
+    loading: () => <Skeleton className="h-full w-full" />,
+  }), []);
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 h-full">
       <div className="lg:col-span-3 h-[calc(100vh-10rem)]">
