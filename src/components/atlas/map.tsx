@@ -1,13 +1,12 @@
 'use client';
 
 import 'leaflet/dist/leaflet.css';
-import React from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, Polyline } from 'react-leaflet';
-import type { LatLngExpression } from 'leaflet';
+import type { LatLngExpression, Map as LeafletMap } from 'leaflet';
 import L from 'leaflet';
 
 // --- Sample Data ---
-// In a real application, this data would be fetched from a database like Firestore.
 const sampleData = {
   pipelines: [
     [
@@ -46,7 +45,6 @@ const sampleData = {
 };
 
 // --- Custom Icon Definitions ---
-// This creates custom Leaflet icons for our different asset types and statuses.
 const createIcon = (color: string, size: number = 15) => {
     return L.divIcon({
         html: `<svg width="${size}" height="${size}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="50" fill="${color}" stroke="white" stroke-width="10"/></svg>`,
@@ -56,51 +54,37 @@ const createIcon = (color: string, size: number = 15) => {
     });
 };
 
-const pumpIconWorking = createIcon('#64DD17', 20); // Green
-const pumpIconFaulty = createIcon('#D32F2F', 20); // Red
-const testPointIcon = createIcon('#FFC107', 15); // Yellow
+const pumpIconWorking = createIcon('#64DD17', 20);
+const pumpIconFaulty = createIcon('#D32F2F', 20);
+const testPointIcon = createIcon('#FFC107', 15);
 
-export function Map() {
-  // Center of the map, using Leaflet's [lat, lng] format.
+// The actual map component that renders the map and its layers.
+// It is designed to be simple and receive its state from the wrapper.
+function MapComponent() {
   const center: LatLngExpression = [16.505, 80.65];
 
-  // The MapContainer component initializes the map. It only runs once when the component mounts.
-  // The `style` prop ensures the map takes up the full space of its parent container.
   return (
-    <MapContainer center={center} zoom={14} scrollWheelZoom={false} style={{ height: '100%', width: '100%' }}>
-      {/* TileLayer defines the background map. We're using OpenStreetMap, which is free. */}
+    <>
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
-
-      {/* --- Render Pipelines --- */}
-      {/* We map over our sample pipeline data to create a Polyline for each. */}
-      {/* A Polyline is a line that connects a series of geographical points. */}
       <Polyline
-        pathOptions={{ color: '#2962FF', weight: 3 }} // Blue color for pipelines
+        pathOptions={{ color: '#2962FF', weight: 3 }}
         positions={sampleData.pipelines as LatLngExpression[]}
       />
-
-      {/* --- Render Pump & Tank Markers --- */}
-      {/* We iterate over the pumps and tanks data to create a Marker for each asset. */}
       {sampleData.pumpsAndTanks.map(asset => (
         <Marker 
           key={asset.id} 
           position={asset.coordinates}
-          // The icon is chosen based on the asset's status.
           icon={asset.status === 'working' ? pumpIconWorking : pumpIconFaulty}
         >
-          {/* Popup displays information when a marker is clicked. */}
           <Popup>
             <div dangerouslySetInnerHTML={{ __html: asset.description }} />
           </Popup>
         </Marker>
       ))}
-
-       {/* --- Render Test Point Markers --- */}
-       {/* We do the same for test points, using the custom yellow icon. */}
-       {sampleData.testPoints.map(point => (
+      {sampleData.testPoints.map(point => (
         <Marker 
           key={point.id} 
           position={point.coordinates} 
@@ -111,6 +95,41 @@ export function Map() {
           </Popup>
         </Marker>
       ))}
-    </MapContainer>
+    </>
   );
+}
+
+// A wrapper component to solve the "Map container is already initialized" error
+// by ensuring the map instance is stable across React re-renders in development.
+export function Map() {
+  const mapRef = useRef<LeafletMap | null>(null);
+  const [mapContainer, setMapContainer] = useState<JSX.Element | null>(null);
+
+  useEffect(() => {
+    // This effect runs only once on mount to create the MapContainer.
+    // It is stored in state, so it persists across hot-reloads.
+    if (!mapRef.current) {
+      setMapContainer(
+        <MapContainer
+          center={[16.505, 80.65]}
+          zoom={14}
+          scrollWheelZoom={false}
+          style={{ height: '100%', width: '100%' }}
+          whenCreated={map => { mapRef.current = map; }}
+        >
+          <MapComponent />
+        </MapContainer>
+      );
+    }
+    
+    // Cleanup function to destroy the map instance when the component unmounts.
+    return () => {
+      if (mapRef.current) {
+        mapRef.current.remove();
+        mapRef.current = null;
+      }
+    };
+  }, []);
+
+  return <div style={{width: '100%', height: '100%'}}>{mapContainer}</div>;
 }
