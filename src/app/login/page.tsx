@@ -6,12 +6,19 @@ import { Logo } from '@/components/icons/logo';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { roles, UserRole } from '@/lib/roles';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Users, Home, HardHat, Globe } from 'lucide-react';
 import { LoginForm } from '@/components/auth/login-form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { setLanguage, getLanguage } from '@/lib/i18n';
 import type { Language } from '@/lib/i18n-data';
 import { translations } from '@/lib/i18n-data';
+
+const roleIcons: Record<UserRole, React.ElementType> = {
+  vwsc: Users,
+  gp_head: Home,
+  engineer: HardHat,
+  public_user: Globe,
+};
 
 export default function LoginPage() {
   const [selectedRole, setSelectedRole] = useState<UserRole | null>(null);
@@ -36,17 +43,20 @@ export default function LoginPage() {
   const t = translations[language];
 
   if (selectedRole) {
+    const Icon = roleIcons[selectedRole];
     return (
-      <main className="flex min-h-screen flex-col items-center justify-center bg-gray-100 dark:bg-slate-900 p-4">
-         <Card className="w-full max-w-sm">
+      <main className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-blue-100 to-background p-4">
+         <Card className="w-full max-w-sm bg-white/80 backdrop-blur-sm shadow-lg">
             <CardHeader className="relative items-center text-center">
                 <Button variant="ghost" size="icon" className="absolute left-4 top-4" onClick={() => setSelectedRole(null)}>
                     <ArrowLeft />
                     <span className="sr-only">{t['back_button']}</span>
                 </Button>
-                <Logo className="mb-4 h-12 w-12 text-primary" />
-                <CardTitle className="text-2xl font-headline">Jala Suraksha</CardTitle>
-                <CardDescription>{t['sign_in_as']} {roles[selectedRole].name}</CardDescription>
+                <div className="p-3 bg-primary/10 rounded-full mb-2 border border-primary/20">
+                    <Icon className="h-8 w-8 text-primary" />
+                </div>
+                <CardTitle className="text-2xl font-headline">{t[`${selectedRole}_name`]}</CardTitle>
+                <CardDescription>{t['sign_in_as']} {t[`${selectedRole}_name`]}</CardDescription>
             </CardHeader>
             <CardContent>
                 <LoginForm role={selectedRole} translations={t} />
@@ -57,18 +67,18 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-blue-50 p-4">
+    <main className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-blue-100 to-background p-4">
       <div className="text-center mb-8">
         <Logo className="mb-4 h-16 w-16 md:h-20 md:w-20 text-primary inline-block" />
-        <h1 className="text-3xl font-bold font-headline text-blue-700">Welcome to Jala Suraksha</h1>
-        <p className="text-muted-foreground mt-2">{t['select_role_prompt']}</p>
+        <h1 className="text-3xl md:text-4xl font-bold font-headline text-blue-800">Welcome to Jala Suraksha</h1>
+        <p className="text-muted-foreground mt-1 text-base">"Safe Water, Every Drop Matters"</p>
       </div>
 
-      <Card className="w-full max-w-2xl p-6 mb-8 shadow rounded-xl border border-gray-300">
+      <Card className="w-full max-w-sm p-6 mb-8 shadow-md rounded-xl border border-gray-300 bg-white/50 backdrop-blur-sm">
         <div className="flex flex-col items-center">
             <p className="text-sm text-center text-muted-foreground mb-4" dangerouslySetInnerHTML={{ __html: t['select_language_prompt_multi']}} />
             <Select value={language} onValueChange={(value) => handleLanguageChange(value as Language)} disabled={isPending}>
-              <SelectTrigger className="w-full max-w-xs">
+              <SelectTrigger className="w-full max-w-xs bg-white">
                 <SelectValue placeholder="Select Language" />
               </SelectTrigger>
               <SelectContent>
@@ -83,19 +93,29 @@ export default function LoginPage() {
         </div>
       </Card>
       
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl">
-        {(Object.keys(roles) as UserRole[]).map((role) => (
-          <Card 
-            key={role}
-            className="cursor-pointer hover:bg-muted/50 hover:border-primary transition-all rounded-lg shadow-sm bg-card"
-            onClick={() => setSelectedRole(role)}
-          >
-            <CardHeader>
-              <CardTitle>{t[`${role}_name`]}</CardTitle>
-              <CardDescription>{t[`${role}_desc`]}</CardDescription>
-            </CardHeader>
-          </Card>
-        ))}
+      <div className="w-full max-w-3xl text-center mb-4">
+        <h2 className="text-xl font-semibold text-blue-800">{t['select_role_prompt']}</h2>
+      </div>
+      
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 w-full max-w-3xl">
+        {(Object.keys(roles) as UserRole[]).map((role) => {
+            const Icon = roleIcons[role];
+            return (
+              <Card 
+                key={role}
+                className="cursor-pointer hover:border-primary hover:scale-105 transition-all rounded-lg shadow-lg bg-white/80 backdrop-blur-sm group"
+                onClick={() => setSelectedRole(role)}
+              >
+                <CardContent className="flex flex-col items-center text-center p-6">
+                    <div className="p-4 bg-primary/10 rounded-full mb-4 border border-primary/20 group-hover:bg-primary/20 transition-colors">
+                        <Icon className="h-10 w-10 text-primary transition-transform" />
+                    </div>
+                    <p className="font-semibold text-lg text-primary">{t[`${role}_name`]}</p>
+                    <p className="text-xs text-muted-foreground mt-1">{t[`${role}_desc`]}</p>
+                </CardContent>
+              </Card>
+            )
+        })}
       </div>
     </main>
   );
