@@ -1,11 +1,8 @@
-import Image from 'next/image';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Layers, MapPin, Pipette, RadioTower } from 'lucide-react';
+import { Map } from '@/components/atlas/map';
 
 export default function AtlasPage() {
-  const mapImage = PlaceHolderImages.find(img => img.id === 'map-placeholder');
-
   return (
     <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 h-full">
       <div className="lg:col-span-3 h-[calc(100vh-10rem)]">
@@ -15,26 +12,9 @@ export default function AtlasPage() {
                 <CardDescription>Map-based view of all water supply assets.</CardDescription>
             </CardHeader>
             <CardContent className="h-[calc(100%-6rem)]">
-                {mapImage ? (
                 <div className="relative w-full h-full rounded-lg overflow-hidden border">
-                    <Image
-                    src={mapImage.imageUrl}
-                    alt={mapImage.description}
-                    fill
-                    style={{ objectFit: 'cover' }}
-                    data-ai-hint={mapImage.imageHint}
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
-                    <div className="absolute bottom-4 left-4 text-white">
-                        <h3 className="text-lg font-bold">Village Asset Map</h3>
-                        <p className="text-sm">Note: This is a placeholder map. Integrate with a real GIS provider for live data.</p>
-                    </div>
+                    <Map />
                 </div>
-                ) : (
-                <div className="w-full h-full bg-muted rounded-lg flex items-center justify-center">
-                    <p>Map placeholder image not found.</p>
-                </div>
-                )}
             </CardContent>
         </Card>
       </div>
