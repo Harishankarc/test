@@ -40,5 +40,6 @@
     "nav_public_home": "Home",
     "nav_public_alerts": "Alerts",
     "nav_public_quality": "Water Quality",
-    "nav_public_complaints": "Complaints"
+    "nav_public_complaints": "Complaints",
+    "nav_public_assistant": "Assistant"
 }

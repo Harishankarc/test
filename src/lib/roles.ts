@@ -14,6 +14,7 @@ import {
   Siren,
   FileText,
   MessageSquare,
+  Bot,
 } from 'lucide-react';
 
 export type NavItem = {
@@ -63,7 +64,7 @@ export const roles: Record<
   },
   public_user: {
     name: 'Public User',
-    permissions: ['/public/dashboard', '/public-alerts', '/public/quality', '/public/complaints'],
+    permissions: ['/public/dashboard', '/public-alerts', '/public/quality', '/public/complaints', '/public/assistant'],
   }
 };
 
@@ -82,6 +83,7 @@ export const allNavItems: NavItem[] = [
   { path: '/public-alerts', title: 'Alerts', icon: Siren, translationKey: 'nav_public_alerts'},
   { path: '/public/quality', title: 'Water Quality', icon: Droplets, translationKey: 'nav_public_quality' },
   { path: '/public/complaints', title: 'Complaints', icon: MessageSquare, translationKey: 'nav_public_complaints' },
+  { path: '/public/assistant', title: 'Assistant', icon: Bot, translationKey: 'nav_public_assistant' },
 ];
 
 export const getNavItemsForRole = (role: UserRole): NavItem[] => {

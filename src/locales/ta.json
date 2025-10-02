@@ -33,12 +33,13 @@
     "nav_pump_status": "పంప్ స్థితి",
     "nav_water_level": "నీటి మట్టం",
     "nav_water_quality": "నీటి నాణ్యత",
-    "nav_leakage_reporting": "లీకేజ్ రిపోర్టింగ్",
+    "nav_leakage_reporting": "லீకేஜ் రిపోర్టింగ్",
     "nav_maintenance": "నిర్వహణ",
     "nav_analysis": "వారపు విశ్లేషణ",
     "nav_atlas": "అట్లాస్ (GIS)",
     "nav_public_home": "హోమ్",
     "nav_public_alerts": "హెచ్చరికలు",
     "nav_public_quality": "నీటి నాణ్యత",
-    "nav_public_complaints": "ఫిర్యాదులు"
+    "nav_public_complaints": "ఫిర్యాదులు",
+    "nav_public_assistant": "உதவியாளர்"
 }
