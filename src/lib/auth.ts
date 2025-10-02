@@ -15,7 +15,7 @@ export async function login(role: UserRole) {
   });
 
   if (role === 'public_user') {
-    redirect('/public/dashboard');
+    redirect('/home');
   } else {
     redirect('/dashboard');
   }

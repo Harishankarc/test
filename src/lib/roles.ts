@@ -15,6 +15,7 @@ import {
   FileText,
   MessageSquare,
   Bot,
+  Home,
 } from 'lucide-react';
 
 export type NavItem = {
@@ -64,7 +65,7 @@ export const roles: Record<
   },
   public_user: {
     name: 'Public User',
-    permissions: ['/public/dashboard', '/public-alerts', '/public/quality', '/public/complaints', '/public/assistant'],
+    permissions: ['/home', '/public-alerts', '/public/quality', '/public/complaints', '/assistant'],
   }
 };
 
@@ -79,11 +80,11 @@ export const allNavItems: NavItem[] = [
   { path: '/analysis', title: 'Weekly Analysis', icon: BarChart3, translationKey: 'nav_analysis' },
   { path: '/atlas', title: 'Atlas (GIS)', icon: Map, translationKey: 'nav_atlas' },
   // Public user specific
-  { path: '/public/dashboard', title: 'Home', icon: LayoutDashboard, translationKey: 'nav_public_home' },
+  { path: '/home', title: 'Home', icon: Home, translationKey: 'nav_public_home' },
   { path: '/public-alerts', title: 'Alerts', icon: Siren, translationKey: 'nav_public_alerts'},
   { path: '/public/quality', title: 'Water Quality', icon: Droplets, translationKey: 'nav_public_quality' },
   { path: '/public/complaints', title: 'Complaints', icon: MessageSquare, translationKey: 'nav_public_complaints' },
-  { path: '/public/assistant', title: 'Assistant', icon: Bot, translationKey: 'nav_public_assistant' },
+  { path: '/assistant', title: 'Assistant', icon: Bot, translationKey: 'nav_public_assistant' },
 ];
 
 export const getNavItemsForRole = (role: UserRole): NavItem[] => {

@@ -7,11 +7,12 @@ import { SidebarNav } from '@/components/layout/sidebar-nav';
 import { getUserRole } from '@/lib/auth';
 import { getTranslations } from '@/lib/i18n';
 import { UserNavProps } from '@/components/layout/user-nav';
+import { roles } from '@/lib/roles';
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const userRole = await getUserRole();
 
-  if (!userRole) {
+  if (!userRole || userRole === 'public_user') {
     redirect('/login');
   }
 
