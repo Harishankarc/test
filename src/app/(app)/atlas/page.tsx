@@ -1,6 +1,17 @@
+
+'use client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Layers, MapPin, Pipette, RadioTower } from 'lucide-react';
-import { DynamicMap } from '@/components/atlas/dynamic-map';
+import dynamic from 'next/dynamic';
+import { Skeleton } from '@/components/ui/skeleton';
+import React from 'react';
+
+
+const DynamicMap = dynamic(() => import('@/components/atlas/map').then((mod) => mod.Map), {
+  ssr: false,
+  loading: () => <Skeleton className="h-full w-full" />,
+});
+
 
 export default function AtlasPage() {
   return (
