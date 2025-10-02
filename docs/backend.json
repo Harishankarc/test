@@ -1,10 +1,400 @@
 {
-  "entities": {},
+  "entities": {
+    "Pump": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Pump",
+      "type": "object",
+      "description": "Represents a water pump in the rural water supply system.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the pump."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name or identifier of the pump (e.g., Pump 1, Well Pump)."
+        },
+        "locationId": {
+          "type": "string",
+          "description": "Reference to Location. (Relationship: Location 1:N Pump). Location of the pump (latitude/longitude)."
+        },
+        "installationDate": {
+          "type": "string",
+          "description": "Date when the pump was installed.",
+          "format": "date-time"
+        },
+        "capacity": {
+          "type": "number",
+          "description": "Pumping capacity in liters per hour."
+        },
+        "powerSource": {
+          "type": "string",
+          "description": "Type of power source (e.g., electricity, solar)."
+        },
+        "status": {
+          "type": "string",
+          "description": "Current status of the pump (e.g., running, stopped, maintenance)."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "locationId"
+      ]
+    },
+    "Location": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Location",
+      "type": "object",
+      "description": "Represents a geographical location with GPS coordinates.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the location."
+        },
+        "latitude": {
+          "type": "number",
+          "description": "Latitude coordinate of the location."
+        },
+        "longitude": {
+          "type": "number",
+          "description": "Longitude coordinate of the location."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the location (e.g., village name, landmark)."
+        }
+      },
+      "required": [
+        "id",
+        "latitude",
+        "longitude"
+      ]
+    },
+    "WaterTank": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "WaterTank",
+      "type": "object",
+      "description": "Represents a water storage tank or reservoir.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the water tank."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name or identifier of the tank (e.g., Overhead Tank 1)."
+        },
+        "locationId": {
+          "type": "string",
+          "description": "Reference to Location. (Relationship: Location 1:N WaterTank). Location of the water tank (latitude/longitude)."
+        },
+        "capacity": {
+          "type": "number",
+          "description": "Storage capacity of the tank in liters."
+        },
+        "currentLevel": {
+          "type": "number",
+          "description": "Current water level in the tank in liters."
+        },
+        "pumpId": {
+          "type": "string",
+          "description": "Reference to Pump. (Relationship: Pump 1:N WaterTank). ID of the pump that fills this tank."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "locationId"
+      ]
+    },
+    "Pipeline": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Pipeline",
+      "type": "object",
+      "description": "Represents a section of pipeline in the water distribution network.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the pipeline section."
+        },
+        "startLocationId": {
+          "type": "string",
+          "description": "Reference to Location. (Relationship: Location 1:N Pipeline). Starting location of the pipeline section."
+        },
+        "endLocationId": {
+          "type": "string",
+          "description": "Reference to Location. (Relationship: Location 1:N Pipeline). Ending location of the pipeline section."
+        },
+        "diameter": {
+          "type": "number",
+          "description": "Diameter of the pipeline in inches."
+        },
+        "material": {
+          "type": "string",
+          "description": "Material of the pipeline (e.g., PVC, steel)."
+        },
+        "length": {
+          "type": "number",
+          "description": "Length of the pipeline section in meters."
+        }
+      },
+      "required": [
+        "id",
+        "startLocationId",
+        "endLocationId"
+      ]
+    },
+    "LeakageReport": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "LeakageReport",
+      "type": "object",
+      "description": "Represents a reported water leakage incident.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the leakage report."
+        },
+        "locationId": {
+          "type": "string",
+          "description": "Reference to Location. (Relationship: Location 1:N LeakageReport). Location of the leakage (latitude/longitude)."
+        },
+        "pipelineId": {
+          "type": "string",
+          "description": "Reference to Pipeline. (Relationship: Pipeline 1:N LeakageReport). ID of the affected pipeline section."
+        },
+        "reportDate": {
+          "type": "string",
+          "description": "Date when the leakage was reported.",
+          "format": "date-time"
+        },
+        "reporterId": {
+          "type": "string",
+          "description": "Reference to UserProfile. (Relationship: UserProfile 1:N LeakageReport). ID of the user who reported the leakage."
+        },
+        "severity": {
+          "type": "string",
+          "description": "Severity of the leakage (e.g., minor, moderate, major)."
+        },
+        "status": {
+          "type": "string",
+          "description": "Current status of the leakage (e.g., reported, under repair, repaired)."
+        }
+      },
+      "required": [
+        "id",
+        "locationId",
+        "pipelineId",
+        "reportDate",
+        "reporterId"
+      ]
+    }
+  },
   "auth": {
     "providers": [
       "password",
       "anonymous"
     ]
   },
-  "firestore": {}
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "user",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Collection to store user-specific data.  Placeholder for user profile.  User profile details will be added later.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/locations/{locationId}",
+        "definition": {
+          "entityName": "Location",
+          "schema": {
+            "$ref": "#/backend/entities/Location"
+          },
+          "description": "Collection to store geographical locations of assets.",
+          "params": [
+            {
+              "name": "locationId",
+              "description": "The unique identifier for the location."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/locations/{locationId}/pumps/{pumpId}",
+        "definition": {
+          "entityName": "Pump",
+          "schema": {
+            "$ref": "#/backend/entities/Pump"
+          },
+          "description": "Subcollection to store water pump information for a specific location. Includes denormalized 'locationId' for authorization independence.",
+          "params": [
+            {
+              "name": "locationId",
+              "description": "The unique identifier for the location."
+            },
+            {
+              "name": "pumpId",
+              "description": "The unique identifier for the pump."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/locations/{locationId}/waterTanks/{waterTankId}",
+        "definition": {
+          "entityName": "WaterTank",
+          "schema": {
+            "$ref": "#/backend/entities/WaterTank"
+          },
+          "description": "Subcollection to store water tank information for a specific location. Includes denormalized 'locationId' for authorization independence.",
+          "params": [
+            {
+              "name": "locationId",
+              "description": "The unique identifier for the location."
+            },
+            {
+              "name": "waterTankId",
+              "description": "The unique identifier for the water tank."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/locations/{locationId}/pipelines/{pipelineId}",
+        "definition": {
+          "entityName": "Pipeline",
+          "schema": {
+            "$ref": "#/backend/entities/Pipeline"
+          },
+          "description": "Subcollection to store pipeline information for a specific location. Includes denormalized 'locationId' for authorization independence.",
+          "params": [
+            {
+              "name": "locationId",
+              "description": "The unique identifier for the location."
+            },
+            {
+              "name": "pipelineId",
+              "description": "The unique identifier for the pipeline."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/locations/{locationId}/leakageReports/{leakageReportId}",
+        "definition": {
+          "entityName": "LeakageReport",
+          "schema": {
+            "$ref": "#/backend/entities/LeakageReport"
+          },
+          "description": "Subcollection to store leakage reports for a specific location. Includes denormalized 'locationId' and 'reporterId' for authorization independence.",
+          "params": [
+            {
+              "name": "locationId",
+              "description": "The unique identifier for the location."
+            },
+            {
+              "name": "leakageReportId",
+              "description": "The unique identifier for the leakage report."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/leakageReports/{leakageReportId}",
+        "definition": {
+          "entityName": "LeakageReport",
+          "schema": {
+            "$ref": "#/backend/entities/LeakageReport"
+          },
+          "description": "Stores leakage reports created by a specific user. Simplifies ownership-based security rules. Includes denormalized 'reporterId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "leakageReportId",
+              "description": "The unique identifier for the leakage report."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_operator/{userId}",
+        "definition": {
+          "entityName": "role_operator",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Collection to store operator roles. Existence of document grants operator role.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_vwscMember/{userId}",
+        "definition": {
+          "entityName": "role_vwscMember",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Collection to store VWSC member roles. Existence of document grants VWSC member role.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_gramPanchayatHead/{userId}",
+        "definition": {
+          "entityName": "role_gramPanchayatHead",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Collection to store Gram Panchayat Head roles. Existence of document grants Gram Panchayat Head role.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_waterSupplyEngineer/{userId}",
+        "definition": {
+          "entityName": "role_waterSupplyEngineer",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Collection to store Block/District Water Supply Engineer roles. Existence of document grants Water Supply Engineer role.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "This Firestore structure prioritizes authorization independence and efficient data retrieval for the JalSaathi application. It leverages path-based ownership and membership maps to manage access control without relying on complex `get()` calls in security rules. The structure is designed to support the application's core features, including pump status monitoring, water level tracking, water quality analysis, leakage reporting, and maintenance scheduling, while adhering to the principles of clarity, scalability, and security.\n\n**Authorization Independence & QAPs:**\n\n*   **User-Owned Data:** User-specific data (e.g., LeakageReports created by a user) is stored under `/users/{userId}`. This ensures path-based ownership and simplifies security rules. List operations (QAPs) are secure because a user can only list LeakageReports under their own user ID.\n*   **Location-Based Data:** Data associated with specific locations (Pumps, WaterTanks, Pipelines, LeakageReports) are stored under `/locations/{locationId}`. This allows for efficient querying and management of assets based on geographical location. To ensure authorization independence, each document within these subcollections would contain a `members` map if collaborative access is needed, or an `ownerId` if it's individually owned.\n*   **Denormalization:** To avoid `get()` calls and ensure authorization independence, critical authorization data is denormalized. For example, if access to a `Pump` document depends on a user's role within a specific Gram Panchayat, the relevant role information (e.g., `members: {userId: "
+  }
 }
