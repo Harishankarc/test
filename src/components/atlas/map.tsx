@@ -1,6 +1,7 @@
+
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { MapContainer, TileLayer, Marker, Popup, Polyline } from 'react-leaflet';
@@ -43,7 +44,11 @@ const getAssetIcon = (asset: Asset) => {
 
 function MapComponent({ assets }: { assets: Asset[] }) {
     return (
-        <>
+        <MapContainer
+            center={[26.8467, 80.9462]}
+            zoom={13}
+            style={{ height: '100%', width: '100%' }}
+        >
             <TileLayer
                 attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
                 url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -51,12 +56,12 @@ function MapComponent({ assets }: { assets: Asset[] }) {
             {assets.map(asset => {
                 if (asset.type === 'pipeline' && asset.nodes && asset.nodes.length > 0) {
                     const positions = asset.nodes.map(node => [node.latitude, node.longitude] as L.LatLngExpression);
-                    return <Polyline key={asset.id} positions={positions} color="blue" />;
+                    return <Polyline key={asset.assetId} positions={positions} color="blue" />;
                 }
 
                 if (asset.location) {
                     return (
-                        <Marker key={asset.id} position={[asset.location.latitude, asset.location.longitude]} icon={getAssetIcon(asset)}>
+                        <Marker key={asset.assetId} position={[asset.location.latitude, asset.location.longitude]} icon={getAssetIcon(asset)}>
                             <Popup>
                                 <div className="space-y-1">
                                     <h3 className="font-bold">{asset.name}</h3>
@@ -73,22 +78,24 @@ function MapComponent({ assets }: { assets: Asset[] }) {
                 }
                 return null;
             })}
-        </>
+        </MapContainer>
     );
 }
 
 export function Map() {
     const { assets, isLoading, error } = useAssets('village01');
-    const [map, setMap] = useState<L.Map | null>(null);
 
-    return (
-        <MapContainer
-            center={[26.8467, 80.9462]}
-            zoom={13}
-            style={{ height: '100%', width: '100%' }}
-            whenCreated={setMap}
-        >
-            {assets && <MapComponent assets={assets} />}
-        </MapContainer>
-    );
+    if (isLoading) {
+        return <div className="h-full w-full bg-muted animate-pulse flex items-center justify-center">Loading Map Data...</div>;
+    }
+
+    if (error) {
+        return <div className="h-full w-full flex items-center justify-center text-destructive">Error: {error.message}</div>;
+    }
+
+    if (!assets) {
+        return <div className="h-full w-full flex items-center justify-center text-muted-foreground">No asset data available.</div>;
+    }
+    
+    return <MapComponent assets={assets} />;
 }
