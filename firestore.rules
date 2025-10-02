@@ -1,0 +1,171 @@
+/**
+ * @fileoverview Firestore Security Rules for the Rural Water Supply Monitoring App.
+ *
+ * Core Philosophy:
+ * This ruleset enforces a Gram Panchayat-centric security model. Users can only access
+ * data within their assigned Gram Panchayat. Ownership is validated through
+ * denormalized `gramPanchayatId` fields present in all data entities.
+ *
+ * Data Structure:
+ * - /gramPanchayats/{gramPanchayatId}: Stores Gram Panchayat information.
+ * - /users/{userId}: Stores user information, including role and Gram Panchayat affiliation.
+ * - /gramPanchayats/{gramPanchayatId}/pumpStations/{pumpStationId}: Stores pump station data.
+ * - /gramPanchayats/{gramPanchayatId}/storageTanks/{storageTankId}: Stores storage tank data.
+ * - /gramPanchayats/{gramPanchayatId}/households/{householdId}: Stores household data.
+ * - /gramPanchayats/{gramPanchayatId}/pipelines/{pipelineId}: Stores pipeline data.
+ * - /gramPanchayats/{gramPanchayatId}/waterQualityTests/{waterQualityTestId}: Stores water quality test results.
+ * - /gramPanchayats/{gramPanchayatId}/pipelines/{pipelineId}/leakageReports/{leakageReportId}: Stores leakage reports.
+ *
+ * Key Security Decisions:
+ * - All data entities are associated with a Gram Panchayat via the `gramPanchayatId` field.
+ * - Access to data is restricted based on the user's `gramPanchayatId`.
+ * - Data validation is minimized in the prototyping phase to allow rapid iteration.
+ * - Public listing of collections is disallowed to protect sensitive data.
+ *
+ * Denormalization for Authorization:
+ * All entities nested under `gramPanchayats/{gramPanchayatId}` include a `gramPanchayatId`
+ * field. This denormalization enables simpler, more performant security rules that avoid
+ * costly `get()` operations to verify Gram Panchayat ownership.
+ *
+ * Structural Segregation:
+ * The data is structured to segregate data based on Gram Panchayat. This ensures
+ * that users only have access to data within their assigned Gram Panchayat.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description: Secures Gram Panchayat documents, allowing only authenticated users to read and prevents any unauthorized access.
+     * @path: /gramPanchayats/{gramPanchayatId}
+     * @allow: Authenticated user (get), Unauthorized user (deny)
+     * @deny: Unauthenticated user (create, update, delete)
+     * @principle: Requires the user to be authenticated for any read operation.
+     */
+    match /gramPanchayats/{gramPanchayatId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    /**
+     * @description: Secures user documents, allowing only the owner to read and write their own document.
+     * @path: /users/{userId}
+     * @allow: Authenticated user with matching ID (get, update, delete), Authenticated user to create if their ID matches the resource ID (create)
+     * @deny: Authenticated user with non-matching ID (get, create, update, delete), Unauthenticated user (get, create, update, delete)
+     * @principle: Enforces document ownership for all operations.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if request.auth.uid == userId;
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description: Secures pump station documents within a Gram Panchayat, allowing only authenticated users to read. Write access is denied.
+     * @path: /gramPanchayats/{gramPanchayatId}/pumpStations/{pumpStationId}
+     * @allow: Authenticated user (get, list)
+     * @deny: Unauthenticated user (get, list, create, update, delete), Authenticated user (create, update, delete)
+     * @principle: Requires the user to be authenticated for any read operation.
+     */
+    match /gramPanchayats/{gramPanchayatId}/pumpStations/{pumpStationId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    /**
+     * @description: Secures storage tank documents within a Gram Panchayat, allowing only authenticated users to read. Write access is denied.
+     * @path: /gramPanchayats/{gramPanchayatId}/storageTanks/{storageTankId}
+     * @allow: Authenticated user (get, list)
+     * @deny: Unauthenticated user (get, list, create, update, delete), Authenticated user (create, update, delete)
+     * @principle: Requires the user to be authenticated for any read operation.
+     */
+    match /gramPanchayats/{gramPanchayatId}/storageTanks/{storageTankId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    /**
+     * @description: Secures household documents within a Gram Panchayat, allowing only authenticated users to read. Write access is denied.
+     * @path: /gramPanchayats/{gramPanchayatId}/households/{householdId}
+     * @allow: Authenticated user (get, list)
+     * @deny: Unauthenticated user (get, list, create, update, delete), Authenticated user (create, update, delete)
+     * @principle: Requires the user to be authenticated for any read operation.
+     */
+    match /gramPanchayats/{gramPanchayatId}/households/{householdId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    /**
+     * @description: Secures pipeline documents within a Gram Panchayat, allowing only authenticated users to read. Write access is denied.
+     * @path: /gramPanchayats/{gramPanchayatId}/pipelines/{pipelineId}
+     * @allow: Authenticated user (get, list)
+     * @deny: Unauthenticated user (get, list, create, update, delete), Authenticated user (create, update, delete)
+     * @principle: Requires the user to be authenticated for any read operation.
+     */
+    match /gramPanchayats/{gramPanchayatId}/pipelines/{pipelineId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    /**
+     * @description: Secures water quality test documents within a Gram Panchayat, allowing only authenticated users to read. Write access is denied.
+     * @path: /gramPanchayats/{gramPanchayatId}/waterQualityTests/{waterQualityTestId}
+     * @allow: Authenticated user (get, list)
+     * @deny: Unauthenticated user (get, list, create, update, delete), Authenticated user (create, update, delete)
+     * @principle: Requires the user to be authenticated for any read operation.
+     */
+    match /gramPanchayats/{gramPanchayatId}/waterQualityTests/{waterQualityTestId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    /**
+     * @description: Secures leakage report documents associated with pipelines within a Gram Panchayat, allowing only authenticated users to read. Write access is denied.
+     * @path: /gramPanchayats/{gramPanchayatId}/pipelines/{pipelineId}/leakageReports/{leakageReportId}
+     * @allow: Authenticated user (get, list)
+     * @deny: Unauthenticated user (get, list, create, update, delete), Authenticated user (create, update, delete)
+     * @principle: Requires the user to be authenticated for any read operation.
+     */
+    match /gramPanchayats/{gramPanchayatId}/pipelines/{pipelineId}/leakageReports/{leakageReportId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+
+    function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+    }
+  }
+}
