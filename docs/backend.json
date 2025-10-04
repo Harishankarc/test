@@ -70,6 +70,19 @@
         }
       },
       "required": ["assetId", "type", "name", "status", "location"]
+    },
+    "UserMarker": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User Marker",
+      "type": "object",
+      "description": "A marker placed on the map by a user.",
+      "properties": {
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "description": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["latitude", "longitude", "description", "timestamp"]
     }
   },
   "auth": {
@@ -82,6 +95,10 @@
     "/villages/{villageId}/assets/{assetId}": {
       "schema": { "$ref": "#/entities/Asset" },
       "description": "Stores all water infrastructure assets for a specific village."
+    },
+    "/userMarkers/{markerId}": {
+      "schema": { "$ref": "#/entities/UserMarker" },
+      "description": "Stores markers created by users on the map."
     }
   }
 }

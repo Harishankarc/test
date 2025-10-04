@@ -4,9 +4,11 @@
 import React from 'react';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
-import { MapContainer, TileLayer, Marker, Popup, Polyline, Polygon } from 'react-leaflet';
-import { useAssets } from '@/hooks/use-atlas-data';
-import type { Asset } from '@/hooks/use-atlas-data';
+import { MapContainer, TileLayer, Marker, Popup, Polyline, Polygon, useMapEvents } from 'react-leaflet';
+import { useAssets, useUserMarkers } from '@/hooks/use-atlas-data';
+import type { Asset, UserMarker } from '@/hooks/use-atlas-data';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { useFirebase } from '@/firebase';
 
 // Generic Icon Creator
 const createIcon = (svg: string) => {
@@ -52,10 +54,19 @@ const icons = {
             <path d="M12 12a5 5 0 0 1 5 5v4H7v-4a5 5 0 0 1 5-5z"/>
             <path d="M12 12a5 5 0 0 1-5-5V3h10v4a5 5 0 0 1-5 5z"/>
             <path d="m19 12-2-2M5 12l2-2M19 12l2 2M5 12l-2 2"/>
-        </svg>`)
+        </svg>`),
+    user: L.icon({
+        iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
+        iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
+        shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
+        iconSize: [25, 41],
+        iconAnchor: [12, 41],
+        popupAnchor: [1, -34],
+        shadowSize: [41, 41]
+    })
 };
 
-function renderPopupContent(asset: Asset) {
+function renderAssetPopupContent(asset: Asset) {
     const details = asset.details || {};
     return `
         <div class="space-y-1 text-sm">
@@ -80,7 +91,43 @@ function renderPopupContent(asset: Asset) {
     `;
 }
 
-function MapComponent({ assets }: { assets: Asset[] }) {
+function renderUserMarkerPopupContent(marker: UserMarker) {
+    return `
+        <div class="space-y-1 text-sm">
+            <h3 class="font-bold text-base">${marker.description}</h3>
+            <p><strong>Latitude:</strong> ${marker.latitude.toFixed(5)}</p>
+            <p><strong>Longitude:</strong> ${marker.longitude.toFixed(5)}</p>
+            <p class="text-xs text-slate-500 pt-1">Created: ${marker.timestamp ? new Date((marker.timestamp as any).seconds * 1000).toLocaleString() : 'Just now'}</p>
+        </div>
+    `;
+}
+
+function MapEvents() {
+    const { firestore } = useFirebase();
+
+    useMapEvents({
+        click: async (e) => {
+            const description = prompt("Enter a description for this marker (e.g., 'Pump', 'Tank', 'Leak'):");
+            if (description && firestore) {
+                const { lat, lng } = e.latlng;
+                try {
+                    await addDoc(collection(firestore, "userMarkers"), {
+                        latitude: lat,
+                        longitude: lng,
+                        description: description,
+                        timestamp: serverTimestamp(),
+                    });
+                } catch (error) {
+                    console.error("Error adding document: ", error);
+                    alert("Could not save marker. Check console for details.");
+                }
+            }
+        },
+    });
+    return null;
+}
+
+function MapComponent({ assets, userMarkers }: { assets: Asset[], userMarkers: UserMarker[] }) {
     return (
         <MapContainer
             center={[26.8467, 80.9462]}
@@ -92,28 +139,28 @@ function MapComponent({ assets }: { assets: Asset[] }) {
                 url="https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}"
                 subdomains={['mt0', 'mt1', 'mt2', 'mt3']}
             />
+            <MapEvents />
+
+            {/* Render System Assets */}
             {assets.map(asset => {
-                // Render Polylines for pipelines
                 if (asset.type === 'pipeline' && asset.nodes && asset.nodes.length > 0) {
                     const positions = asset.nodes.map(node => [node.latitude, node.longitude] as L.LatLngExpression);
                     return (
                         <Polyline key={asset.assetId} positions={positions} color="#3b82f6" weight={3}>
-                            <Popup>{renderPopupContent(asset)}</Popup>
+                            <Popup>{renderAssetPopupContent(asset)}</Popup>
                         </Polyline>
                     );
                 }
                 
-                // Render Polygons for reservoirs
                 if (asset.type === 'reservoir' && asset.nodes && asset.nodes.length > 0) {
                     const positions = asset.nodes.map(node => [node.latitude, node.longitude] as L.LatLngExpression);
                      return (
                         <Polygon key={asset.assetId} positions={positions} color="#60a5fa" fillColor="#bfdbfe">
-                            <Popup>{renderPopupContent(asset)}</Popup>
+                            <Popup>{renderAssetPopupContent(asset)}</Popup>
                         </Polygon>
                     );
                 }
 
-                // Render Markers for point-based assets
                 if (asset.location && icons[asset.type as keyof typeof icons]) {
                     return (
                         <Marker 
@@ -121,19 +168,34 @@ function MapComponent({ assets }: { assets: Asset[] }) {
                             position={[asset.location.latitude, asset.location.longitude]} 
                             icon={icons[asset.type as keyof typeof icons]}
                         >
-                            <Popup>{renderPopupContent(asset)}</Popup>
+                            <Popup>{renderAssetPopupContent(asset)}</Popup>
                         </Marker>
                     );
                 }
                 
                 return null;
             })}
+
+            {/* Render User-created Markers */}
+            {userMarkers.map(marker => (
+                 <Marker 
+                    key={marker.id} 
+                    position={[marker.latitude, marker.longitude]} 
+                    icon={icons['user']}
+                >
+                    <Popup>{renderUserMarkerPopupContent(marker)}</Popup>
+                </Marker>
+            ))}
         </MapContainer>
     );
 }
 
 export function Map() {
-    const { assets, isLoading, error } = useAssets('village01');
+    const { assets, isLoading: assetsLoading, error: assetsError } = useAssets('village01');
+    const { markers: userMarkers, isLoading: markersLoading, error: markersError } = useUserMarkers();
+
+    const isLoading = assetsLoading || markersLoading;
+    const error = assetsError || markersError;
 
     if (isLoading) {
         return <div className="h-full w-full bg-muted animate-pulse flex items-center justify-center">Loading Map Data...</div>;
@@ -147,5 +209,5 @@ export function Map() {
         return <div className="h-full w-full flex items-center justify-center text-muted-foreground">No asset data available.</div>;
     }
     
-    return <MapComponent assets={assets} />;
+    return <MapComponent assets={assets || []} userMarkers={userMarkers || []} />;
 }

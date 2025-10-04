@@ -1,6 +1,6 @@
 'use client';
 
-import { useCollection } from '@/firebase/firestore/use-collection';
+import { useCollection, WithId } from '@/firebase/firestore/use-collection';
 import { collection } from 'firebase/firestore';
 import { useFirebase, useMemoFirebase, useUser } from '@/firebase';
 
@@ -38,6 +38,15 @@ export interface Asset {
     }>;
 }
 
+export type UserMarker = {
+    id: string;
+    latitude: number;
+    longitude: number;
+    description: string;
+    timestamp: any; // Firestore Timestamp
+};
+
+
 export const useAssets = (villageId: string) => {
     const { firestore } = useFirebase();
     const { user, isUserLoading } = useUser();
@@ -55,3 +64,19 @@ export const useAssets = (villageId: string) => {
 
     return { assets, isLoading: combinedIsLoading, error };
 };
+
+export const useUserMarkers = () => {
+    const { firestore } = useFirebase();
+    const { user, isUserLoading } = useUser();
+
+    const markersQuery = useMemoFirebase(() => {
+        if (!firestore || isUserLoading || !user) return null;
+        return collection(firestore, 'userMarkers');
+    }, [firestore, user, isUserLoading]);
+
+    const { data: markers, isLoading, error } = useCollection<UserMarker>(markersQuery);
+
+    const combinedIsLoading = isUserLoading || isLoading;
+
+    return { markers, isLoading: combinedIsLoading, error };
+}
