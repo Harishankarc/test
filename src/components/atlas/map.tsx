@@ -127,7 +127,26 @@ function MapEvents() {
     return null;
 }
 
-function MapComponent({ assets, userMarkers }: { assets: Asset[], userMarkers: UserMarker[] }) {
+
+export function Map() {
+    const { assets, isLoading: assetsLoading, error: assetsError } = useAssets('village01');
+    const { markers: userMarkers, isLoading: markersLoading, error: markersError } = useUserMarkers();
+
+    const isLoading = assetsLoading || markersLoading;
+    const error = assetsError || markersError;
+
+    if (isLoading) {
+        return <div className="h-full w-full bg-muted animate-pulse flex items-center justify-center">Loading Map Data...</div>;
+    }
+
+    if (error) {
+        return <div className="h-full w-full flex items-center justify-center text-destructive">Error: {error.message}</div>;
+    }
+
+    if (!assets) {
+        return <div className="h-full w-full flex items-center justify-center text-muted-foreground">No asset data available.</div>;
+    }
+    
     return (
         <MapContainer
             center={[26.8467, 80.9462]}
@@ -142,7 +161,7 @@ function MapComponent({ assets, userMarkers }: { assets: Asset[], userMarkers: U
             <MapEvents />
 
             {/* Render System Assets */}
-            {assets.map(asset => {
+            {(assets || []).map(asset => {
                 if (asset.type === 'pipeline' && asset.nodes && asset.nodes.length > 0) {
                     const positions = asset.nodes.map(node => [node.latitude, node.longitude] as L.LatLngExpression);
                     return (
@@ -177,7 +196,7 @@ function MapComponent({ assets, userMarkers }: { assets: Asset[], userMarkers: U
             })}
 
             {/* Render User-created Markers */}
-            {userMarkers.map(marker => (
+            {(userMarkers || []).map(marker => (
                  <Marker 
                     key={marker.id} 
                     position={[marker.latitude, marker.longitude]} 
@@ -190,24 +209,3 @@ function MapComponent({ assets, userMarkers }: { assets: Asset[], userMarkers: U
     );
 }
 
-export function Map() {
-    const { assets, isLoading: assetsLoading, error: assetsError } = useAssets('village01');
-    const { markers: userMarkers, isLoading: markersLoading, error: markersError } = useUserMarkers();
-
-    const isLoading = assetsLoading || markersLoading;
-    const error = assetsError || markersError;
-
-    if (isLoading) {
-        return <div className="h-full w-full bg-muted animate-pulse flex items-center justify-center">Loading Map Data...</div>;
-    }
-
-    if (error) {
-        return <div className="h-full w-full flex items-center justify-center text-destructive">Error: {error.message}</div>;
-    }
-
-    if (!assets) {
-        return <div className="h-full w-full flex items-center justify-center text-muted-foreground">No asset data available.</div>;
-    }
-    
-    return <MapComponent assets={assets || []} userMarkers={userMarkers || []} />;
-}
