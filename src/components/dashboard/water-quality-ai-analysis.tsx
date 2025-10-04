@@ -1,3 +1,4 @@
+
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -65,9 +66,48 @@ export function WaterQualityAiAnalysis() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <Form {...form}>
                     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                        <FormField control={form.control} name="recentAnomalies" render={({ field }) => ( <FormItem> <FormLabel>Recent Anomalies</FormLabel> <FormControl> <Textarea placeholder="e.g., pH dropped to 6.5, water appears slightly cloudy." {...field} rows={4}/> </FormControl> <FormDescription>Describe the specific issue you've observed.</FormDescription> <FormMessage /> </FormItem> )} />
-                        <FormField control={form.control} name="historicalData" render={({ field }) => ( <FormItem> <FormLabel>Historical/Normal Data</FormLabel> <FormControl> <Textarea {...field} rows={4}/> </FormControl> <FormDescription>Provide normal operating ranges.</FormDescription> <FormMessage /> </FormItem> )} />
-                        <FormField control={form.control} name="externalFactors" render={({ field }) => ( <FormItem> <FormLabel>External Factors</FormLabel> <FormControl> <Textarea {...field} rows={4}/> </FormControl> <FormDescription>e.g., rainfall, construction, etc.</FormDescription> <FormMessage /> </FormItem> )} />
+                        <FormField
+                            control={form.control}
+                            name="recentAnomalies"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Recent Anomalies</FormLabel>
+                                    <FormControl>
+                                        <Textarea placeholder="e.g., pH dropped to 6.5, water appears slightly cloudy." {...field} rows={4}/>
+                                    </FormControl>
+                                    <FormDescription>Describe the specific issue you've observed.</FormDescription>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={form.control}
+                            name="historicalData"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Historical/Normal Data</FormLabel>
+                                    <FormControl>
+                                        <Textarea {...field} rows={4}/>
+                                    </FormControl>
+                                    <FormDescription>Provide normal operating ranges.</FormDescription>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={form.control}
+                            name="externalFactors"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>External Factors</FormLabel>
+                                    <FormControl>
+                                        <Textarea {...field} rows={4}/>
+                                    </FormControl>
+                                    <FormDescription>e.g., rainfall, construction, etc.</FormDescription>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
                         <Button type="submit" className="w-full" disabled={isPending}>
                             {isPending ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Analyzing...</> : 'Get AI Analysis'}
                         </Button>
