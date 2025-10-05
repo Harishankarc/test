@@ -23,15 +23,16 @@ const nextConfig: NextConfig = {
         pathname: '/**',
       },
       {
-        protocol: 'https',
-        hostname: 'picsum.photos',
+        protocol: 'https://picsum.photos',
         port: '',
         pathname: '/**',
       },
     ],
   },
   env: {
-    GOOGLE_MAPS_API_KEY: process.env.GOOGLE_MAPS_API_KEY,
+    // IMPORTANT: This is a placeholder key.
+    // Replace "YOUR_API_KEY_HERE" with your actual Google Maps API key for the map to work correctly.
+    GOOGLE_MAPS_API_KEY: "YOUR_API_KEY_HERE",
   }
 };
 
