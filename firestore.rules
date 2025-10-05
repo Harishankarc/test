@@ -1,18 +1,36 @@
+/**
+ * @file Firestore Security Rules
+ * @core_philosophy This ruleset allows public read access to water asset data but restricts write access to authenticated users.
+ * @data_structure All water asset data is stored in the /waterAssets/{assetId} collection.
+ * @key_security_decisions
+ *   - Public read access is granted for the `get` and `list` operations on the /waterAssets collection.
+ *   - Only authenticated users can create, update, or delete water asset documents. No role-based access control is implemented.
+ *   - Data validation is minimal, focusing on authorization and relational integrity (specifically, ensuring ownership if it were present). Full schema validation is omitted to allow for rapid prototyping.
+ *   - The rules do NOT enforce the presence of an 'ownerId' or 'authorId' field, meaning that the current implementation cannot securely enforce the "Public Read with Owner-Only Writes" pattern.
+ *   - Since the Asset schema does not define an owner, anyone logged in can modify any asset.
+ */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    /**
+     * @description Allows public read access to water asset data, but restricts write access to authenticated users.
+     * @path /waterAssets/{assetId}
+     * @allow (get, list): Any user can read asset data.
+     * @allow (create, update, delete): Only authenticated users can modify asset data.
+     * @deny (create, update, delete): Unauthenticated users cannot modify asset data.
+     * @principle Allows public read access, but requires authentication for writes.
+     */
     match /waterAssets/{assetId} {
       allow get, list: if true;
-      allow create, update, delete: if false;
+      allow create: if isSignedIn();
+      allow update: if isSignedIn() && resource != null;
+      allow delete: if isSignedIn() && resource != null;
     }
 
-    match /users/{userId} {
-      allow read, write: if isSignedIn() && request.auth.uid == userId;
+    // --- Helper Functions ---
+    function isSignedIn() {
+      return request.auth != null;
     }
-  }
-
-  function isSignedIn() {
-    return request.auth != null;
   }
 }

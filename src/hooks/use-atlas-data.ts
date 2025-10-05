@@ -7,7 +7,7 @@ import { useFirebase, useMemoFirebase } from '@/firebase';
 
 export interface Asset {
     assetId: string;
-    type: 'pump' | 'pipeline' | 'valve' | 'tank' | 'household' | 'test-point' | 'reservoir';
+    type: 'pump' | 'pipeline' | 'valve' | 'tank' | 'household' | 'test-point' | 'reservoir' | 'user-marker';
     name: string;
     status: 'working' | 'attention' | 'faulty' | 'on' | 'off';
     location: {

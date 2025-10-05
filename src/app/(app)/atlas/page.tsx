@@ -3,6 +3,7 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { MapPin } from "lucide-react";
+import { Map } from "@/components/atlas/map";
 import React from "react";
 
 export default function AtlasPage() {
@@ -17,11 +18,8 @@ export default function AtlasPage() {
                     An interactive map showing the real-time status of all water supply assets.
                 </CardDescription>
             </CardHeader>
-            <CardContent className="flex-1 p-0 flex items-center justify-center bg-muted">
-                <div className="text-center text-muted-foreground">
-                    <p className="font-semibold">Map is temporarily unavailable.</p>
-                    <p className="text-sm">The mapping feature has been disabled due to a persistent error.</p>
-                </div>
+            <CardContent className="flex-1 p-0">
+                <Map />
             </CardContent>
         </Card>
     );
