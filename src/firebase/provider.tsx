@@ -80,15 +80,18 @@ export const FirebaseProvider: React.FC<{ children: ReactNode }> = ({
 
     const { auth } = firebaseServices;
 
-    // Attempt to sign in anonymously on mount.
-    signInAnonymously(auth).catch((error) => {
-      console.warn("Anonymous sign-in attempt failed (this can be normal):", error);
-    });
-
     const unsubscribe = onAuthStateChanged(
       auth,
       (firebaseUser) => {
-        setUserAuthState({ user: firebaseUser, isUserLoading: false, userError: null });
+        if (firebaseUser) {
+            setUserAuthState({ user: firebaseUser, isUserLoading: false, userError: null });
+        } else {
+            // If no user, attempt anonymous sign-in
+            signInAnonymously(auth).catch((error) => {
+                console.error("FirebaseProvider: Anonymous sign-in failed:", error);
+                setUserAuthState({ user: null, isUserLoading: false, userError: error });
+            });
+        }
       },
       (error) => {
         console.error("FirebaseProvider: onAuthStateChanged error:", error);
@@ -96,7 +99,7 @@ export const FirebaseProvider: React.FC<{ children: ReactNode }> = ({
       }
     );
     return () => unsubscribe();
-  }, [firebaseServices]); // Re-run when services are available
+  }, [firebaseServices]);
 
   const contextValue = useMemo((): FirebaseContextState => {
     return {
@@ -107,9 +110,15 @@ export const FirebaseProvider: React.FC<{ children: ReactNode }> = ({
     };
   }, [firebaseServices, userAuthState]);
 
+  // Render children only after we have a user (anonymous or signed-in)
+  // This prevents child components from making authenticated requests before auth is ready.
+  if (contextValue.isUserLoading) {
+      return null; // Or a global loading spinner
+  }
+
   return (
     <FirebaseContext.Provider value={contextValue}>
-      {firebaseServices ? <FirebaseErrorListener /> : null}
+      <FirebaseErrorListener />
       {children}
     </FirebaseContext.Provider>
   );
@@ -127,6 +136,7 @@ export const useFirebase = (): FirebaseServicesAndUser => {
   }
 
   if (!context.firebaseServices) {
+    // This case should be rare now since the provider waits for initialization.
     throw new Error('Firebase services not available. This may be due to server-side rendering. Ensure this hook is used in a client component.');
   }
 
