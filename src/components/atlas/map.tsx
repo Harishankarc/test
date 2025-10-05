@@ -1,83 +1,46 @@
 
 'use client';
 
-import React from 'react';
-import 'leaflet/dist/leaflet.css';
-import L from 'leaflet';
-import { MapContainer, TileLayer, Marker, Popup, Polyline, Polygon } from 'react-leaflet';
+import React, { useState } from 'react';
+import { GoogleMap, useJsApiLoader, Marker, InfoWindow, Polyline, Polygon } from '@react-google-maps/api';
 import { useAssets } from '@/hooks/use-atlas-data';
 import type { Asset } from '@/hooks/use-atlas-data';
 import { useUser } from '@/firebase';
 
-// --- SVG Icon Definitions ---
+const containerStyle = {
+  width: '100%',
+  height: '100%'
+};
+
+const center = {
+  lat: 26.8467,
+  lng: 80.9462
+};
+
+// --- SVG Icon Data URIs ---
 const iconSvgs = {
-    pump: `
-        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="#4f46e5" stroke="white" stroke-width="1.5">
-            <path d="M14 14h2a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/>
-            <path d="M14 4h3v16h-3zM8 4H5v16h3z"/>
-            <path d="M12 4v16"/>
-        </svg>`,
-    tank: `
-        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="#3b82f6" stroke="white" stroke-width="1.5">
-            <path d="M20.54 5.54a1 1 0 0 0-1.42 0L12 12.59 4.88 5.46a1 1 0 0 0-1.42 1.42L12 15.41l8.54-8.47a1 1 0 0 0 0-1.42Z"/>
-            <path d="M3.5 22h17"/>
-            <path d="m5 22 1-10c0-1.1.9-2 2-2h8c1.1 0 2 .9 2 2l1 10"/>
-        </svg>`,
-    'test-point': `
-        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="#ef4444" stroke="white" stroke-width="1.5">
-            <path d="M14 4v2.45c0 1.69-.64 3.2-1.76 4.31L9 14.36c-1.11 1.1-1.76 2.62-1.76 4.3V20h4v-1.35c0-1.69.64-3.2 1.76-4.31L16 10.72c1.11-1.1 1.76-2.62 1.76-4.3V4"/>
-            <path d="M15.5 4h-7"/>
-            <path d="M9 20h4"/>
-            <path d="M12 2v2"/>
-        </svg>`,
-    household: `
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="#6b7280" stroke="white" stroke-width="1.5">
-            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-            <polyline points="9 22 9 12 15 12 15 22"></polyline>
-        </svg>`,
-    valve: `
-        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="#f59e0b" stroke="white" stroke-width="1.5">
-            <path d="M12 12a5 5 0 0 0 5-5V3H7v4a5 5 0 0 0 5 5z"/>
-            <path d="M12 12a5 5 0 0 0-5 5v4h10v-4a5 5 0 0 0-5-5z"/>
-            <path d="M12 12a5 5 0 0 1 5 5v4H7v-4a5 5 0 0 1 5-5z"/>
-            <path d="M12 12a5 5 0 0 1-5-5V3h10v4a5 5 0 0 1-5 5z"/>
-            <path d="m19 12-2-2M5 12l2-2M19 12l2 2M5 12l-2 2"/>
-        </svg>`,
+    pump: `data:image/svg+xml;base64,${btoa(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="#4f46e5" stroke="white" stroke-width="1.5"><path d="M14 14h2a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M14 4h3v16h-3zM8 4H5v16h3z"/><path d="M12 4v16"/></svg>`)}`,
+    tank: `data:image/svg+xml;base64,${btoa(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="#3b82f6" stroke="white" stroke-width="1.5"><path d="M20.54 5.54a1 1 0 0 0-1.42 0L12 12.59 4.88 5.46a1 1 0 0 0-1.42 1.42L12 15.41l8.54-8.47a1 1 0 0 0 0-1.42Z"/><path d="M3.5 22h17"/><path d="m5 22 1-10c0-1.1.9-2 2-2h8c1.1 0 2 .9 2 2l1 10"/></svg>`)}`,
+    'test-point': `data:image/svg+xml;base64,${btoa(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="#ef4444" stroke="white" stroke-width="1.5"><path d="M14 4v2.45c0 1.69-.64 3.2-1.76 4.31L9 14.36c-1.11 1.1-1.76 2.62-1.76 4.3V20h4v-1.35c0-1.69.64-3.2 1.76-4.31L16 10.72c1.11-1.1 1.76-2.62 1.76-4.3V4"/><path d="M15.5 4h-7"/><path d="M9 20h4"/><path d="M12 2v2"/></svg>`)}`,
+    household: `data:image/svg+xml;base64,${btoa(`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="#6b7280" stroke="white" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>`)}`,
+    valve: `data:image/svg+xml;base64,${btoa(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="#f59e0b" stroke="white" stroke-width="1.5"><path d="M12 12a5 5 0 0 0 5-5V3H7v4a5 5 0 0 0 5 5z"/><path d="M12 12a5 5 0 0 0-5 5v4h10v-4a5 5 0 0 0-5-5z"/><path d="M12 12a5 5 0 0 1 5 5v4H7v-4a5 5 0 0 1 5-5z"/><path d="M12 12a5 5 0 0 1-5-5V3h10v4a5 5 0 0 1-5 5z"/><path d="m19 12-2-2M5 12l2-2M19 12l2 2M5 12l-2 2"/></svg>`)}`,
 };
 
-// Generic Icon Creator
-const createIcon = (svg: string) => {
-    return L.divIcon({
-        html: svg,
-        className: 'bg-transparent border-0',
-        iconSize: [32, 32],
-        iconAnchor: [16, 32],
-        popupAnchor: [0, -32],
-    });
-};
-
-// --- Icon Definitions ---
-const icons = {
-    pump: createIcon(iconSvgs.pump),
-    tank: createIcon(iconSvgs.tank),
-    'test-point': createIcon(iconSvgs['test-point']),
-    household: createIcon(iconSvgs.household),
-    valve: createIcon(iconSvgs.valve),
-    user: L.icon({
-        iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
-        iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
-        shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
-        iconSize: [25, 41],
-        iconAnchor: [12, 41],
-        popupAnchor: [1, -34],
-        shadowSize: [41, 41]
-    })
+const createIcon = (type: keyof typeof iconSvgs) => {
+    if (!iconSvgs[type]) return undefined;
+    return {
+      url: iconSvgs[type],
+      scaledSize: new window.google.maps.Size(32, 32),
+      anchor: new window.google.maps.Point(16, 32),
+    };
 };
 
 function renderAssetPopupContent(asset: Asset) {
     const details = asset.details || {};
-    return `
-        <div class="space-y-1 text-sm">
+    // This is a simple version. In a real app, you might use a portal or a more complex InfoWindow component.
+    // For now, we'll create a string of HTML.
+    const contentString = `
+        <div class="space-y-1 text-sm p-1">
             <h3 class="font-bold text-base">${asset.name}</h3>
             <p><strong>ID:</strong> ${asset.assetId}</p>
             <p><strong>Type:</strong> ${asset.type}</p>
@@ -97,14 +60,21 @@ function renderAssetPopupContent(asset: Asset) {
             <p class="text-xs text-slate-500 pt-1">Last Updated: ${new Date(asset.lastUpdated).toLocaleString()}</p>
         </div>
     `;
+    return contentString;
 }
 
+
 export function Map() {
+    const { isLoaded, loadError } = useJsApiLoader({
+        googleMapsApiKey: process.env.GOOGLE_MAPS_API_KEY || "",
+    });
+
     const { user, isUserLoading } = useUser();
     const { assets, isLoading: assetsLoading, error: assetsError } = useAssets();
+    const [selectedAsset, setSelectedAsset] = useState<Asset | null>(null);
     
-    const isLoading = assetsLoading || isUserLoading;
-    const error = assetsError;
+    const isLoading = assetsLoading || isUserLoading || !isLoaded;
+    const error = assetsError || loadError;
     
     if (isLoading) {
         return <div className="h-full w-full bg-muted animate-pulse flex items-center justify-center">Loading Map Data...</div>;
@@ -121,54 +91,77 @@ export function Map() {
     if (!assets) {
         return <div className="h-full w-full flex items-center justify-center text-muted-foreground">No asset data available.</div>;
     }
-    
-    return (
-        <MapContainer
-            center={[26.8467, 80.9462]}
-            zoom={14}
-            style={{ height: '100%', width: '100%' }}
-        >
-            <TileLayer
-                attribution='&copy; <a href="https://www.google.com/permissions/geoguidelines.html">Google Maps</a>'
-                url="https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}"
-                subdomains={['mt0', 'mt1', 'mt2', 'mt3']}
-            />
 
-            {/* Render System Assets */}
+    return (
+        <GoogleMap
+            mapContainerStyle={containerStyle}
+            center={center}
+            zoom={14}
+            options={{
+                mapTypeControl: false,
+                streetViewControl: false,
+                fullscreenControl: false,
+                styles: [
+                  {
+                    "featureType": "poi",
+                    "stylers": [{ "visibility": "off" }]
+                  },
+                  {
+                    "featureType": "transit",
+                    "stylers": [{ "visibility": "off" }]
+                  }
+                ]
+            }}
+        >
             {(assets || []).map(asset => {
                 if (asset.type === 'pipeline' && asset.nodes && asset.nodes.length > 0) {
-                    const positions = asset.nodes.map(node => [node.latitude, node.longitude] as L.LatLngExpression);
+                    const path = asset.nodes.map(node => ({ lat: node.latitude, lng: node.longitude }));
                     return (
-                        <Polyline key={asset.assetId} positions={positions} color="#3b82f6" weight={3}>
-                            <Popup>{renderAssetPopupContent(asset)}</Popup>
-                        </Polyline>
+                        <Polyline
+                            key={asset.assetId}
+                            path={path}
+                            options={{ strokeColor: '#3b82f6', strokeWeight: 3 }}
+                            onClick={() => setSelectedAsset(asset)}
+                        />
                     );
                 }
                 
                 if (asset.type === 'reservoir' && asset.nodes && asset.nodes.length > 0) {
-                    const positions = asset.nodes.map(node => [node.latitude, node.longitude] as L.LatLngExpression);
-                     return (
-                        <Polygon key={asset.assetId} positions={positions} color="#60a5fa" fillColor="#bfdbfe">
-                            <Popup>{renderAssetPopupContent(asset)}</Popup>
-                        </Polygon>
+                    const path = asset.nodes.map(node => ({ lat: node.latitude, lng: node.longitude }));
+                    return (
+                        <Polygon
+                            key={asset.assetId}
+                            paths={path}
+                            options={{ fillColor: '#bfdbfe', strokeColor: '#60a5fa', strokeWeight: 2 }}
+                            onClick={() => setSelectedAsset(asset)}
+                        />
                     );
                 }
 
-                const iconKey = asset.type as keyof typeof icons;
-                if (asset.location && icons[iconKey]) {
+                const iconKey = asset.type as keyof typeof iconSvgs;
+                const position = { lat: asset.location.latitude, lng: asset.location.longitude };
+                if (asset.location && iconSvgs[iconKey]) {
                     return (
                         <Marker 
                             key={asset.assetId} 
-                            position={[asset.location.latitude, asset.location.longitude]} 
-                            icon={icons[iconKey]}
-                        >
-                            <Popup>{renderAssetPopupContent(asset)}</Popup>
-                        </Marker>
+                            position={position}
+                            icon={createIcon(iconKey)}
+                            onClick={() => setSelectedAsset(asset)}
+                        />
                     );
                 }
                 
                 return null;
             })}
-        </MapContainer>
+
+            {selectedAsset && (
+                <InfoWindow
+                    position={{ lat: selectedAsset.location.latitude, lng: selectedAsset.location.longitude }}
+                    onCloseClick={() => setSelectedAsset(null)}
+                >
+                    <div dangerouslySetInnerHTML={{ __html: renderAssetPopupContent(selectedAsset) }}></div>
+                </InfoWindow>
+            )}
+        </GoogleMap>
     );
 }
