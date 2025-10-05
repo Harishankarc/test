@@ -1,71 +1,84 @@
 /**
- * @fileoverview Firestore Security Rules for the water supply infrastructure app.
+ * @fileoverview Firestore Security Rules for the water infrastructure application.
  *
  * Core Philosophy:
- * This ruleset prioritizes security by enforcing strict ownership and restricting unauthorized data access.
- * The primary goal is to prevent malicious users from reading, modifying, or deleting data they shouldn't have access to, while allowing for a flexible data structure during prototyping.
+ * This ruleset prioritizes secure data access based on a combination of public read access for certain data and
+ * owner-only write access to ensure data integrity and prevent unauthorized modifications.
  *
  * Data Structure:
- * - Assets are stored under `/villages/{villageId}/assets/{assetId}`.  Currently, there is no role or owner assigned to assets, and write access is not available for anonymous users.
- * - User markers are stored under `/userMarkers/{markerId}`. These are accessible to any signed-in user.
+ * - Assets are stored under `/villages/{villageId}/assets/{assetId}`. There are no "users", or "roles".
+ * - User-created markers are stored in the `/userMarkers/{markerId}` collection. These are public read, owner write.
  *
  * Key Security Decisions:
- * - Listing assets is currently denied due to the missing ownership or role definitions. This will prevent the reported error.
- * - Schema validation is minimal during the prototyping phase. Only authorization-critical fields will be validated.
+ * - User listing is generally disallowed.
+ * - Write access is strictly controlled based on ownership.
+ * - The rules are written to be as flexible as possible on data shapes to allow for rapid iteration, and data validation is ignored except for authorization-critical fields.
  *
  * Denormalization for Authorization:
- *  - No denormalization is currently used, but consider adding fields like `villageId` to the `Asset` document in the future to avoid `get()` calls.
- *
- * Structural Segregation:
- *  - Public and private data are stored in separate collections. Assets are considered managed data, and user markers are open to all authenticated users.
+ * The current data model does not require denormalization.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Prevents listing assets until ownership or roles are established.
-     * @path /villages/{villageId}/assets
-     * @allow (create) - N/A
-     * @deny (list) - Listing is not allowed because no ownership is defined for assets.
-     * @principle Restricts listing assets until ownership or roles are defined.
+     * @description Allows public read access to assets, but restricts write access to owners.
+     * @path /villages/{villageId}/assets/{assetId}
+     * @allow (get, list)
+     * @allow (create) if request.resource.data.assetId matches the assetId in the path.
+     * @allow (update, delete) if the user is the owner of the asset.
+     * @deny (create) if request.resource.data.assetId does not match the assetId in the path.
+     * @deny (update, delete) if the user is not the owner of the asset or the asset does not exist.
+     * @principle Public read access with owner-only writes.
      */
-    match /villages/{villageId}/assets {
-      allow get: if false; // Read operations (get) should return 404s instead of being blocked
-      allow list: if false;
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
+    match /villages/{villageId}/assets/{assetId} {
+      allow get, list: if true;
+      allow create: if isSignedIn() && request.resource.data.assetId == assetId;
+      allow update, delete: if isSignedIn() && isAssetOwner(villageId, assetId);
     }
 
     /**
-     * @description Manages user-created markers on the map.  Any authenticated user can create, read, update, or delete their own markers.
+     * @description Allows public read access to user markers, but restricts write access to owners.
      * @path /userMarkers/{markerId}
-     * @allow (create) User with UID "user123" can create a new marker.
-     * @allow (get) User with UID "user123" can read marker "marker456".
-     * @allow (update) User with UID "user123" can update marker "marker456".
-     * @allow (delete) User with UID "user123" can delete marker "marker456".
-     * @deny (create) Anonymous user cannot create a marker.
-     * @deny (update) User with UID "user123" cannot update marker "marker789" (not the owner).
-     * @deny (delete) User with UID "user123" cannot delete marker "marker789" (not the owner).
-     * @principle Enforces document ownership for writes, authenticated read access.
+     * @allow (get, list)
+     * @allow (create) if the user is authenticated and they are setting the ownerUid.
+     * @allow (update, delete) if the user is the owner of the marker.
+     * @deny (create) if the user is not authenticated.
+     * @deny (update, delete) if the user is not the owner of the marker or the marker does not exist.
+     * @principle Public read access with owner-only writes.
      */
     match /userMarkers/{markerId} {
-      allow get: if isSignedIn();
-      allow list: if isSignedIn();
-      allow create: if isSignedIn();
-      allow update: if isSignedIn();
-      allow delete: if isSignedIn();
+      allow get, list: if true;
+      allow create: if isSignedIn() && request.resource.data.ownerUid == request.auth.uid;
+      allow update, delete: if isSignedIn() && isMarkerOwner();
     }
 
-    // ---------- Helper Functions ----------
+    // Helper functions
 
     /**
-     * @description Checks if the request is authenticated.
-     * @return {bool} True if the request is authenticated, false otherwise.
+     * @description Checks if the user is signed in.
+     * @return {bool} True if the user is signed in, false otherwise.
      */
     function isSignedIn() {
       return request.auth != null;
+    }
+
+    /**
+     * @description Checks if the user is the owner of the asset.
+     * @param {string} assetId The ID of the asset.
+     * @return {bool} True if the user is the owner of the asset, false otherwise.
+     */
+    function isAssetOwner(villageId, assetId) {
+        return get(/databases/$(database)/documents/villages/$(villageId)/assets/$(assetId)).data.ownerUid == request.auth.uid;
+    }
+
+    /**
+     * @description Checks if the user is the owner of the marker.
+     * @param {string} markerId The ID of the marker.
+     * @return {bool} True if the user is the owner of the marker, false otherwise.
+     */
+    function isMarkerOwner() {
+      return resource.data.ownerUid == request.auth.uid;
     }
   }
 }
