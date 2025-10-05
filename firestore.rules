@@ -1,71 +1,52 @@
 /**
- * @fileoverview Firestore Security Rules for the water supply infrastructure app.
+ * @file Firestore Security Rules
+ * @description This ruleset prototypes a flexible security model focused on authorization,
+ *              prioritizing rapid iteration over strict data validation.
  *
  * Core Philosophy:
- * This ruleset prioritizes security by enforcing strict ownership and restricting unauthorized data access.
- * The primary goal is to prevent malicious users from reading, modifying, or deleting data they shouldn't have access to, while allowing for a flexible data structure during prototyping.
+ *  - Villages have assets.
+ *  - UserMarkers is publicly available and accessible.
+ *  - The data model allows unauthenticated users.
  *
  * Data Structure:
- * - Assets are stored under `/villages/{villageId}/assets/{assetId}`.  Currently, there is no role or owner assigned to assets, and write access is not available for anonymous users.
- * - User markers are stored under `/userMarkers/{markerId}`. These are accessible to any signed-in user.
+ *  - Assets are stored under /villages/{villageId}/assets/{assetId}.
+ *  - User markers are stored in the top-level /userMarkers/{markerId} collection.
  *
  * Key Security Decisions:
- * - Listing assets is currently denied due to the missing ownership or role definitions. This will prevent the reported error.
- * - Schema validation is minimal during the prototyping phase. Only authorization-critical fields will be validated.
- *
- * Denormalization for Authorization:
- *  - No denormalization is currently used, but consider adding fields like `villageId` to the `Asset` document in the future to avoid `get()` calls.
- *
- * Structural Segregation:
- *  - Public and private data are stored in separate collections. Assets are considered managed data, and user markers are open to all authenticated users.
+ *  - No user-specific data or user accounts are defined.
+ *  - Data validation is minimized to facilitate rapid prototyping. Only authorization checks are performed.
+ *  - Public read access is enabled where appropriate.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Prevents listing assets until ownership or roles are established.
-     * @path /villages/{villageId}/assets
-     * @allow (create) - N/A
-     * @deny (list) - Listing is not allowed because no ownership is defined for assets.
-     * @principle Restricts listing assets until ownership or roles are defined.
+     * @description Manages access to water infrastructure assets within a specific village.
+     * @path /villages/{villageId}/assets/{assetId}
+     * @allow (read) Allow anyone to get or list assets
+     * @deny (create) Does not allow anyone to create assets.
+     * @deny (update) Does not allow anyone to update assets.
+     * @deny (delete) Does not allow anyone to delete assets.
+     * @principle Public read access
      */
-    match /villages/{villageId}/assets {
-      allow get: if false; // Read operations (get) should return 404s instead of being blocked
-      allow list: if false;
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
+    match /villages/{villageId}/assets/{assetId} {
+      allow get, list: if true;
+      allow create, update, delete: if false;
     }
 
     /**
-     * @description Manages user-created markers on the map.  Any authenticated user can create, read, update, or delete their own markers.
+     * @description Manages user-placed markers on the map.
      * @path /userMarkers/{markerId}
-     * @allow (create) User with UID "user123" can create a new marker.
-     * @allow (get) User with UID "user123" can read marker "marker456".
-     * @allow (update) User with UID "user123" can update marker "marker456".
-     * @allow (delete) User with UID "user123" can delete marker "marker456".
-     * @deny (create) Anonymous user cannot create a marker.
-     * @deny (update) User with UID "user123" cannot update marker "marker789" (not the owner).
-     * @deny (delete) User with UID "user123" cannot delete marker "marker789" (not the owner).
-     * @principle Enforces document ownership for writes, authenticated read access.
+     * @allow (read) Allow anyone to get or list markers
+     * @deny (create) Does not allow anyone to create markers.
+     * @deny (update) Does not allow anyone to update markers.
+     * @deny (delete) Does not allow anyone to delete markers.
+     * @principle Public read access
      */
     match /userMarkers/{markerId} {
-      allow get: if isSignedIn();
-      allow list: if isSignedIn();
-      allow create: if isSignedIn();
-      allow update: if isSignedIn();
-      allow delete: if isSignedIn();
-    }
-
-    // ---------- Helper Functions ----------
-
-    /**
-     * @description Checks if the request is authenticated.
-     * @return {bool} True if the request is authenticated, false otherwise.
-     */
-    function isSignedIn() {
-      return request.auth != null;
+      allow get, list: if true;
+      allow create, update, delete: if false;
     }
   }
 }
