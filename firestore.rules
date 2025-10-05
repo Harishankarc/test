@@ -1,60 +1,34 @@
 /**
- * @fileoverview Firestore Security Rules for the Water Supply Monitoring App.
+ * @fileOverview Firestore Security Rules for the water supply infrastructure app.
  *
  * Core Philosophy:
- * This ruleset prioritizes data security and access control.
- * It enforces a combination of public read access for certain data and authenticated-user-only write access.
+ * This ruleset allows public read access to water asset data to facilitate map-based visualization and monitoring.
+ * Write access is completely denied in this initial prototyping phase, allowing developers to seed and manage the data.
  *
  * Data Structure:
- * - Water asset data is stored under `/villages/{villageId}/assets/{assetId}`.
- * - User-created markers are stored in the top-level `/userMarkers/{markerId}` collection.
+ * The primary data resides in the /waterAssets/{assetId} collection.
  *
  * Key Security Decisions:
- * - Water assets for villages are publicly readable, allowing anyone to view the infrastructure data.
- *   Writes (create, update, delete) to water assets are only allowed for authenticated users.
- * - User-created markers are accessible only to authenticated users.
- * - Data validation is relaxed in this prototyping phase to allow for flexible schema evolution.
+ * - Public Read Access: The `waterAssets` collection is publicly readable.
+ * - Write Restrictions: All write operations (create, update, delete) are explicitly denied for now.
+ * - No User-Specific Data: There are no user-specific collections in this version.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Controls access to water asset documents within a specific village.
-     * @path /villages/{villageId}/assets/{assetId}
-     * @allow (get, list): Anyone can view water asset data.
-     * @allow (create, update, delete): Only authenticated users can modify water asset data.
-     * @deny create: if false; // Placeholder: Add owner validation once the schema is updated with an ownership field.
-     * @deny update: if false; // Placeholder: Add owner validation once the schema is updated with an ownership field.
-     * @deny delete: if false; // Placeholder: Add owner validation once the schema is updated with an ownership field.
-     * @principle Allows public read access to water asset data, while restricting write access to authenticated users.
+     * @description Allows public read access to water asset data, but restricts all write access.
+     * @path /databases/{database}/documents/waterAssets/{assetId}
+     * @allow (get, list) - Any user can read asset data.
+     * @deny (create, update, delete) - All users are denied write access.
+     * @principle Allows public access to asset data, but restricts all write operations for now.
      */
-    match /villages/{villageId}/assets/{assetId} {
+    match /waterAssets/{assetId} {
       allow get, list: if true;
-      allow create: if isSignedIn();
-      allow update: if isSignedIn() && resource != null;
-      allow delete: if isSignedIn() && resource != null;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
     }
-
-    /**
-     * @description Controls access to user-created map markers.
-     * @path /userMarkers/{markerId}
-     * @allow (create, update, delete, get, list): Only authenticated users can create, modify, or view map markers.
-     * @deny create: if false; // Placeholder: Add owner validation once the schema is updated with an ownership field.
-     * @deny update: if false; // Placeholder: Add owner validation once the schema is updated with an ownership field.
-     * @deny delete: if false; // Placeholder: Add owner validation once the schema is updated with an ownership field.
-     * @principle Restricts marker management to authenticated users.
-     */
-    match /userMarkers/{markerId} {
-      allow get, list: if isSignedIn();
-      allow create: if isSignedIn();
-      allow update: if isSignedIn() && resource != null;
-      allow delete: if isSignedIn() && resource != null;
-    }
-  }
-
-  // Helper function to check if a user is signed in.
-  function isSignedIn() {
-    return request.auth != null;
   }
 }
