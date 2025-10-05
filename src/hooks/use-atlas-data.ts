@@ -3,7 +3,7 @@
 
 import { useCollection } from '@/firebase/firestore/use-collection';
 import { collection } from 'firebase/firestore';
-import { useFirebase, useMemoFirebase, useUser } from '@/firebase';
+import { useFirebase, useMemoFirebase } from '@/firebase';
 
 export interface Asset {
     assetId: string;
@@ -40,8 +40,7 @@ export interface Asset {
 }
 
 export const useAssets = () => {
-    const { firestore } = useFirebase();
-    const { user, isUserLoading } = useUser();
+    const { firestore, user, isUserLoading } = useFirebase();
 
     const assetsQuery = useMemoFirebase(() => {
         // Wait until Firebase is ready and the user is authenticated.

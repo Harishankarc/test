@@ -12,8 +12,14 @@ import { UserNavProps } from '@/components/layout/user-nav';
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
   const userRole = await getUserRole();
 
-  if (userRole !== 'public_user') {
-    redirect('/login');
+  // This layout is for public users. If the user has a different role,
+  // they should be redirected away. The login page handles the initial routing.
+  if (userRole && userRole !== 'public_user') {
+    redirect('/dashboard');
+  }
+  
+  if (!userRole) {
+      redirect('/login');
   }
 
   const t = await getTranslations();
@@ -30,7 +36,7 @@ export default async function PublicLayout({ children }: { children: React.React
     <SidebarProvider>
       <div className="flex min-h-screen bg-background">
         <Sidebar>
-          <SidebarNav role={userRole} translations={t} />
+          <SidebarNav role={'public_user'} translations={t} />
         </Sidebar>
         <div className="flex flex-col flex-1">
           <Header userNavProps={userNavProps} translations={t} />

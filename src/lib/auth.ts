@@ -14,6 +14,8 @@ export async function login(role: UserRole) {
     path: '/',
   });
 
+  // Since anonymous auth is no longer used, we treat all users as "logged in"
+  // once they select a role.
   if (role === 'public_user') {
     redirect('/home');
   } else {

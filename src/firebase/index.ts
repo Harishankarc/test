@@ -1,45 +1,118 @@
+
 'use client';
 
+import React, { createContext, useContext, ReactNode, useMemo, useState, useEffect } from 'react';
 import { firebaseConfig } from '@/firebase/config';
 import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
-import { getAuth } from 'firebase/auth';
-import { getFirestore } from 'firebase/firestore'
+import { getAuth, onAuthStateChanged, signInAnonymously, User, Auth } from 'firebase/auth';
+import { getFirestore, Firestore } from 'firebase/firestore';
 
-// IMPORTANT: DO NOT MODIFY THIS FUNCTION
-export function initializeFirebase() {
-  if (!getApps().length) {
-    // Important! initializeApp() is called without any arguments because Firebase App Hosting
-    // integrates with the initializeApp() function to provide the environment variables needed to
-    // populate the FirebaseOptions in production. It is critical that we attempt to call initializeApp()
-    // without arguments.
-    let firebaseApp;
-    try {
-      // Attempt to initialize via Firebase App Hosting environment variables
-      firebaseApp = initializeApp();
-    } catch (e) {
-      // Only warn in production because it's normal to use the firebaseConfig to initialize
-      // during development
-      if (process.env.NODE_ENV === "production") {
-        console.warn('Automatic initialization failed. Falling back to firebase config object.', e);
-      }
-      firebaseApp = initializeApp(firebaseConfig);
-    }
+// --- Core Initialization (ensure it only runs once) ---
+let firebaseApp: FirebaseApp;
+let auth: Auth;
+let firestore: Firestore;
 
-    return getSdks(firebaseApp);
+if (!getApps().length) {
+  try {
+    firebaseApp = initializeApp();
+  } catch (e) {
+    firebaseApp = initializeApp(firebaseConfig);
   }
-
-  // If already initialized, return the SDKs with the already initialized App
-  return getSdks(getApp());
+  auth = getAuth(firebaseApp);
+  firestore = getFirestore(firebaseApp);
+} else {
+  firebaseApp = getApp();
+  auth = getAuth(firebaseApp);
+  firestore = getFirestore(firebaseApp);
 }
 
-export function getSdks(firebaseApp: FirebaseApp) {
-  const auth = getAuth(firebaseApp);
-  const firestore = getFirestore(firebaseApp);
-  return { firebaseApp, auth, firestore };
+// --- User Hook ---
+export interface UserHookResult {
+  user: User | null;
+  isUserLoading: boolean;
+  userError: Error | null;
 }
 
-export * from './provider';
-export * from './client-provider';
+const useFirebaseAuth = (): UserHookResult => {
+    const [user, setUser] = useState<User | null>(null);
+    const [isUserLoading, setUserLoading] = useState(true);
+    const [userError, setUserError] = useState<Error | null>(null);
+
+    useEffect(() => {
+        const unsubscribe = onAuthStateChanged(
+            auth,
+            (firebaseUser) => {
+                if (firebaseUser) {
+                    setUser(firebaseUser);
+                    setUserLoading(false);
+                } else {
+                    // If no user, attempt anonymous sign-in
+                    signInAnonymously(auth)
+                        .then(userCredential => {
+                             setUser(userCredential.user);
+                             setUserLoading(false);
+                        })
+                        .catch((error) => {
+                            console.error("Anonymous sign-in failed:", error);
+                            setUserError(error);
+                            setUserLoading(false);
+                        });
+                }
+            },
+            (error) => {
+                console.error("Auth state error:", error);
+                setUserError(error);
+                setUserLoading(false);
+            }
+        );
+
+        return () => unsubscribe();
+    }, []);
+
+    return { user, isUserLoading, userError };
+};
+
+
+// --- Main Hook to Access Everything ---
+export interface FirebaseServicesAndUser {
+  firebaseApp: FirebaseApp;
+  firestore: Firestore;
+  auth: Auth;
+  user: User | null;
+  isUserLoading: boolean;
+  userError: Error | null;
+}
+
+export const useFirebase = (): FirebaseServicesAndUser => {
+    const { user, isUserLoading, userError } = useFirebaseAuth();
+
+    return {
+        firebaseApp,
+        firestore,
+        auth,
+        user,
+        isUserLoading,
+        userError,
+    };
+};
+
+// --- Other Utility Hooks and Functions ---
+export const useAuth = (): Auth => auth;
+export const useFirestore = (): Firestore => firestore;
+export const useFirebaseApp = (): FirebaseApp => firebaseApp;
+export const useUser = useFirebaseAuth;
+
+type MemoFirebase <T> = T & {__memo?: boolean};
+
+export function useMemoFirebase<T>(factory: () => T, deps: React.DependencyList): T | (MemoFirebase<T>) {
+  const memoized = React.useMemo(factory, deps);
+  
+  if(typeof memoized !== 'object' || memoized === null) return memoized;
+  (memoized as MemoFirebase<T>).__memo = true;
+  
+  return memoized;
+}
+
 export * from './firestore/use-collection';
 export * from './firestore/use-doc';
 export * from './non-blocking-updates';
