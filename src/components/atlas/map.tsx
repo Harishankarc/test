@@ -10,6 +10,42 @@ import type { Asset, UserMarker } from '@/hooks/use-atlas-data';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { useFirebase } from '@/firebase';
 
+// --- SVG Icon Definitions ---
+const iconSvgs = {
+    pump: `
+        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="#4f46e5" stroke="white" stroke-width="1.5">
+            <path d="M14 14h2a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/>
+            <path d="M14 4h3v16h-3zM8 4H5v16h3z"/>
+            <path d="M12 4v16"/>
+        </svg>`,
+    tank: `
+        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="#3b82f6" stroke="white" stroke-width="1.5">
+            <path d="M20.54 5.54a1 1 0 0 0-1.42 0L12 12.59 4.88 5.46a1 1 0 0 0-1.42 1.42L12 15.41l8.54-8.47a1 1 0 0 0 0-1.42Z"/>
+            <path d="M3.5 22h17"/>
+            <path d="m5 22 1-10c0-1.1.9-2 2-2h8c1.1 0 2 .9 2 2l1 10"/>
+        </svg>`,
+    'test-point': `
+        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="#ef4444" stroke="white" stroke-width="1.5">
+            <path d="M14 4v2.45c0 1.69-.64 3.2-1.76 4.31L9 14.36c-1.11 1.1-1.76 2.62-1.76 4.3V20h4v-1.35c0-1.69.64-3.2 1.76-4.31L16 10.72c1.11-1.1 1.76-2.62 1.76-4.3V4"/>
+            <path d="M15.5 4h-7"/>
+            <path d="M9 20h4"/>
+            <path d="M12 2v2"/>
+        </svg>`,
+    household: `
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="#6b7280" stroke="white" stroke-width="1.5">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>`,
+    valve: `
+        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="#f59e0b" stroke="white" stroke-width="1.5">
+            <path d="M12 12a5 5 0 0 0 5-5V3H7v4a5 5 0 0 0 5 5z"/>
+            <path d="M12 12a5 5 0 0 0-5 5v4h10v-4a5 5 0 0 0-5-5z"/>
+            <path d="M12 12a5 5 0 0 1 5 5v4H7v-4a5 5 0 0 1 5-5z"/>
+            <path d="M12 12a5 5 0 0 1-5-5V3h10v4a5 5 0 0 1-5 5z"/>
+            <path d="m19 12-2-2M5 12l2-2M19 12l2 2M5 12l-2 2"/>
+        </svg>`,
+};
+
 // Generic Icon Creator
 const createIcon = (svg: string) => {
     return L.divIcon({
@@ -23,38 +59,11 @@ const createIcon = (svg: string) => {
 
 // --- Icon Definitions ---
 const icons = {
-    pump: createIcon(`
-        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="#4f46e5" stroke="white" stroke-width="1.5">
-            <path d="M14 14h2a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/>
-            <path d="M14 4h3v16h-3zM8 4H5v16h3z"/>
-            <path d="M12 4v16"/>
-        </svg>`),
-    tank: createIcon(`
-        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="#3b82f6" stroke="white" stroke-width="1.5">
-            <path d="M20.54 5.54a1 1 0 0 0-1.42 0L12 12.59 4.88 5.46a1 1 0 0 0-1.42 1.42L12 15.41l8.54-8.47a1 1 0 0 0 0-1.42Z"/>
-            <path d="M3.5 22h17"/>
-            <path d="m5 22 1-10c0-1.1.9-2 2-2h8c1.1 0 2 .9 2 2l1 10"/>
-        </svg>`),
-    'test-point': createIcon(`
-        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="#ef4444" stroke="white" stroke-width="1.5">
-            <path d="M14 4v2.45c0 1.69-.64 3.2-1.76 4.31L9 14.36c-1.11 1.1-1.76 2.62-1.76 4.3V20h4v-1.35c0-1.69.64-3.2 1.76-4.31L16 10.72c1.11-1.1 1.76-2.62 1.76-4.3V4"/>
-            <path d="M15.5 4h-7"/>
-            <path d="M9 20h4"/>
-            <path d="M12 2v2"/>
-        </svg>`),
-    household: createIcon(`
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="#6b7280" stroke="white" stroke-width="1.5">
-            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-            <polyline points="9 22 9 12 15 12 15 22"></polyline>
-        </svg>`),
-    valve: createIcon(`
-        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="#f59e0b" stroke="white" stroke-width="1.5">
-            <path d="M12 12a5 5 0 0 0 5-5V3H7v4a5 5 0 0 0 5 5z"/>
-            <path d="M12 12a5 5 0 0 0-5 5v4h10v-4a5 5 0 0 0-5-5z"/>
-            <path d="M12 12a5 5 0 0 1 5 5v4H7v-4a5 5 0 0 1 5-5z"/>
-            <path d="M12 12a5 5 0 0 1-5-5V3h10v4a5 5 0 0 1-5 5z"/>
-            <path d="m19 12-2-2M5 12l2-2M19 12l2 2M5 12l-2 2"/>
-        </svg>`),
+    pump: createIcon(iconSvgs.pump),
+    tank: createIcon(iconSvgs.tank),
+    'test-point': createIcon(iconSvgs['test-point']),
+    household: createIcon(iconSvgs.household),
+    valve: createIcon(iconSvgs.valve),
     user: L.icon({
         iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
         iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
@@ -208,4 +217,5 @@ export function Map() {
         </MapContainer>
     );
 }
+
 
