@@ -14,12 +14,14 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
-import { login } from '@/lib/auth';
+import { setRoleAndRedirect } from '@/lib/auth';
 import type { UserRole } from '@/lib/roles';
 import React from 'react';
 import { Input } from '../ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
+import { getFirebase } from '@/firebase';
+import { signInAnonymously } from 'firebase/auth';
 
 const formSchema = z.object({
   username: z.string().min(1, { message: 'Username is required' }),
@@ -29,6 +31,7 @@ const formSchema = z.object({
 export function LoginForm({ role, translations }: { role: UserRole, translations: any }) {
   const [isPending, startTransition] = React.useTransition();
   const { toast } = useToast();
+  const { auth } = getFirebase();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -40,17 +43,20 @@ export function LoginForm({ role, translations }: { role: UserRole, translations
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     startTransition(async () => {
-      // In a real app, you would validate username and password here.
-      // For this demo, we'll just log in with the selected role.
-      console.log('Login attempt with:', values);
-
       try {
-        await login(role);
+        // Step 1: Sign in with Firebase anonymously
+        await signInAnonymously(auth);
+
+        // Step 2: Set the role cookie and redirect
+        await setRoleAndRedirect(role);
+        
         toast({
           title: translations['login_success_title'],
           description: `${translations['login_success_desc']} ${role}.`,
         });
+
       } catch (error) {
+        console.error("Login failed:", error);
         toast({
           title: translations['login_failed_title'],
           description: translations['login_failed_desc'],

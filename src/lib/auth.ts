@@ -1,3 +1,4 @@
+
 'use server';
 
 import { cookies } from 'next/headers';
@@ -6,7 +7,9 @@ import type { UserRole } from '@/lib/roles';
 
 const COOKIE_NAME = 'jalsaathi_user_role';
 
-export async function login(role: UserRole) {
+// This function now only sets the role cookie and redirects.
+// The actual Firebase sign-in is handled on the client.
+export async function setRoleAndRedirect(role: UserRole) {
   cookies().set(COOKIE_NAME, role, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
@@ -14,8 +17,6 @@ export async function login(role: UserRole) {
     path: '/',
   });
 
-  // Since anonymous auth is no longer used, we treat all users as "logged in"
-  // once they select a role.
   if (role === 'public_user') {
     redirect('/home');
   } else {
