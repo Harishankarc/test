@@ -1,61 +1,71 @@
 /**
- * @fileoverview Firestore Security Rules for the water supply infrastructure app.
+ * @fileoverview Firestore Security Rules for Prototyping.
  *
  * Core Philosophy:
- * This ruleset prioritizes security by enforcing strict ownership and role-based access control
- * while maintaining flexibility for data evolution. All write operations require authentication.
- * Data validation is relaxed to support rapid prototyping, but critical authorization
- * and relational integrity checks are strictly enforced.
+ * This ruleset prioritizes rapid prototyping by focusing on authorization and skipping data validation.
+ * It uses a strict ownership model for user-created content and allows public read access where appropriate.
  *
  * Data Structure:
- * - /villages/{villageId}/assets/{assetId}: Stores water infrastructure assets for a specific village.
- * - /userMarkers/{markerId}: Stores user-created markers.
+ * - Assets are stored under `/villages/{villageId}/assets/{assetId}`.
+ * - User markers are stored in the top-level collection `/userMarkers/{markerId}`.
  *
  * Key Security Decisions:
- * - Public listing of assets is disallowed to protect infrastructure data.
- * - User markers are publicly readable but only writable by authenticated users.
- * - The rules explicitly deny operations when authorization is missing, ensuring a secure-by-default posture.
+ * - User markers are publicly readable but only the creating user can modify them.
+ * - Listing user markers is only allowed to the signed in user.
+ *
+ * Denormalization for Authorization:
+ * - User markers do not have an explicit `userId` field. The `markerId` is assumed to be the user ID, which is enforced on creation.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Protects the assets subcollection within a village. Listing is denied.
+     * @description Allows anyone to read assets, but only allows authenticated users to create, update, or delete assets in villages.
      * @path /villages/{villageId}/assets/{assetId}
-     * @allow (create, update, delete) - Only authenticated users can create/modify/delete assets.
-     * @deny (get, list) - No one is allowed to list or retrieve a single asset by ID.
-     * @principle Enforces authentication for all writes and prevents unauthorized listing.
+     * @allow (get, list)
+     * @allow (create) - Authenticated user can create an asset.
+     * @allow (update, delete) - Authenticated user can update or delete an existing asset.
+     * @deny (create) - Unauthenticated user cannot create an asset.
+     * @deny (update, delete) - Unauthenticated user cannot update or delete an asset.
+     * @principle Allows public reads with authentication required for writes.
      */
     match /villages/{villageId}/assets/{assetId} {
-      allow get: if false;
-      allow list: if false;
-
+      allow get, list: if true;
       allow create: if isSignedIn();
-      allow update: if isSignedIn() && resource != null;
-      allow delete: if isSignedIn() && resource != null;
+      allow update, delete: if isSignedIn();
     }
 
     /**
-     * @description Allows any user to read user markers, but only authenticated users can create, update, or delete them.
+     * @description Allows anyone to read user markers, but only the creating user to modify them.
      * @path /userMarkers/{markerId}
-     * @allow (get, list) - Any user can read a marker.
-     * @allow (create) - Any authenticated user can create a marker.
-     * @allow (update, delete) - Only authenticated users can update or delete a marker, ensuring accountability.
-     * @deny (none) - No explicit deny conditions.
-     * @principle Provides public read access to user markers while securing write access to authenticated users.
+     * @allow (get, list)
+     * @allow (create) - An authenticated user can create a marker where the markerId matches their user ID.
+     * @allow (update, delete) - The owner can update or delete their own marker.
+     * @deny (create) - An unauthenticated user cannot create a marker.
+     * @deny (update, delete) - A different user cannot modify another user's marker.
+     * @principle Enforces document ownership for writes. Allows public reads.
      */
     match /userMarkers/{markerId} {
       allow get: if true;
-      allow list: if true;
-      allow create: if isSignedIn();
-      allow update: if isSignedIn() && resource != null;
-      allow delete: if isSignedIn() && resource != null;
+      allow list: if isSignedIn(); // Fixed: Only allow listing when signed in.
+      allow create: if isSignedIn() && request.auth.uid == markerId;
+      allow update, delete: if isExistingOwner(markerId);
     }
+  }
 
-    // Helper function to check if a user is signed in.
-    function isSignedIn() {
-      return request.auth != null;
-    }
+  // Helper function to check if the user is signed in.
+  function isSignedIn() {
+    return request.auth != null;
+  }
+
+  // Helper function to check if the user is the owner of the document.
+  function isOwner(userId) {
+    return request.auth.uid == userId;
+  }
+
+  // Helper function to check if the user is the owner of the document and the document exists.
+  function isExistingOwner(userId) {
+    return isOwner(userId) && resource != null;
   }
 }
