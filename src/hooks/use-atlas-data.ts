@@ -54,7 +54,7 @@ export const useAssets = (villageId: string) => {
 
     const assetsQuery = useMemoFirebase(() => {
         // Wait until Firebase is ready and the user is authenticated.
-        if (!firestore || !villageId || !user) return null;
+        if (!firestore || !user) return null;
         return collection(firestore, 'villages', villageId, 'assets');
     }, [firestore, villageId, user]);
 
@@ -81,4 +81,5 @@ export const useUserMarkers = () => {
 
     return { markers, isLoading: combinedIsLoading, error };
 }
+
 
