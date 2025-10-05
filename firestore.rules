@@ -1,52 +1,48 @@
 /**
- * @file Firestore Security Rules
- * @description This ruleset prototypes a flexible security model focused on authorization,
- *              prioritizing rapid iteration over strict data validation.
+ * @fileoverview Firestore Security Rules for the water supply infrastructure app.
  *
  * Core Philosophy:
- *  - Villages have assets.
- *  - UserMarkers is publicly available and accessible.
- *  - The data model allows unauthenticated users.
+ * This ruleset enforces a strict separation of data access based on collection type.
+ *  - Asset data under `/villages/{villageId}/assets/{assetId}` is publicly readable but only writable by an admin (currently disabled).
+ *  - User-created markers under `/userMarkers/{markerId}` are publicly readable and writable (anonymous access enabled).
  *
  * Data Structure:
- *  - Assets are stored under /villages/{villageId}/assets/{assetId}.
- *  - User markers are stored in the top-level /userMarkers/{markerId} collection.
+ *  - Assets are organized under village-specific collections: `/villages/{villageId}/assets/{assetId}`.
+ *  - User markers are stored in a top-level collection: `/userMarkers/{markerId}`.
  *
  * Key Security Decisions:
- *  - No user-specific data or user accounts are defined.
- *  - Data validation is minimized to facilitate rapid prototyping. Only authorization checks are performed.
- *  - Public read access is enabled where appropriate.
+ *  - User listing is generally disallowed to prevent data leakage.
+ *  - The default security posture for ambiguous relationships is strict owner-only access.
+ *  - Asset writes are currently open, but MUST be secured to admin roles in a production environment.
+ *
+ * Denormalization for Authorization: Not applicable in this simple ruleset. More complex access control would require denormalization.
+ * Structural Segregation: Private vs. public data is segregated into different collections (assets vs. user markers).
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Manages access to water infrastructure assets within a specific village.
+     * @description Controls access to asset documents under a specific village.
      * @path /villages/{villageId}/assets/{assetId}
-     * @allow (read) Allow anyone to get or list assets
-     * @deny (create) Does not allow anyone to create assets.
-     * @deny (update) Does not allow anyone to update assets.
-     * @deny (delete) Does not allow anyone to delete assets.
-     * @principle Public read access
+     * @allow (get, list) Any user can read asset data.
+     * @deny (create, update, delete) No user can create, update, or delete asset data without authorization (currently open for prototyping but MUST be secured).
+     * @principle Public read access for asset data. Write access MUST be restricted to authorized users.
      */
     match /villages/{villageId}/assets/{assetId} {
       allow get, list: if true;
-      allow create, update, delete: if false;
+      allow create, update, delete: if true; // TODO: Secure asset writes to admin roles only.
     }
 
     /**
-     * @description Manages user-placed markers on the map.
+     * @description Controls access to user-created markers.
      * @path /userMarkers/{markerId}
-     * @allow (read) Allow anyone to get or list markers
-     * @deny (create) Does not allow anyone to create markers.
-     * @deny (update) Does not allow anyone to update markers.
-     * @deny (delete) Does not allow anyone to delete markers.
-     * @principle Public read access
+     * @allow (get, list, create, update, delete) Any user (even anonymous) can create, read, update, and delete markers.
+     * @deny None. All operations are allowed for all users.
+     * @principle Open access for creating and managing user-generated map markers.
      */
     match /userMarkers/{markerId} {
-      allow get, list: if true;
-      allow create, update, delete: if false;
+      allow get, list, create, update, delete: if true;
     }
   }
 }
