@@ -4,11 +4,10 @@
 import React from 'react';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
-import { MapContainer, TileLayer, Marker, Popup, Polyline, Polygon, useMapEvents } from 'react-leaflet';
-import { useAssets, useUserMarkers } from '@/hooks/use-atlas-data';
-import type { Asset, UserMarker } from '@/hooks/use-atlas-data';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
-import { useFirebase, useUser } from '@/firebase';
+import { MapContainer, TileLayer, Marker, Popup, Polyline, Polygon } from 'react-leaflet';
+import { useAssets } from '@/hooks/use-atlas-data';
+import type { Asset } from '@/hooks/use-atlas-data';
+import { useUser } from '@/firebase';
 
 // --- SVG Icon Definitions ---
 const iconSvgs = {
@@ -100,50 +99,12 @@ function renderAssetPopupContent(asset: Asset) {
     `;
 }
 
-function renderUserMarkerPopupContent(marker: UserMarker) {
-    return `
-        <div class="space-y-1 text-sm">
-            <h3 class="font-bold text-base">${marker.description}</h3>
-            <p><strong>Latitude:</strong> ${marker.latitude.toFixed(5)}</p>
-            <p><strong>Longitude:</strong> ${marker.longitude.toFixed(5)}</p>
-            <p class="text-xs text-slate-500 pt-1">Created: ${marker.timestamp ? new Date((marker.timestamp as any).seconds * 1000).toLocaleString() : 'Just now'}</p>
-        </div>
-    `;
-}
-
-function MapEvents() {
-    const { firestore } = useFirebase();
-
-    useMapEvents({
-        click: async (e) => {
-            const description = prompt("Enter a description for this marker (e.g., 'Pump', 'Tank', 'Leak'):");
-            if (description && firestore) {
-                const { lat, lng } = e.latlng;
-                try {
-                    await addDoc(collection(firestore, "userMarkers"), {
-                        latitude: lat,
-                        longitude: lng,
-                        description: description,
-                        timestamp: serverTimestamp(),
-                    });
-                } catch (error) {
-                    console.error("Error adding document: ", error);
-                    alert("Could not save marker. Check console for details.");
-                }
-            }
-        },
-    });
-    return null;
-}
-
-
 export function Map() {
     const { user, isUserLoading } = useUser();
-    const { assets, isLoading: assetsLoading, error: assetsError } = useAssets('village01');
-    const { markers: userMarkers, isLoading: markersLoading, error: markersError } = useUserMarkers();
+    const { assets, isLoading: assetsLoading, error: assetsError } = useAssets();
     
-    const isLoading = assetsLoading || markersLoading || isUserLoading;
-    const error = assetsError || markersError;
+    const isLoading = assetsLoading || isUserLoading;
+    const error = assetsError;
     
     if (isLoading) {
         return <div className="h-full w-full bg-muted animate-pulse flex items-center justify-center">Loading Map Data...</div>;
@@ -172,7 +133,6 @@ export function Map() {
                 url="https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}"
                 subdomains={['mt0', 'mt1', 'mt2', 'mt3']}
             />
-            <MapEvents />
 
             {/* Render System Assets */}
             {(assets || []).map(asset => {
@@ -209,18 +169,6 @@ export function Map() {
                 
                 return null;
             })}
-
-            {/* Render User-created Markers */}
-            {(userMarkers || []).map(marker => (
-                 <Marker 
-                    key={marker.id} 
-                    position={[marker.latitude, marker.longitude]} 
-                    icon={icons['user']}
-                >
-                    <Popup>{renderUserMarkerPopupContent(marker)}</Popup>
-                </Marker>
-            ))}
         </MapContainer>
     );
 }
-

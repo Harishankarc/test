@@ -48,15 +48,15 @@ export type UserMarker = {
 };
 
 
-export const useAssets = (villageId: string) => {
+export const useAssets = () => {
     const { firestore } = useFirebase();
     const { user, isUserLoading } = useUser();
 
     const assetsQuery = useMemoFirebase(() => {
         // Wait until Firebase is ready and the user is authenticated.
         if (!firestore || !user) return null;
-        return collection(firestore, 'villages', villageId, 'assets');
-    }, [firestore, villageId, user]);
+        return collection(firestore, 'waterAssets');
+    }, [firestore, user]);
 
     const { data: assets, isLoading, error } = useCollection<Asset>(assetsQuery);
 
@@ -65,21 +65,3 @@ export const useAssets = (villageId: string) => {
 
     return { assets, isLoading: combinedIsLoading, error };
 };
-
-export const useUserMarkers = () => {
-    const { firestore } = useFirebase();
-    const { user, isUserLoading } = useUser();
-
-    const markersQuery = useMemoFirebase(() => {
-        if (!firestore || !user) return null;
-        return collection(firestore, 'userMarkers');
-    }, [firestore, user]);
-
-    const { data: markers, isLoading, error } = useCollection<UserMarker>(markersQuery);
-
-    const combinedIsLoading = isUserLoading || isLoading;
-
-    return { markers, isLoading: combinedIsLoading, error };
-}
-
-

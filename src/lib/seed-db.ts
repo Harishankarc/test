@@ -6,8 +6,6 @@ import { firebaseConfig } from '@/firebase/config';
 const firebaseApp = initializeApp(firebaseConfig);
 const db = getFirestore(firebaseApp);
 
-const villageId = 'village01';
-
 const assets = [
   {
     assetId: "pump001",
@@ -99,10 +97,10 @@ const assets = [
 
 async function seedDatabase() {
   try {
-    console.log(`Starting to seed database for village: ${villageId}...`);
+    console.log(`Starting to seed database...`);
 
     const batch = writeBatch(db);
-    const assetsCollectionRef = collection(db, 'villages', villageId, 'assets');
+    const assetsCollectionRef = collection(db, 'waterAssets');
 
     assets.forEach((asset) => {
       const docRef = doc(assetsCollectionRef, asset.assetId);

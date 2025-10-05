@@ -1,90 +1,60 @@
 /**
- * @fileoverview Firestore Security Rules for the water infrastructure application.
+ * @fileoverview Firestore Security Rules for the Water Supply Monitoring App.
  *
  * Core Philosophy:
- * This ruleset prioritizes secure data access based on user authentication.
- * It adopts a public-read, owner-write model for user-created markers, and restricts asset data to authenticated users.
+ * This ruleset prioritizes data security and access control.
+ * It enforces a combination of public read access for certain data and authenticated-user-only write access.
  *
  * Data Structure:
- * - /villages/{villageId}/assets/{assetId}: Stores water infrastructure assets.  Village ID acts as a namespace.
- * - /userMarkers/{markerId}: Stores user-created map markers.
+ * - Water asset data is stored under `/villages/{villageId}/assets/{assetId}`.
+ * - User-created markers are stored in the top-level `/userMarkers/{markerId}` collection.
  *
  * Key Security Decisions:
- * - Listing of userMarkers is allowed for all users.
- * - Schema validation is relaxed to enable rapid prototyping.  Authorization checks are strictly enforced.
+ * - Water assets for villages are publicly readable, allowing anyone to view the infrastructure data.
+ *   Writes (create, update, delete) to water assets are only allowed for authenticated users.
+ * - User-created markers are accessible only to authenticated users.
+ * - Data validation is relaxed in this prototyping phase to allow for flexible schema evolution.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Controls access to asset data within a specific village.
+     * @description Controls access to water asset documents within a specific village.
      * @path /villages/{villageId}/assets/{assetId}
-     * @allow (get) Authenticated user can read any asset.
-     * @allow (list) Authenticated user can list assets.
-     * @allow (create) Not allowed.
-     * @allow (update) Not allowed.
-     * @allow (delete) Not allowed.
-     * @deny (get) Unauthenticated user cannot read any asset.
-     * @deny (list) Unauthenticated user cannot list assets.
-     * @principle Requires authentication to access asset data.
+     * @allow (get, list): Anyone can view water asset data.
+     * @allow (create, update, delete): Only authenticated users can modify water asset data.
+     * @deny create: if false; // Placeholder: Add owner validation once the schema is updated with an ownership field.
+     * @deny update: if false; // Placeholder: Add owner validation once the schema is updated with an ownership field.
+     * @deny delete: if false; // Placeholder: Add owner validation once the schema is updated with an ownership field.
+     * @principle Allows public read access to water asset data, while restricting write access to authenticated users.
      */
     match /villages/{villageId}/assets/{assetId} {
-      allow get: if isSignedIn();
-      allow list: if isSignedIn();
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
+      allow get, list: if true;
+      allow create: if isSignedIn();
+      allow update: if isSignedIn() && resource != null;
+      allow delete: if isSignedIn() && resource != null;
     }
 
     /**
      * @description Controls access to user-created map markers.
      * @path /userMarkers/{markerId}
-     * @allow (get) Any user can retrieve a marker.
-     * @allow (list) Any user can list markers.
-     * @allow (create) Any authenticated user can create a marker.
-     * @allow (update) Only the user who created the marker can update it.
-     * @allow (delete) Only the user who created the marker can delete it.
-     * @deny (create) Unauthenticated users cannot create markers.
-     * @deny (update) Non-owners cannot update markers.
-     * @deny (delete) Non-owners cannot delete markers.
-     * @principle Enforces ownership for marker updates and deletions, while allowing public read access.
+     * @allow (create, update, delete, get, list): Only authenticated users can create, modify, or view map markers.
+     * @deny create: if false; // Placeholder: Add owner validation once the schema is updated with an ownership field.
+     * @deny update: if false; // Placeholder: Add owner validation once the schema is updated with an ownership field.
+     * @deny delete: if false; // Placeholder: Add owner validation once the schema is updated with an ownership field.
+     * @principle Restricts marker management to authenticated users.
      */
     match /userMarkers/{markerId} {
-      allow get: if true;
-      allow list: if true;
+      allow get, list: if isSignedIn();
       allow create: if isSignedIn();
-      allow update: if isExistingOwner(markerId);
-      allow delete: if isExistingOwner(markerId);
+      allow update: if isSignedIn() && resource != null;
+      allow delete: if isSignedIn() && resource != null;
     }
+  }
 
-    // ---- Helper Functions ----
-
-    /**
-     * @description Checks if the user is signed in.
-     * @return {bool} True if the user is authenticated, false otherwise.
-     */
-    function isSignedIn() {
-      return request.auth != null;
-    }
-
-    /**
-     * @description Checks if the user is the owner of the document.
-     * @param {string} userId - The user ID to compare against the request's auth UID.
-     * @return {bool} True if the user is the owner, false otherwise.
-     */
-    function isOwner(userId) {
-      return request.auth.uid == userId;
-    }
-
-    /**
-     * @description Combines the ownership check with the existence check.  For update/delete, we must ensure
-     *   the document exists *and* the user is the owner.
-     * @param {string} markerId - The ID of the marker being accessed.
-     * @return {bool} True if the user is the owner of the EXISTING document, false otherwise.
-     */
-    function isExistingOwner(markerId) {
-        return (isSignedIn() && resource != null && isOwner(markerId));
-    }
+  // Helper function to check if a user is signed in.
+  function isSignedIn() {
+    return request.auth != null;
   }
 }
