@@ -13,7 +13,7 @@
         "type": {
           "type": "string",
           "description": "The type of the asset.",
-          "enum": ["pump", "pipeline", "valve", "tank", "household", "test-point", "reservoir"]
+          "enum": ["pump", "pipeline", "valve", "tank", "household", "test-point", "reservoir", "user-marker"]
         },
         "name": {
           "type": "string",

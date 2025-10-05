@@ -39,15 +39,6 @@ export interface Asset {
     }>;
 }
 
-export type UserMarker = {
-    id: string;
-    latitude: number;
-    longitude: number;
-    description: string;
-    timestamp: any; // Firestore Timestamp
-};
-
-
 export const useAssets = () => {
     const { firestore } = useFirebase();
     const { user, isUserLoading } = useUser();
