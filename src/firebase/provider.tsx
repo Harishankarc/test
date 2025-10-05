@@ -1,12 +1,12 @@
 'use client';
 
-import React, { DependencyList, createContext, useContext, ReactNode, useMemo, useState, useEffect } from 'react';
+import React, { createContext, useContext, ReactNode, useMemo, useState, useEffect } from 'react';
 import { FirebaseApp } from 'firebase/app';
 import { Firestore } from 'firebase/firestore';
 import { Auth, User, onAuthStateChanged, signInAnonymously } from 'firebase/auth';
 import { FirebaseErrorListener } from '@/components/FirebaseErrorListener';
 import { Toaster } from '@/components/ui/toaster';
-import { initializeFirebase } from '@/firebase'; // Assuming initializeFirebase is correctly set up
+import { initializeFirebase } from '@/firebase';
 
 // Define the shape of the Firebase services
 interface FirebaseServices {
@@ -18,17 +18,16 @@ interface FirebaseServices {
 // Internal state for user authentication
 interface UserAuthState {
   user: User | null;
-  isUserLoading: boolean;
+  isUserLoading: boolean; // This will now represent the *initial* auth check
   userError: Error | null;
 }
 
 // Combined state for the Firebase context
 export interface FirebaseContextState {
-  firebaseServices: FirebaseServices | null; // Can be null until initialized
-  // User authentication state
+  firebaseServices: FirebaseServices | null;
   user: User | null;
-  isUserLoading: boolean; // True during initial auth check
-  userError: Error | null; // Error from auth listener
+  isUserLoading: boolean;
+  userError: Error | null;
 }
 
 // Return type for useFirebase()
@@ -53,7 +52,7 @@ export const FirebaseContext = createContext<FirebaseContextState | undefined>(u
 
 /**
  * FirebaseProvider manages and provides Firebase services and user authentication state.
- * It now handles its own initialization on the client side.
+ * It now handles its own initialization and ensures children are not rendered until auth is ready.
  */
 export const FirebaseProvider: React.FC<{ children: ReactNode }> = ({
   children,
@@ -61,20 +60,18 @@ export const FirebaseProvider: React.FC<{ children: ReactNode }> = ({
   const [firebaseServices, setFirebaseServices] = useState<FirebaseServices | null>(null);
   const [userAuthState, setUserAuthState] = useState<UserAuthState>({
     user: null,
-    isUserLoading: true,
+    isUserLoading: true, // Start in a loading state
     userError: null,
   });
 
   // Effect to initialize Firebase services on mount
   useEffect(() => {
-    // This runs only on the client
     const services = initializeFirebase();
     setFirebaseServices(services);
-  }, []); // Empty dependency array ensures this runs only once on mount
+  }, []);
 
-  // Effect to subscribe to Firebase auth state changes
+  // Effect to subscribe to Firebase auth state changes and handle anonymous sign-in
   useEffect(() => {
-    // Wait until services are initialized
     if (!firebaseServices) {
       return;
     }
@@ -84,7 +81,17 @@ export const FirebaseProvider: React.FC<{ children: ReactNode }> = ({
     const unsubscribe = onAuthStateChanged(
       auth,
       (firebaseUser) => {
-        setUserAuthState({ user: firebaseUser, isUserLoading: false, userError: null });
+        if (firebaseUser) {
+          // If we get a user (anonymous or signed-in), auth is ready.
+          setUserAuthState({ user: firebaseUser, isUserLoading: false, userError: null });
+        } else {
+          // If there's no user, attempt anonymous sign-in.
+          signInAnonymously(auth).catch((error) => {
+            console.error("FirebaseProvider: Anonymous sign-in failed:", error);
+            // If even anonymous sign-in fails, stop loading and set an error.
+            setUserAuthState({ user: null, isUserLoading: false, userError: error });
+          });
+        }
       },
       (error) => {
         console.error("FirebaseProvider: onAuthStateChanged error:", error);
@@ -93,29 +100,20 @@ export const FirebaseProvider: React.FC<{ children: ReactNode }> = ({
     );
     return () => unsubscribe();
   }, [firebaseServices]);
-  
+
   const contextValue = useMemo((): FirebaseContextState => {
     return {
       firebaseServices,
       user: userAuthState.user,
-      isUserLoading: userAuthState.isUserLoading || !firebaseServices, // Also loading if services aren't ready
+      isUserLoading: userAuthState.isUserLoading,
       userError: userAuthState.userError,
     };
   }, [firebaseServices, userAuthState]);
 
-  // Render children only after we have a user (anonymous or signed-in)
-  // This prevents child components from making authenticated requests before auth is ready.
+  // CRITICAL: Do not render children until the initial user state is determined.
+  // This prevents the race condition where child components try to fetch data before auth is ready.
   if (contextValue.isUserLoading) {
-      return null; // Or a global loading spinner
-  }
-
-  // Attempt anonymous sign-in if no user is present after loading.
-  if (!contextValue.user && firebaseServices) {
-    signInAnonymously(firebaseServices.auth).catch((error) => {
-        console.error("FirebaseProvider: Anonymous sign-in failed:", error);
-        // We might want to set an error state here.
-    });
-    return null; // Don't render children until we have a user from anonymous sign-in.
+    return null; // Or a full-page loader
   }
 
   return (
@@ -126,6 +124,7 @@ export const FirebaseProvider: React.FC<{ children: ReactNode }> = ({
     </FirebaseContext.Provider>
   );
 };
+
 
 /**
  * Hook to access core Firebase services and user authentication state.
@@ -139,8 +138,7 @@ export const useFirebase = (): FirebaseServicesAndUser => {
   }
 
   if (!context.firebaseServices) {
-    // This case should be rare now since the provider waits for initialization.
-    throw new Error('Firebase services not available. This may be due to server-side rendering. Ensure this hook is used in a client component.');
+    throw new Error('Firebase services not available. Ensure this hook is used in a client component.');
   }
 
   return {
@@ -171,7 +169,7 @@ export const useFirebaseApp = (): FirebaseApp => {
 
 type MemoFirebase <T> = T & {__memo?: boolean};
 
-export function useMemoFirebase<T>(factory: () => T, deps: DependencyList): T | (MemoFirebase<T>) {
+export function useMemoFirebase<T>(factory: () => T, deps: React.DependencyList): T | (MemoFirebase<T>) {
   const memoized = useMemo(factory, deps);
   
   if(typeof memoized !== 'object' || memoized === null) return memoized;
