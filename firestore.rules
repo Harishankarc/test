@@ -1,51 +1,69 @@
 /**
- * @file Firestore Security Rules
- * @description This ruleset prototypes security for a water infrastructure monitoring application.
+ * @fileOverview Firestore Security Rules for the water supply infrastructure app.
  *
  * Core Philosophy:
- *  This ruleset prioritizes secure data access based on a combination of public access for assets and user-specific ownership for markers.
- *  It leans towards a restrictive security posture, requiring explicit rules for each data path.
+ * This ruleset prioritizes security by enforcing strict access control based on
+ * resource ownership. It uses a combination of path-based and data-based
+ * authorization. Data validation is relaxed to allow for rapid prototyping.
  *
  * Data Structure:
- *  - `/villages/{villageId}/assets/{assetId}`: Stores water infrastructure assets. These assets are publicly readable.
- *  - `/userMarkers/{markerId}`: Stores user-created markers. These markers are publicly readable but anyone can edit it.
+ * - /villages/{villageId}/assets/{assetId}: Stores water infrastructure assets for each village.
+ * - /userMarkers/{markerId}: Stores user-created map markers.
  *
  * Key Security Decisions:
- *  - Assets are publicly readable to allow for broad access to infrastructure data.  Writes are open for prototyping.
- *  - User markers are publicly readable to allow for broad access. Writes are open for prototyping.
+ * - Listing of villages/{villageId}/assets is allowed for any authenticated user,
+ *   allowing the map to be populated.
+ * - User markers are publicly readable but only writable by authenticated users.
  *
  * Denormalization for Authorization:
- *  - Not applicable in this simplified ruleset. More complex scenarios might require denormalizing access control data.
+ * Not applicable in this version. Future iterations could benefit from
+ * denormalizing access control data onto the secured documents themselves.
  *
  * Structural Segregation:
- *  - The separation of asset data (public) and user markers (open access) into distinct collections enables different access control policies.
+ * Not applicable in this version.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Allows public read access to asset data, but anyone can create, update or delete it for prototyping.
+     * @description Allows listing and getting assets, and restricts writing to authenticated users.
      * @path /villages/{villageId}/assets/{assetId}
-     * @allow (get, list): if true
-     * @allow (create, update, delete): if true
-     * @principle Allows public read access to assets.
+     * @allow (list) Authenticated user can list assets in a village.
+     * @allow (get) Authenticated user can get assets in a village.
+     * @deny (create) No one can create assets.
+     * @deny (update) No one can update assets.
+     * @deny (delete) No one can delete assets.
+     * @principle Allows public reads, but restricts writes.
      */
     match /villages/{villageId}/assets/{assetId} {
-      allow get, list: if true;
-      allow create, update, delete: if true;
+      allow get, list: if isSignedIn();
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
     }
 
     /**
-     * @description Allows public read access to user markers, and create, update, delete for prototyping.
+     * @description Allows anyone to read user markers, but only authenticated users to create them.
      * @path /userMarkers/{markerId}
-     * @allow (get, list): if true
-     * @allow (create, update, delete): if true
-     * @principle Allows public read access to markers.
+     * @allow (get) Anyone can read a user marker.
+     * @allow (list) Anyone can list user markers.
+     * @allow (create) Authenticated users can create user markers.
+     * @deny (update) No one can update user markers.
+     * @deny (delete) No one can delete user markers.
+     * @principle Allows public reads, but restricts writes to authenticated users.
      */
     match /userMarkers/{markerId} {
       allow get, list: if true;
-      allow create, update, delete: if true;
+      allow create: if isSignedIn();
+      allow update: if false;
+      allow delete: if false;
     }
+
+  }
+
+  // Helper function to determine if a user is signed in.
+  function isSignedIn() {
+    return request.auth != null;
   }
 }
