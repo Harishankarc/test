@@ -1,40 +1,18 @@
-/**
- * @description This ruleset provides public read access to water asset data, but requires authentication for any modifications.
- * @dataStructure The database stores water asset information in a flat collection at the path /waterAssets/{assetId}.
- * @keySecurityDecisions
- *   - Public Read Access: Allows all users (including unauthenticated ones) to read asset data.
- *   - Authentication Required for Writes: Only authenticated users can create, update, or delete assets.
- *   - No Data Validation: This initial ruleset does not perform any data validation beyond authentication.
- *   - Lack of Ownership: There's no ownership model, so any authenticated user can modify any asset.
- */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    /**
-     * @description Grants public read access to water asset data, but requires authentication for any modifications.
-     * @path /waterAssets/{assetId}
-     * @allow (get, list): Any user, authenticated or not, can read asset data.
-     * @allow (create): An authenticated user can create a new asset.
-     * @allow (update): An authenticated user can update an existing asset.
-     * @allow (delete): An authenticated user can delete an existing asset.
-     * @deny (create): An unauthenticated user attempts to create an asset.
-     * @deny (update): An unauthenticated user attempts to update an asset.
-     * @deny (delete): An unauthenticated user attempts to delete an asset.
-     * @principle Allows public read access while restricting write access to authenticated users.
-     */
     match /waterAssets/{assetId} {
-      allow get: if true;
-      allow list: if true;
-
-      allow create: if isSignedIn();
-      allow update: if isSignedIn() && resource != null;
-      allow delete: if isSignedIn() && resource != null;
+      allow get, list: if true;
+      allow create, update, delete: if false;
     }
 
-    // Helper function to check if a user is signed in.
-    function isSignedIn() {
-      return request.auth != null;
+    match /users/{userId} {
+      allow read, write: if isSignedIn() && request.auth.uid == userId;
     }
+  }
+
+  function isSignedIn() {
+    return request.auth != null;
   }
 }
