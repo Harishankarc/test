@@ -1,6 +1,7 @@
 
 'use client';
 
+import React from 'react';
 import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
 import { getAuth, Auth } from 'firebase/auth';
 import { getFirestore, Firestore } from 'firebase/firestore';
@@ -8,7 +9,7 @@ import { firebaseConfig } from './config';
 import { useUser } from './auth/use-user';
 import { useCollection } from './firestore/use-collection';
 import { useDoc } from './firestore/use-doc';
-import { FirebaseProvider } from './provider';
+import { FirebaseProvider, useFirebase } from './provider';
 import { FirebaseClientProvider } from './client-provider';
 
 // --- Core Initialization (ensure it only runs once) ---
@@ -47,8 +48,10 @@ export {
   useDoc,
   FirebaseProvider,
   FirebaseClientProvider,
+  useFirebase,
 };
 
 export * from './non-blocking-updates';
 export * from './errors';
 export * from './error-emitter';
+
