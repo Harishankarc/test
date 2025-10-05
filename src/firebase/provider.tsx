@@ -5,6 +5,7 @@ import { FirebaseApp } from 'firebase/app';
 import { Firestore } from 'firebase/firestore';
 import { Auth, User, onAuthStateChanged, signInAnonymously } from 'firebase/auth';
 import { FirebaseErrorListener } from '@/components/FirebaseErrorListener';
+import { Toaster } from '@/components/ui/toaster';
 import { initializeFirebase } from '@/firebase'; // Assuming initializeFirebase is correctly set up
 
 // Define the shape of the Firebase services
@@ -83,15 +84,7 @@ export const FirebaseProvider: React.FC<{ children: ReactNode }> = ({
     const unsubscribe = onAuthStateChanged(
       auth,
       (firebaseUser) => {
-        if (firebaseUser) {
-            setUserAuthState({ user: firebaseUser, isUserLoading: false, userError: null });
-        } else {
-            // If no user, attempt anonymous sign-in
-            signInAnonymously(auth).catch((error) => {
-                console.error("FirebaseProvider: Anonymous sign-in failed:", error);
-                setUserAuthState({ user: null, isUserLoading: false, userError: error });
-            });
-        }
+        setUserAuthState({ user: firebaseUser, isUserLoading: false, userError: null });
       },
       (error) => {
         console.error("FirebaseProvider: onAuthStateChanged error:", error);
@@ -100,7 +93,7 @@ export const FirebaseProvider: React.FC<{ children: ReactNode }> = ({
     );
     return () => unsubscribe();
   }, [firebaseServices]);
-
+  
   const contextValue = useMemo((): FirebaseContextState => {
     return {
       firebaseServices,
@@ -116,10 +109,20 @@ export const FirebaseProvider: React.FC<{ children: ReactNode }> = ({
       return null; // Or a global loading spinner
   }
 
+  // Attempt anonymous sign-in if no user is present after loading.
+  if (!contextValue.user && firebaseServices) {
+    signInAnonymously(firebaseServices.auth).catch((error) => {
+        console.error("FirebaseProvider: Anonymous sign-in failed:", error);
+        // We might want to set an error state here.
+    });
+    return null; // Don't render children until we have a user from anonymous sign-in.
+  }
+
   return (
     <FirebaseContext.Provider value={contextValue}>
       <FirebaseErrorListener />
       {children}
+      <Toaster />
     </FirebaseContext.Provider>
   );
 };
