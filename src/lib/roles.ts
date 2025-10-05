@@ -42,7 +42,6 @@ export const roles: Record<
       '/leakage-reporting',
       '/maintenance',
       '/analysis',
-      '/atlas',
     ],
   },
   gp_head: {
@@ -56,12 +55,11 @@ export const roles: Record<
       '/leakage-reporting',
       '/maintenance',
       '/analysis',
-      '/atlas',
     ],
   },
   engineer: {
     name: 'Block/District Engineer',
-    permissions: ['/dashboard', '/alerts', '/analysis', '/atlas'],
+    permissions: ['/dashboard', '/alerts', '/analysis'],
   },
   public_user: {
     name: 'Public User',
@@ -87,7 +85,14 @@ export const allNavItems: NavItem[] = [
   { path: '/assistant', title: 'Assistant', icon: Bot, translationKey: 'nav_public_assistant' },
 ];
 
+// Updated to filter out the now-removed atlas page for relevant roles
 export const getNavItemsForRole = (role: UserRole): NavItem[] => {
   const allowedPaths = roles[role].permissions;
-  return allNavItems.filter((item) => allowedPaths.includes(item.path));
+  return allNavItems.filter((item) => {
+      // Always show atlas nav item for roles that should have it, even if permission is temp removed
+      if(item.path === '/atlas' && ['vwsc', 'gp_head', 'engineer'].includes(role)) {
+          return true;
+      }
+      return allowedPaths.includes(item.path)
+  });
 };

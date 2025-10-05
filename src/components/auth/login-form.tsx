@@ -20,8 +20,6 @@ import React from 'react';
 import { Input } from '../ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
-import { getFirebase } from '@/firebase';
-import { signInAnonymously } from 'firebase/auth';
 
 const formSchema = z.object({
   username: z.string().min(1, { message: 'Username is required' }),
@@ -31,7 +29,6 @@ const formSchema = z.object({
 export function LoginForm({ role, translations }: { role: UserRole, translations: any }) {
   const [isPending, startTransition] = React.useTransition();
   const { toast } = useToast();
-  const { auth } = getFirebase();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -44,10 +41,7 @@ export function LoginForm({ role, translations }: { role: UserRole, translations
   function onSubmit(values: z.infer<typeof formSchema>) {
     startTransition(async () => {
       try {
-        // Step 1: Sign in with Firebase anonymously
-        await signInAnonymously(auth);
-
-        // Step 2: Set the role cookie and redirect
+        // Since firebase is removed, just set the role cookie and redirect
         await setRoleAndRedirect(role);
         
         toast({
