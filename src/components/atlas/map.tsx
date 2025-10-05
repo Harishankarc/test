@@ -8,7 +8,7 @@ import { MapContainer, TileLayer, Marker, Popup, Polyline, Polygon, useMapEvents
 import { useAssets, useUserMarkers } from '@/hooks/use-atlas-data';
 import type { Asset, UserMarker } from '@/hooks/use-atlas-data';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
-import { useFirebase } from '@/firebase';
+import { useFirebase, useUser } from '@/firebase';
 
 // --- SVG Icon Definitions ---
 const iconSvgs = {
@@ -138,12 +138,13 @@ function MapEvents() {
 
 
 export function Map() {
+    const { user, isUserLoading } = useUser();
     const { assets, isLoading: assetsLoading, error: assetsError } = useAssets('village01');
     const { markers: userMarkers, isLoading: markersLoading, error: markersError } = useUserMarkers();
-
-    const isLoading = assetsLoading || markersLoading;
+    
+    const isLoading = assetsLoading || markersLoading || isUserLoading;
     const error = assetsError || markersError;
-
+    
     if (isLoading) {
         return <div className="h-full w-full bg-muted animate-pulse flex items-center justify-center">Loading Map Data...</div>;
     }
@@ -152,6 +153,10 @@ export function Map() {
         return <div className="h-full w-full flex items-center justify-center text-destructive">Error: {error.message}</div>;
     }
 
+    if (!user) {
+        return <div className="h-full w-full flex items-center justify-center text-muted-foreground">Please log in to view the map.</div>;
+    }
+    
     if (!assets) {
         return <div className="h-full w-full flex items-center justify-center text-muted-foreground">No asset data available.</div>;
     }
@@ -189,12 +194,13 @@ export function Map() {
                     );
                 }
 
-                if (asset.location && icons[asset.type as keyof typeof icons]) {
+                const iconKey = asset.type as keyof typeof icons;
+                if (asset.location && icons[iconKey]) {
                     return (
                         <Marker 
                             key={asset.assetId} 
                             position={[asset.location.latitude, asset.location.longitude]} 
-                            icon={icons[asset.type as keyof typeof icons]}
+                            icon={icons[iconKey]}
                         >
                             <Popup>{renderAssetPopupContent(asset)}</Popup>
                         </Marker>
@@ -217,5 +223,4 @@ export function Map() {
         </MapContainer>
     );
 }
-
 

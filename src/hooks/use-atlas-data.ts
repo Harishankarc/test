@@ -1,6 +1,7 @@
+
 'use client';
 
-import { useCollection, WithId } from '@/firebase/firestore/use-collection';
+import { useCollection } from '@/firebase/firestore/use-collection';
 import { collection } from 'firebase/firestore';
 import { useFirebase, useMemoFirebase, useUser } from '@/firebase';
 
@@ -53,9 +54,9 @@ export const useAssets = (villageId: string) => {
 
     const assetsQuery = useMemoFirebase(() => {
         // Wait until Firebase is ready and the user is authenticated.
-        if (!firestore || !villageId || isUserLoading || !user) return null;
+        if (!firestore || !villageId || !user) return null;
         return collection(firestore, 'villages', villageId, 'assets');
-    }, [firestore, villageId, user, isUserLoading]);
+    }, [firestore, villageId, user]);
 
     const { data: assets, isLoading, error } = useCollection<Asset>(assetsQuery);
 
@@ -70,9 +71,9 @@ export const useUserMarkers = () => {
     const { user, isUserLoading } = useUser();
 
     const markersQuery = useMemoFirebase(() => {
-        if (!firestore || isUserLoading || !user) return null;
+        if (!firestore || !user) return null;
         return collection(firestore, 'userMarkers');
-    }, [firestore, user, isUserLoading]);
+    }, [firestore, user]);
 
     const { data: markers, isLoading, error } = useCollection<UserMarker>(markersQuery);
 
@@ -80,3 +81,4 @@ export const useUserMarkers = () => {
 
     return { markers, isLoading: combinedIsLoading, error };
 }
+
