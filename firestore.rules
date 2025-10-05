@@ -1,45 +1,41 @@
+/**
+ * @fileoverview Firestore Security Rules for the water infrastructure assets.
+ *
+ * Core Philosophy:
+ * This ruleset provides public read access to water asset data while restricting write access to authenticated users.
+ *
+ * Data Structure:
+ * All water asset data is stored under the `/waterAssets/{assetId}` path.
+ *
+ * Key Security Decisions:
+ * - Public read access is enabled for all assets.
+ * - Only authenticated users can create, update, or delete assets.
+ * - The rules do NOT validate the complete data shape or data types of the assets in this prototype.
+ */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Allows public read access to water asset data, but restricts write access to authenticated users.
+     * @description Provides public read access to water asset data, while restricting writes to authenticated users.
      * @path /waterAssets/{assetId}
-     * @allow (get, list): Any user can read asset data.
-     * @allow (create): An authenticated user can create an asset.
-     * @allow (update, delete): Only the user who created the asset can modify or delete it.
-     * @deny (create): An unauthenticated user attempts to create an asset.
-     * @deny (update, delete): A user attempts to modify or delete an asset they did not create.
-     * @principle Public Read, Restricted Write: Allows public read access while restricting write access based on ownership.
+     * @allow (get, list) - Any user can read asset data.
+     * @allow (create) - Authenticated user can create a new asset.
+     * @allow (update, delete) - Authenticated user can update or delete an existing asset.
+     * @deny (create) - Unauthenticated user cannot create a new asset.
+     * @deny (update, delete) - Unauthenticated user cannot update or delete an existing asset.
+     * @principle Allows public read access while restricting write access to authenticated users.
      */
     match /waterAssets/{assetId} {
-      // Allow anyone to read water asset data
       allow get, list: if true;
-
-      // Allow authenticated users to create water assets.  Enforce ownerId on create
-      allow create: if isSignedIn() && request.resource.data.ownerId == request.auth.uid;
-
-      // Allow authenticated users to update or delete water assets they own
-      allow update, delete: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isSignedIn();
+      allow update: if isSignedIn() && resource != null;
+      allow delete: if isSignedIn() && resource != null;
     }
 
-    // ---- Helper functions ----
-
-    /**
-     * @description Checks if the user is signed in.
-     * @return True if the user is signed in, false otherwise.
-     */
+    // Helper function to check if a user is signed in.
     function isSignedIn() {
       return request.auth != null;
-    }
-
-    /**
-     * @description Checks if the user is the owner of the document.
-     * @param {string} userId The user ID to check against.
-     * @return True if the user is the owner, false otherwise.
-     */
-    function isOwner(userId) {
-      return request.auth.uid == userId;
     }
   }
 }
