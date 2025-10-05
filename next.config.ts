@@ -30,9 +30,7 @@ const nextConfig: NextConfig = {
     ],
   },
   env: {
-    // IMPORTANT: This is a placeholder key.
-    // Replace "YOUR_API_KEY_HERE" with your actual Google Maps API key for the map to work correctly.
-    GOOGLE_MAPS_API_KEY: "YOUR_API_KEY_HERE",
+    GOOGLE_MAPS_API_KEY: "AIzaSyCgkfd-VgtMgksn03ZzdI18VHigrPNwwB4",
   }
 };
 
