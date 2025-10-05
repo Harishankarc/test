@@ -27,7 +27,7 @@ const iconSvgs = {
 };
 
 const createIcon = (type: keyof typeof iconSvgs) => {
-    if (!iconSvgs[type]) return undefined;
+    if (typeof window === 'undefined' || !iconSvgs[type]) return undefined;
     return {
       url: iconSvgs[type],
       scaledSize: new window.google.maps.Size(32, 32),
@@ -66,7 +66,7 @@ function renderAssetPopupContent(asset: Asset) {
 
 export function Map() {
     const { isLoaded, loadError } = useJsApiLoader({
-        googleMapsApiKey: process.env.GOOGLE_MAPS_API_KEY || "",
+        googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || "",
     });
 
     const { user, isUserLoading } = useUser();

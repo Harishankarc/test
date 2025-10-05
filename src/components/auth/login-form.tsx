@@ -4,7 +4,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
-
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -38,10 +37,11 @@ export function LoginForm({ role, translations }: { role: UserRole, translations
     },
   });
 
+  // This form submission is now only for setting the role cookie and redirecting.
+  // The actual Firebase sign-in happens automatically on the client.
   function onSubmit(values: z.infer<typeof formSchema>) {
     startTransition(async () => {
       try {
-        // Since firebase is removed, just set the role cookie and redirect
         await setRoleAndRedirect(role);
         
         toast({

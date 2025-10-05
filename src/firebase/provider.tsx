@@ -1,13 +1,14 @@
 
 'use client';
 
-import React, { createContext, useContext, ReactNode, useState, useEffect } from 'react';
+import React, { createContext, useContext, ReactNode } from 'react';
 import { FirebaseApp } from 'firebase/app';
-import { Auth, onAuthStateChanged, User } from 'firebase/auth';
+import { Auth, User } from 'firebase/auth';
 import { Firestore } from 'firebase/firestore';
-import { Toaster } from '@/components/ui/toaster';
 import { useToast } from '@/hooks/use-toast';
 import { errorEmitter } from './error-emitter';
+import { useUser as useUserHook } from './auth/use-user';
+import { Loader2 } from 'lucide-react';
 
 interface FirebaseContextType {
   firebaseApp: FirebaseApp | null;
@@ -29,7 +30,7 @@ interface FirebaseProviderProps {
 function FirebaseErrorListener() {
   const { toast } = useToast();
 
-  useEffect(() => {
+  React.useEffect(() => {
     const handleError = (error: Error) => {
       console.error("Caught a permission error:", error);
       toast({
@@ -56,16 +57,7 @@ export function FirebaseProvider({
   firestore,
   auth,
 }: FirebaseProviderProps) {
-  const [user, setUser] = useState<User | null>(null);
-  const [isUserLoading, setIsUserLoading] = useState(true);
-
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-      setIsUserLoading(false);
-    });
-    return () => unsubscribe();
-  }, [auth]);
+  const { user, isUserLoading } = useUserHook();
 
   const value = { firebaseApp, firestore, auth, user, isUserLoading };
 
@@ -73,8 +65,11 @@ export function FirebaseProvider({
   // This prevents any data fetching hooks from running before authentication is complete.
   if (isUserLoading) {
     return (
-      <div className="flex h-screen w-full items-center justify-center bg-background">
-        <p className="text-muted-foreground">Initializing Session...</p>
+      <div className="flex h-screen w-full items-center justify-center bg-background text-center">
+        <div className="flex flex-col items-center gap-4">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          <p className="text-muted-foreground">Initializing Session...</p>
+        </div>
       </div>
     );
   }
