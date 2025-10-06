@@ -1,36 +1,54 @@
 {
   "entities": {
-    "Asset": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Asset",
+    "State": {
+      "title": "State",
       "type": "object",
-      "description": "Represents a single piece of water supply infrastructure.",
+      "description": "Represents a state in India.",
       "properties": {
-        "assetId": {
-          "type": "string",
-          "description": "Unique identifier for the asset (e.g., pump001)."
-        },
-        "type": {
-          "type": "string",
-          "description": "The type of the asset.",
-          "enum": ["pump", "pipeline", "valve", "tank", "household", "test-point", "reservoir", "user-marker"]
-        },
+        "name": { "type": "string", "description": "Name of the state." }
+      },
+      "required": ["name"]
+    },
+    "District": {
+      "title": "District",
+      "type": "object",
+      "description": "Represents a district within a state.",
+      "properties": {
+        "name": { "type": "string", "description": "Name of the district." }
+      },
+      "required": ["name"]
+    },
+    "Mandal": {
+      "title": "Mandal",
+      "type": "object",
+      "description": "Represents a Mandal/Block within a district.",
+      "properties": {
+        "name": { "type": "string", "description": "Name of the mandal." }
+      },
+      "required": ["name"]
+    },
+    "Panchayat": {
+      "title": "Panchayat",
+      "type": "object",
+      "description": "Represents a Panchayat within a mandal.",
+      "properties": {
+        "name": { "type": "string", "description": "Name of the panchayat." }
+      },
+      "required": ["name"]
+    },
+    "Pipeline": {
+      "title": "Pipeline",
+      "type": "object",
+      "description": "Represents a single water pipeline segment.",
+      "properties": {
         "name": {
           "type": "string",
-          "description": "A human-readable name for the asset."
+          "description": "A human-readable name for the pipeline."
         },
         "status": {
           "type": "string",
-          "description": "The current operational status of the asset.",
-          "enum": ["working", "attention", "faulty", "on", "off"]
-        },
-        "location": {
-          "type": "object",
-          "properties": {
-            "latitude": { "type": "number" },
-            "longitude": { "type": "number" }
-          },
-          "required": ["latitude", "longitude"]
+          "description": "The current operational status of the pipeline.",
+          "enum": ["working", "attention", "faulty"]
         },
         "lastUpdated": {
           "type": "string",
@@ -41,35 +59,23 @@
           "properties": {
             "lengthKm": { "type": "number" },
             "flowCapacityMLD": { "type": "number" },
-            "pressure": { "type": "number" },
-            "capacityLiters": { "type": "number" },
-            "currentWaterLevelPercent": { "type": "number" },
-            "tds": { "type": "number" },
-            "ph": { "type": "number" },
-            "turbidity": { "type": "number" },
-            "flowRate": { "type": "number" },
-            "householdCount": { "type": "number" },
-            "dailyUsageLiters": { "type": "number" },
-            "areaSqKm": { "type": "number" },
-            "storageCapacityML": { "type": "number" },
-            "currentLevelM": { "type": "number" },
-            "pumpingCapacityMLD": { "type": "number" },
-            "powerConsumptionKW": { "type": "number" }
+            "pressure": { "type": "number" }
           }
         },
         "nodes": {
           "type": "array",
-          "description": "For pipelines or polygons, an array of lat/lng coordinates.",
+          "description": "An array of lat/lng coordinates defining the pipeline path.",
           "items": {
             "type": "object",
             "properties": {
               "latitude": { "type": "number" },
               "longitude": { "type": "number" }
-            }
+            },
+            "required": ["latitude", "longitude"]
           }
         }
       },
-      "required": ["assetId", "type", "name", "status", "location"]
+      "required": ["name", "status", "nodes"]
     }
   },
   "auth": {
@@ -79,9 +85,25 @@
     ]
   },
   "firestore": {
-    "/waterAssets/{assetId}": {
-      "schema": { "$ref": "#/entities/Asset" },
-      "description": "Stores all water infrastructure assets."
+    "/states/{stateId}": {
+      "schema": { "$ref": "#/entities/State" },
+      "description": "Top-level collection for states."
+    },
+    "/states/{stateId}/districts/{districtId}": {
+      "schema": { "$ref": "#/entities/District" },
+      "description": "Sub-collection for districts within a state."
+    },
+    "/states/{stateId}/districts/{districtId}/mandals/{mandalId}": {
+      "schema": { "$ref": "#/entities/Mandal" },
+      "description": "Sub-collection for mandals within a district."
+    },
+    "/states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}": {
+      "schema": { "$ref": "#/entities/Panchayat" },
+      "description": "Sub-collection for panchayats within a mandal."
+    },
+    "/states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}/pipelines/{pipelineId}": {
+      "schema": { "$ref": "#/entities/Pipeline" },
+      "description": "Sub-collection for pipelines within a panchayat."
     }
   }
 }

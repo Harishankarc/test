@@ -1,115 +1,93 @@
 import { initializeApp } from 'firebase/app';
-import { getFirestore, collection, writeBatch, doc } from 'firebase/firestore';
+import { getFirestore, writeBatch, doc, collection } from 'firebase/firestore';
 import { firebaseConfig } from '@/firebase/config';
 
 // Initialize a temporary Firebase app for the script
 const firebaseApp = initializeApp(firebaseConfig);
 const db = getFirestore(firebaseApp);
 
-const assets = [
+const stateId = 'TG';
+const districtId = 'NZB';
+const mandalId = 'BDN';
+const panchayatId = 'XYZ';
+
+const locationData = {
+    states: { [stateId]: { name: 'Telangana' } },
+    districts: { [districtId]: { name: 'Nizamabad' } },
+    mandals: { [mandalId]: { name: 'Bodhan' } },
+    panchayats: { [panchayatId]: { name: 'XYZ Panchayat' } },
+};
+
+const pipelines = [
   {
-    assetId: "pump001",
-    type: "pump",
-    name: "Main Borewell Pump",
-    status: "on",
-    location: { latitude: 26.852, longitude: 80.950 },
-    lastUpdated: new Date().toISOString(),
-    details: { pumpingCapacityMLD: 1.2, powerConsumptionKW: 15 }
-  },
-  {
-    assetId: "tank01",
-    type: "tank",
-    name: "Main OHT",
-    status: "working",
-    location: { latitude: 26.848, longitude: 80.945 },
-    lastUpdated: new Date().toISOString(),
-    details: { capacityLiters: 50000, currentWaterLevelPercent: 75, pressure: 1.5 }
-  },
-  {
-    assetId: "pipe01",
-    type: "pipeline",
+    id: "pl-main-1",
     name: "Main Feeder Line",
     status: "working",
-    location: { latitude: 26.850, longitude: 80.9475 }, // Midpoint for general location
     lastUpdated: new Date().toISOString(),
-    details: { lengthKm: 1.5, flowCapacityMLD: 1.5, pressure: 1.6 },
+    details: { lengthKm: 2.5 },
     nodes: [
-      { latitude: 26.852, longitude: 80.950 }, // pump001
-      { latitude: 26.848, longitude: 80.945 }  // tank01
-    ]
-  },
-   {
-    assetId: "pipe02",
-    type: "pipeline",
-    name: "Distribution Line - Hamlet A",
-    status: "working",
-    location: { latitude: 26.8465, longitude: 80.9425 }, // Midpoint
-    lastUpdated: new Date().toISOString(),
-    details: { lengthKm: 0.8, flowCapacityMLD: 0.5, pressure: 1.4 },
-    nodes: [
-        { latitude: 26.848, longitude: 80.945 }, // tank01
-        { latitude: 26.845, longitude: 80.940 }, // household cluster
+      { latitude: 18.665, longitude: 77.895 },
+      { latitude: 18.670, longitude: 77.900 },
+      { latitude: 18.672, longitude: 77.905 },
     ]
   },
   {
-    assetId: "sensor01",
-    type: "test-point",
-    name: "OHT Outlet Sensor",
+    id: "pl-dist-a",
+    name: "Hamlet A Distribution",
     status: "working",
-    location: { latitude: 26.8478, longitude: 80.9448 },
     lastUpdated: new Date().toISOString(),
-    details: { tds: 280, ph: 7.6, turbidity: 0.9, flowRate: 1500 }
+    details: { lengthKm: 1.2 },
+    nodes: [
+      { latitude: 18.672, longitude: 77.905 },
+      { latitude: 18.675, longitude: 77.908 },
+      { latitude: 18.678, longitude: 77.906 },
+    ]
   },
   {
-    assetId: "sensor02",
-    type: "test-point",
-    name: "Hamlet A End-Point",
+    id: "pl-dist-b",
+    name: "Hamlet B Distribution",
     status: "attention",
-    location: { latitude: 26.845, longitude: 80.940 },
     lastUpdated: new Date().toISOString(),
-    details: { tds: 310, ph: 7.2, turbidity: 1.2, flowRate: 1450 }
-  },
-  {
-    assetId: "household01",
-    type: "household",
-    name: "Hamlet A Connections",
-    status: "working",
-    location: { latitude: 26.845, longitude: 80.940 },
-    lastUpdated: new Date().toISOString(),
-    details: { householdCount: 50, dailyUsageLiters: 25000 }
-  },
-  {
-    assetId: "reservoir01",
-    type: "reservoir",
-    name: "Village Lake",
-    status: "working",
-    location: { latitude: 26.86, longitude: 80.93 },
-    lastUpdated: new Date().toISOString(),
-    details: { areaSqKm: 0.5, storageCapacityML: 150, currentLevelM: 8.2 },
+    details: { lengthKm: 0.8 },
     nodes: [
-        { latitude: 26.862, longitude: 80.928 },
-        { latitude: 26.861, longitude: 80.932 },
-        { latitude: 26.858, longitude: 80.933 },
-        { latitude: 26.859, longitude: 80.927 },
+      { latitude: 18.672, longitude: 77.905 },
+      { latitude: 18.670, longitude: 77.910 },
+      { latitude: 18.668, longitude: 77.912 },
     ]
   }
 ];
 
 async function seedDatabase() {
   try {
-    console.log(`Starting to seed database...`);
-
+    console.log('Starting to seed database with location data...');
     const batch = writeBatch(db);
-    const assetsCollectionRef = collection(db, 'waterAssets');
 
-    assets.forEach((asset) => {
-      const docRef = doc(assetsCollectionRef, asset.assetId);
-      batch.set(docRef, asset);
+    // Seed states
+    for (const [id, data] of Object.entries(locationData.states)) {
+      batch.set(doc(db, 'states', id), data);
+    }
+    // Seed districts
+    for (const [id, data] of Object.entries(locationData.districts)) {
+      batch.set(doc(db, 'states', stateId, 'districts', id), data);
+    }
+    // Seed mandals
+    for (const [id, data] of Object.entries(locationData.mandals)) {
+      batch.set(doc(db, 'states', stateId, 'districts', districtId, 'mandals', id), data);
+    }
+    // Seed panchayats
+    for (const [id, data] of Object.entries(locationData.panchayats)) {
+      batch.set(doc(db, 'states', stateId, 'districts', districtId, 'mandals', mandalId, 'panchayats', id), data);
+    }
+
+    // Seed pipelines for the specific panchayat
+    const pipelinesCollectionRef = collection(db, 'states', stateId, 'districts', districtId, 'mandals', mandalId, 'panchayats', panchayatId, 'pipelines');
+    pipelines.forEach(pipeline => {
+        const { id, ...pipelineData } = pipeline;
+        batch.set(doc(pipelinesCollectionRef, id), pipelineData);
     });
-
+    
     await batch.commit();
-
-    console.log('Database seeded successfully!');
+    console.log('Database seeded successfully with location and pipeline data!');
     process.exit(0);
   } catch (error) {
     console.error('Error seeding database:', error);
