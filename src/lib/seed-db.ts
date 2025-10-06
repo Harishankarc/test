@@ -6,13 +6,44 @@ import { firebaseConfig } from '@/firebase/config';
 const firebaseApp = initializeApp(firebaseConfig);
 const db = getFirestore(firebaseApp);
 
-const stateId = 'TG';
-const districtId = 'NZB';
-const mandalId = 'BDN';
-const panchayatId = 'XYZ';
+const states = {
+    'andhra_pradesh': { name: 'Andhra Pradesh' },
+    'arunachal_pradesh': { name: 'Arunachal Pradesh' },
+    'assam': { name: 'Assam' },
+    'bihar': { name: 'Bihar' },
+    'chhattisgarh': { name: 'Chhattisgarh' },
+    'goa': { name: 'Goa' },
+    'gujarat': { name: 'Gujarat' },
+    'haryana': { name: 'Haryana' },
+    'himachal_pradesh': { name: 'Himachal Pradesh' },
+    'jharkhand': { name: 'Jharkhand' },
+    'karnataka': { name: 'Karnataka' },
+    'kerala': { name: 'Kerala' },
+    'madhya_pradesh': { name: 'Madhya Pradesh' },
+    'maharashtra': { name: 'Maharashtra' },
+    'manipur': { name: 'Manipur' },
+    'meghalaya': { name: 'Meghalaya' },
+    'mizoram': { name: 'Mizoram' },
+    'nagaland': { name: 'Nagaland' },
+    'odisha': { name: 'Odisha' },
+    'punjab': { name: 'Punjab' },
+    'rajasthan': { name: 'Rajasthan' },
+    'sikkim': { name: 'Sikkim' },
+    'tamil_nadu': { name: 'Tamil Nadu' },
+    'telangana': { name: 'Telangana' },
+    'tripura': { name: 'Tripura' },
+    'uttar_pradesh': { name: 'Uttar Pradesh' },
+    'uttarakhand': { name: 'Uttarakhand' },
+    'west_bengal': { name: 'West Bengal' }
+};
+
+// Example nested data (can be expanded)
+const stateId = 'telangana';
+const districtId = 'nizamabad';
+const mandalId = 'bodhan';
+const panchayatId = 'xyz_panchayat';
 
 const locationData = {
-    states: { [stateId]: { name: 'Telangana' } },
     districts: { [districtId]: { name: 'Nizamabad' } },
     mandals: { [mandalId]: { name: 'Bodhan' } },
     panchayats: { [panchayatId]: { name: 'XYZ Panchayat' } },
@@ -63,7 +94,7 @@ async function seedDatabase() {
     const batch = writeBatch(db);
 
     // Seed states
-    for (const [id, data] of Object.entries(locationData.states)) {
+    for (const [id, data] of Object.entries(states)) {
       batch.set(doc(db, 'states', id), data);
     }
     // Seed districts

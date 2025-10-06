@@ -1,7 +1,7 @@
 'use client';
 
 import { useCollection, WithId } from '@/firebase/firestore/use-collection';
-import { collection, CollectionReference } from 'firebase/firestore';
+import { collection, CollectionReference, query, orderBy } from 'firebase/firestore';
 import { useFirebase, useMemoFirebase } from '@/firebase';
 
 // --- Type Definitions ---
@@ -28,17 +28,21 @@ export interface Pipeline {
 }
 
 // --- Generic Hook for fetching location sub-collections ---
-const useLocationSubCollection = <T extends BaseLocation>(pathSegments: (string | null)[]) => {
+const useLocationSubCollection = <T extends BaseLocation>(pathSegments: (string | null)[], sort = true) => {
     const { firestore, user } = useFirebase();
 
     const fullPath = pathSegments.every(p => p) ? pathSegments.join('/') : null;
 
-    const query = useMemoFirebase(() => {
+    const memoizedQuery = useMemoFirebase(() => {
         if (!firestore || !user || !fullPath) return null;
-        return collection(firestore, fullPath);
-    }, [firestore, user, fullPath]);
+        const collRef = collection(firestore, fullPath);
+        if (sort) {
+            return query(collRef, orderBy('name'));
+        }
+        return collRef;
+    }, [firestore, user, fullPath, sort]);
 
-    const { data, isLoading, error } = useCollection<T>(query as CollectionReference | null);
+    const { data, isLoading, error } = useCollection<T>(memoizedQuery as CollectionReference | null);
 
     return { data, isLoading, error };
 }
@@ -62,6 +66,6 @@ export const usePanchayats = (stateId: string | null, districtId: string | null,
 }
 
 export const usePipelines = (stateId: string | null, districtId: string | null, mandalId: string | null, panchayatId: string | null) => {
-    const { data, isLoading, error } = useLocationSubCollection<Pipeline>(['states', stateId, 'districts', districtId, 'mandals', mandalId, 'panchayats', panchayatId, 'pipelines']);
+    const { data, isLoading, error } = useLocationSubCollection<Pipeline>(['states', stateId, 'districts', districtId, 'mandals', mandalId, 'panchayats', panchayatId, 'pipelines'], false);
     return { data, isLoading, error };
 }
