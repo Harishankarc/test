@@ -1,3 +1,4 @@
+
 import { initializeApp } from 'firebase/app';
 import { getFirestore, writeBatch, doc, collection } from 'firebase/firestore';
 import { firebaseConfig } from '@/firebase/config';
