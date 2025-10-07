@@ -34,13 +34,13 @@ const useLocationSubCollection = <T extends BaseLocation>(pathSegments: (string 
     const fullPath = pathSegments.every(p => p) ? pathSegments.join('/') : null;
 
     const memoizedQuery = useMemoFirebase(() => {
-        if (!firestore || !user || !fullPath) return null;
+        if (!firestore || !fullPath) return null; // Removed user dependency for public collections
         const collRef = collection(firestore, fullPath);
         if (sort) {
             return query(collRef, orderBy('name'));
         }
         return collRef;
-    }, [firestore, user, fullPath, sort]);
+    }, [firestore, fullPath, sort]);
 
     const { data, isLoading, error } = useCollection<T>(memoizedQuery as CollectionReference | null);
 
@@ -59,12 +59,15 @@ export const useStates = () => {
         { id: 'tamil_nadu', name: 'Tamil Nadu' },
         { id: 'karnataka', name: 'Karnataka' },
         { id: 'maharashtra', name: 'Maharashtra' },
+        { id: 'uttar_pradesh', name: 'Uttar Pradesh' },
+        { id: 'rajasthan', name: 'Rajasthan' },
+        { id: 'gujarat', name: 'Gujarat' },
     ];
     
     // If the database has data, use it. Otherwise, use the fallback.
     const data = fromDB.data && fromDB.data.length > 0 ? fromDB.data : defaultStates;
 
-    // The component is loading only if we don't have any data at all yet.
+    // The component is loading only if we are still waiting for a db response and have no fallback data yet
     const isLoading = fromDB.isLoading && (!fromDB.data || fromDB.data.length === 0);
 
     return { data, isLoading, error: fromDB.error };
