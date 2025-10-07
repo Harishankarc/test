@@ -169,6 +169,7 @@ export const usePanchayats = (stateId: string | null, districtId: string | null,
         'hindupur': [ { id: 'lepaskhi', name: 'Lepakshi' }, { id: 'chilamathur', name: 'Chilamathur' }, ],
         'coimbatore_south': [ { id: 'madukkarai', name: 'Madukkarai' }, { id: 'chettipalayam', name: 'Chettipalayam' }, ],
         'neyyattinkara': [ { id: 'kulathoor', name: 'Kulathoor' }, { id: 'chenkal', name: 'Chenkal' }, ],
+        'madurai_north': [ { id: 'melur', name: 'Melur' }, { id: 'alanganallur', name: 'Alanganallur' }, ],
     };
     
     const fallbackData = mandalId ? defaultPanchayats[mandalId] || [] : [];
