@@ -105,3 +105,20 @@ export const WaterQualityIssueAnalysisOutputSchema = z.object({
 export type WaterQualityIssueAnalysisOutput = z.infer<
   typeof WaterQualityIssueAnalysisOutputSchema
 >;
+
+// Schemas for locateImage flow
+export const LocateImageInputSchema = z.object({
+  photoDataUri: z
+    .string()
+    .describe(
+      "A photo of a location, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
+    ),
+});
+export type LocateImageInput = z.infer<typeof LocateImageInputSchema>;
+
+export const LocateImageOutputSchema = z.object({
+  locationName: z.string().describe('The name of the location identified in the image (e.g., "Eiffel Tower, Paris, France").'),
+  latitude: z.number().describe('The latitude of the identified location.'),
+  longitude: z.number().describe('The longitude of the identified location.'),
+});
+export type LocateImageOutput = z.infer<typeof LocateImageOutputSchema>;

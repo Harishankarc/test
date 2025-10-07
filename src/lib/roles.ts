@@ -16,6 +16,7 @@ import {
   Bot,
   Home,
   Map,
+  Camera,
 } from 'lucide-react';
 
 export type NavItem = {
@@ -42,6 +43,7 @@ export const roles: Record<
       '/leakage-reporting',
       '/maintenance',
       '/analysis',
+      '/photo-locator',
     ],
   },
   gp_head: {
@@ -55,11 +57,12 @@ export const roles: Record<
       '/leakage-reporting',
       '/maintenance',
       '/analysis',
+      '/photo-locator',
     ],
   },
   engineer: {
     name: 'Block/District Engineer',
-    permissions: ['/dashboard', '/alerts', '/analysis'],
+    permissions: ['/dashboard', '/alerts', '/analysis', '/photo-locator'],
   },
   public_user: {
     name: 'Public User',
@@ -77,6 +80,7 @@ export const allNavItems: NavItem[] = [
   { path: '/leakage-reporting', title: 'Leakage Reporting', icon: ShieldAlert, translationKey: 'nav_leakage_reporting' },
   { path: '/maintenance', title: 'Maintenance', icon: Wrench, translationKey: 'nav_maintenance' },
   { path: '/analysis', title: 'Weekly Analysis', icon: BarChart3, translationKey: 'nav_analysis' },
+  { path: '/photo-locator', title: 'Photo Locator', icon: Camera, translationKey: 'nav_photo_locator'},
   // Public user specific
   { path: '/home', title: 'Home', icon: Home, translationKey: 'nav_public_home' },
   { path: '/public-alerts', title: 'Alerts', icon: Siren, translationKey: 'nav_public_alerts'},
