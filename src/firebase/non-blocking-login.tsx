@@ -1,29 +1,34 @@
-'use client';
-import {
-  Auth, // Import Auth type for type hinting
-  signInAnonymously,
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  // Assume getAuth and app are initialized elsewhere
-} from 'firebase/auth';
 
-/** Initiate anonymous sign-in (non-blocking). */
-export function initiateAnonymousSignIn(authInstance: Auth): void {
-  // CRITICAL: Call signInAnonymously directly. Do NOT use 'await signInAnonymously(...)'.
-  signInAnonymously(authInstance);
-  // Code continues immediately. Auth state change is handled by onAuthStateChanged listener.
-}
+'use server';
+import { getFirebaseAdmin } from '@/lib/firebase-admin';
+import { FieldValue } from 'firebase-admin/firestore';
+import type { UserRole } from '@/lib/roles';
 
-/** Initiate email/password sign-up (non-blocking). */
-export function initiateEmailSignUp(authInstance: Auth, email: string, password: string): void {
-  // CRITICAL: Call createUserWithEmailAndPassword directly. Do NOT use 'await createUserWithEmailAndPassword(...)'.
-  createUserWithEmailAndPassword(authInstance, email, password);
-  // Code continues immediately. Auth state change is handled by onAuthStateChanged listener.
-}
+/** 
+ * Initiate email/password sign-up (non-blocking). 
+ * This is a server action that starts the process but doesn't wait for it to finish.
+ */
+export async function initiateEmailSignUp(email: string, password: string, role: UserRole): Promise<void> {
+  // This function is designed to be called without 'await'.
+  // It will run in the background on the server.
+  try {
+    const { auth, db } = getFirebaseAdmin();
+    const userRecord = await auth.createUser({
+      email,
+      password,
+    });
 
-/** Initiate email/password sign-in (non-blocking). */
-export function initiateEmailSignIn(authInstance: Auth, email: string, password: string): void {
-  // CRITICAL: Call signInWithEmailAndPassword directly. Do NOT use 'await signInWithEmailAndPassword(...)'.
-  signInWithEmailAndPassword(authInstance, email, password);
-  // Code continues immediately. Auth state change is handled by onAuthStateChanged listener.
+    await db.collection('users').doc(userRecord.uid).set({
+      uid: userRecord.uid,
+      email: userRecord.email,
+      role: role,
+      createdAt: FieldValue.serverTimestamp(),
+    });
+    console.log(`Successfully created user: ${userRecord.uid}`);
+  } catch (error) {
+    // We can log the error on the server for debugging.
+    console.error('Background user creation failed:', error);
+    // Since this is non-blocking, we don't throw the error back to the client here.
+    // The client has already optimistically proceeded.
+  }
 }

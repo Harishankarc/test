@@ -18,7 +18,7 @@ import React from 'react';
 import { Input } from '../ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
-import { signUpWithEmail } from '@/lib/auth';
+import { signUpWithEmailNonBlocking } from '@/lib/auth';
 
 const formSchema = z.object({
   email: z.string().email({ message: 'Please enter a valid email.' }),
@@ -39,7 +39,9 @@ export function SignUpForm({ role, translations }: { role: UserRole, translation
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     startTransition(async () => {
-      const result = await signUpWithEmail(values.email, values.password, role);
+      // Use the non-blocking function
+      const result = await signUpWithEmailNonBlocking(values.email, values.password, role);
+      
       if (result.error) {
         toast({
           variant: "destructive",
@@ -47,9 +49,11 @@ export function SignUpForm({ role, translations }: { role: UserRole, translation
           description: result.error,
         });
       } else {
+        // The redirect happens on the server, but we can still show a toast.
+        // It might only be visible for a moment before the page reloads.
         toast({
-          title: "Sign Up Successful",
-          description: `Welcome! You are now logged in as ${role}.`,
+          title: "Sign Up Initiated",
+          description: `You will be logged in as ${role}.`,
         });
       }
     });
