@@ -187,6 +187,39 @@ export const usePanchayats = (stateId: string | null, districtId: string | null,
 }
 
 export const usePipelines = (stateId: string | null, districtId: string | null, mandalId: string | null, panchayatId: string | null) => {
-    const { data, isLoading, error } = useLocationSubCollection<Pipeline>(['states', stateId, 'districts', districtId, 'mandals', mandalId, 'panchayats', panchayatId, 'pipelines'], false);
+    const { data: fromDB, isLoading, error } = useLocationSubCollection<Pipeline>(['states', stateId, 'districts', districtId, 'mandals', mandalId, 'panchayats', panchayatId, 'pipelines'], false);
+
+    const defaultPipelines: { [key: string]: WithId<Pipeline>[] } = {
+        'lepaskhi': [
+            {
+                id: "LPK-MAIN-01",
+                name: "Lepakshi Main Feeder",
+                status: "working",
+                lastUpdated: new Date().toISOString(),
+                details: { lengthKm: 3.1 },
+                nodes: [
+                    { latitude: 13.804, longitude: 77.609 },
+                    { latitude: 13.805, longitude: 77.612 },
+                    { latitude: 13.802, longitude: 77.615 },
+                ]
+            },
+            {
+                id: "LPK-DIST-TPL",
+                name: "Temple Road Distribution",
+                status: "attention",
+                lastUpdated: new Date().toISOString(),
+                details: { lengthKm: 0.8 },
+                nodes: [
+                    { latitude: 13.802, longitude: 77.615 },
+                    { latitude: 13.801, longitude: 77.617 },
+                    { latitude: 13.800, longitude: 77.616 },
+                ]
+            }
+        ]
+    };
+    
+    const fallbackData = panchayatId ? defaultPipelines[panchayatId] || [] : [];
+    const data = fromDB && fromDB.length > 0 ? fromDB : fallbackData;
+    
     return { data, isLoading, error };
 }
