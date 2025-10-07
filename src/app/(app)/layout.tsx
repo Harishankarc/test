@@ -38,7 +38,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           </Sidebar>
           <div className="flex flex-col flex-1">
             <Header userNavProps={userNavProps} translations={t} />
-            <main className="flex flex-1 justify-center items-center w-full p-4 box-border">
+            <main className="flex flex-1 w-full box-border">
               <div className="w-full h-full">
                 {children}
               </div>
