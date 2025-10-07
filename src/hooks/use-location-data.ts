@@ -18,6 +18,7 @@ export interface Pipeline {
     id: string;
     name: string;
     status: 'working' | 'attention' | 'faulty';
+    type: 'main' | 'distribution' | 'lateral';
     lastUpdated: string;
     details: {
         lengthKm: number;
@@ -27,6 +28,18 @@ export interface Pipeline {
         longitude: number;
     }>;
 }
+
+export interface Marker {
+    id: string;
+    name: string;
+    type: 'Overhead Tank' | 'Pump House' | 'Valve' | 'Public Tap';
+    location: {
+        latitude: number;
+        longitude: number;
+    };
+    status: 'operational' | 'faulty' | 'maintenance';
+}
+
 
 // --- Generic Hook for fetching location sub-collections ---
 const useLocationSubCollection = <T extends BaseLocation>(pathSegments: (string | null)[], sort = true) => {
@@ -128,48 +141,15 @@ export const useMandals = (stateId: string | null, districtId: string | null) =>
 
     // Default mandal data, keyed by districtId
     const defaultMandals: { [key: string]: WithId<Mandal>[] } = {
-        'nizamabad': [
-            { id: 'bodhan', name: 'Bodhan' },
-            { id: 'armoor', name: 'Armoor' },
-            { id: 'kamareddy', name: 'Kamareddy' },
-        ],
-        'anathapuram': [
-            { id: 'hindupur', name: 'Hindupur' },
-            { id: 'kadiri', name: 'Kadiri' },
-            { id: 'dharmavaram', name: 'Dharmavaram' },
-        ],
-        'chittoor': [
-            { id: 'tirupati', name: 'Tirupati (Urban)' },
-            { id: 'srikalahasti', name: 'Srikalahasti' },
-            { id: 'madanapalle', name: 'Madanapalle' },
-        ],
-        'pune': [
-            { id: 'haveli', name: 'Haveli' },
-            { id: 'pune_city', name: 'Pune City' },
-            { id: 'baramati', name: 'Baramati' },
-        ],
-        'prakasam': [
-            { id: 'ongole', name: 'Ongole' },
-            { id: 'markapur', name: 'Markapur' },
-            { id: 'giddalur', name: 'Giddalur' },
-        ],
-        'coimbatore': [
-            { id: 'coimbatore_north', name: 'Coimbatore North' },
-            { id: 'coimbatore_south', name: 'Coimbatore South' },
-            { id: 'sulur', name: 'Sulur' },
-        ],
-        'madurai': [
-            { id: 'madurai_north', name: 'Madurai North' },
-            { id: 'madurai_south', name: 'Madurai South' },
-        ],
-        'thiruvananthapuram': [
-            { id: 'trivandrum_corporation', name: 'Trivandrum Corporation' },
-            { id: 'neyyattinkara', name: 'Neyyattinkara' },
-        ],
-        'ernakulam': [
-            { id: 'kochi_corporation', name: 'Kochi Corporation' },
-            { id: 'paravur', name: 'Paravur' },
-        ],
+        'nizamabad': [ { id: 'bodhan', name: 'Bodhan' }, { id: 'armoor', name: 'Armoor' }, { id: 'kamareddy', name: 'Kamareddy' }, ],
+        'anathapuram': [ { id: 'hindupur', name: 'Hindupur' }, { id: 'kadiri', name: 'Kadiri' }, { id: 'dharmavaram', name: 'Dharmavaram' }, ],
+        'chittoor': [ { id: 'tirupati', name: 'Tirupati (Urban)' }, { id: 'srikalahasti', name: 'Srikalahasti' }, { id: 'madanapalle', name: 'Madanapalle' }, ],
+        'pune': [ { id: 'haveli', name: 'Haveli' }, { id: 'pune_city', name: 'Pune City' }, { id: 'baramati', name: 'Baramati' }, ],
+        'prakasam': [ { id: 'ongole', name: 'Ongole' }, { id: 'markapur', name: 'Markapur' }, { id: 'giddalur', name: 'Giddalur' }, ],
+        'coimbatore': [ { id: 'coimbatore_north', name: 'Coimbatore North' }, { id: 'coimbatore_south', name: 'Coimbatore South' }, { id: 'sulur', name: 'Sulur' }, ],
+        'madurai': [ { id: 'madurai_north', name: 'Madurai North' }, { id: 'madurai_south', name: 'Madurai South' }, ],
+        'thiruvananthapuram': [ { id: 'trivandrum_corporation', name: 'Trivandrum Corporation' }, { id: 'neyyattinkara', name: 'Neyyattinkara' }, ],
+        'ernakulam': [ { id: 'kochi_corporation', name: 'Kochi Corporation' }, { id: 'paravur', name: 'Paravur' }, ],
     };
 
     const fallbackData = districtId ? defaultMandals[districtId] || [] : [];
@@ -183,31 +163,12 @@ export const usePanchayats = (stateId: string | null, districtId: string | null,
     const fromDB = useLocationSubCollection<Panchayat>(['states', stateId, 'districts', districtId, 'mandals', mandalId, 'panchayats']);
 
     const defaultPanchayats: { [key: string]: WithId<Panchayat>[] } = {
-        'bodhan': [
-            { id: 'xyz_panchayat', name: 'XYZ Panchayat' },
-            { id: 'abc_panchayat', name: 'ABC Panchayat' },
-        ],
-        'ongole': [
-            { id: 'kothapatnam', name: 'Kothapatnam' },
-            { id: 'throvagunta', name: 'Throvagunta' },
-        ],
-        'kothapatnam': [
-            { id: 'gundamala', name: 'Gundamala' },
-            { id: 'ethamukkala', name: 'Ethamukkala' },
-            { id: 'alluru', name: 'Alluru' },
-        ],
-        'hindupur': [
-            { id: 'lepaskhi', name: 'Lepakshi' },
-            { id: 'chilamathur', name: 'Chilamathur' },
-        ],
-        'coimbatore_south': [
-            { id: 'madukkarai', name: 'Madukkarai' },
-            { id: 'chettipalayam', name: 'Chettipalayam' },
-        ],
-        'neyyattinkara': [
-            { id: 'kulathoor', name: 'Kulathoor' },
-            { id: 'chenkal', name: 'Chenkal' },
-        ],
+        'bodhan': [ { id: 'xyz_panchayat', name: 'XYZ Panchayat' }, { id: 'abc_panchayat', name: 'ABC Panchayat' }, ],
+        'ongole': [ { id: 'kothapatnam', name: 'Kothapatnam' }, { id: 'throvagunta', name: 'Throvagunta' }, ],
+        'kothapatnam': [ { id: 'gundamala', name: 'Gundamala' }, { id: 'ethamukkala', name: 'Ethamukkala' }, { id: 'alluru', name: 'Alluru' }, ],
+        'hindupur': [ { id: 'lepaskhi', name: 'Lepakshi' }, { id: 'chilamathur', name: 'Chilamathur' }, ],
+        'coimbatore_south': [ { id: 'madukkarai', name: 'Madukkarai' }, { id: 'chettipalayam', name: 'Chettipalayam' }, ],
+        'neyyattinkara': [ { id: 'kulathoor', name: 'Kulathoor' }, { id: 'chenkal', name: 'Chenkal' }, ],
     };
     
     const fallbackData = mandalId ? defaultPanchayats[mandalId] || [] : [];
@@ -222,35 +183,36 @@ export const usePipelines = (stateId: string | null, districtId: string | null, 
 
     const defaultPipelines: { [key: string]: WithId<Pipeline>[] } = {
         'lepaskhi': [
-            {
-                id: "LPK-MAIN-01",
-                name: "Lepakshi Main Feeder",
-                status: "working",
-                lastUpdated: new Date().toISOString(),
-                details: { lengthKm: 3.1 },
-                nodes: [
-                    { latitude: 13.804, longitude: 77.609 },
-                    { latitude: 13.805, longitude: 77.612 },
-                    { latitude: 13.802, longitude: 77.615 },
-                ]
-            },
-            {
-                id: "LPK-DIST-TPL",
-                name: "Temple Road Distribution",
-                status: "attention",
-                lastUpdated: new Date().toISOString(),
-                details: { lengthKm: 0.8 },
-                nodes: [
-                    { latitude: 13.802, longitude: 77.615 },
-                    { latitude: 13.801, longitude: 77.617 },
-                    { latitude: 13.800, longitude: 77.616 },
-                ]
-            }
+            { id: "LPK-MAIN-01", name: "Lepakshi Main Feeder (OHT to Junction 1)", type: "main", status: "working", lastUpdated: "2024-07-30T10:00:00Z", details: { lengthKm: 1.5 }, nodes: [ { latitude: 13.808, longitude: 77.605 }, { latitude: 13.805, longitude: 77.612 } ] },
+            { id: "LPK-DIST-01", name: "Temple Distribution Line", type: "distribution", status: "working", lastUpdated: "2024-07-30T10:00:00Z", details: { lengthKm: 0.8 }, nodes: [ { latitude: 13.805, longitude: 77.612 }, { latitude: 13.802, longitude: 77.615 } ] },
+            { id: "LPK-DIST-02", name: "South Village Distribution", type: "distribution", status: "attention", lastUpdated: "2024-07-30T08:00:00Z", details: { lengthKm: 1.1 }, nodes: [ { latitude: 13.805, longitude: 77.612 }, { latitude: 13.799, longitude: 77.61 } ] },
+            { id: "LPK-LAT-TPL-01", name: "Temple Street Laterals", type: "lateral", status: "working", lastUpdated: "2024-07-30T10:00:00Z", details: { lengthKm: 0.4 }, nodes: [ { latitude: 13.802, longitude: 77.615 }, { latitude: 13.801, longitude: 77.617 }, { latitude: 13.800, longitude: 77.616 } ] },
+            { id: "LPK-LAT-SV-01", name: "South Colony Laterals", type: "lateral", status: "working", lastUpdated: "2024-07-30T10:00:00Z", details: { lengthKm: 0.6 }, nodes: [ { latitude: 13.799, longitude: 77.61 }, { latitude: 13.797, longitude: 77.612 } ] }
         ]
     };
     
     const fallbackData = panchayatId ? defaultPipelines[panchayatId] || [] : [];
     const data = fromDB && fromDB.length > 0 ? fromDB : fallbackData;
     
+    return { data, isLoading, error };
+}
+
+export const useMarkers = (stateId: string | null, districtId: string | null, mandalId: string | null, panchayatId: string | null) => {
+    const { data: fromDB, isLoading, error } = useLocationSubCollection<Marker>(['states', stateId, 'districts', districtId, 'mandals', mandalId, 'panchayats', panchayatId, 'markers'], false);
+
+    const defaultMarkers: { [key: string]: WithId<Marker>[] } = {
+        'lepaskhi': [
+            { id: 'M-OHT-01', name: 'Main Overhead Tank', type: 'Overhead Tank', location: { latitude: 13.808, longitude: 77.605 }, status: 'operational' },
+            { id: 'M-PMP-01', name: 'Main Pump House', type: 'Pump House', location: { latitude: 13.8085, longitude: 77.6045 }, status: 'operational' },
+            { id: 'M-VLV-01', name: 'Junction 1 Valve', type: 'Valve', location: { latitude: 13.805, longitude: 77.612 }, status: 'operational' },
+            { id: 'M-VLV-02', name: 'Temple Jn Valve', type: 'Valve', location: { latitude: 13.802, longitude: 77.615 }, status: 'operational' },
+            { id: 'M-TAP-01', name: 'Public Tap - Temple', type: 'Public Tap', location: { latitude: 13.8005, longitude: 77.6165 }, status: 'operational' },
+            { id: 'M-TAP-02', name: 'Public Tap - South', type: 'Public Tap', location: { latitude: 13.7975, longitude: 77.6125 }, status: 'faulty' }
+        ]
+    };
+
+    const fallbackData = panchayatId ? defaultMarkers[panchayatId] || [] : [];
+    const data = fromDB && fromDB.length > 0 ? fromDB : fallbackData;
+
     return { data, isLoading, error };
 }

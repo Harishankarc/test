@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { MapPin } from "lucide-react";
 import React, { useState, useMemo } from "react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useStates, useDistricts, useMandals, usePanchayats, usePipelines } from "@/hooks/use-location-data";
+import { useStates, useDistricts, useMandals, usePanchayats, usePipelines, useMarkers } from "@/hooks/use-location-data";
 import { PipelineMap } from "@/components/atlas/pipeline-map";
 import { Loader2 } from 'lucide-react';
 
@@ -18,7 +18,11 @@ export default function AtlasPage() {
     const { data: districts, isLoading: isLoadingDistricts } = useDistricts(selectedState);
     const { data: mandals, isLoading: isLoadingMandals } = useMandals(selectedState, selectedDistrict);
     const { data: panchayats, isLoading: isLoadingPanchayats } = usePanchayats(selectedState, selectedDistrict, selectedMandal);
+    
     const { data: pipelines, isLoading: isLoadingPipelines } = usePipelines(selectedState, selectedDistrict, selectedMandal, selectedPanchayat?.id);
+    const { data: markers, isLoading: isLoadingMarkers } = useMarkers(selectedState, selectedDistrict, selectedMandal, selectedPanchayat?.id);
+
+    const isLoadingAssets = isLoadingPipelines || isLoadingMarkers;
     
     const panchayatName = useMemo(() => {
         if (!selectedPanchayat) return '';
@@ -59,7 +63,7 @@ export default function AtlasPage() {
                     Atlas Assistant
                 </CardTitle>
                 <CardDescription>
-                    Select your location step-by-step to view the water pipeline map.
+                    Select your location step-by-step to view the water pipeline simulation map.
                 </CardDescription>
             </CardHeader>
             <CardContent className="flex flex-1 flex-col gap-4">
@@ -93,17 +97,17 @@ export default function AtlasPage() {
                 <div className="flex-1 rounded-lg overflow-hidden border">
                     {selectedPanchayat ? (
                         <>
-                            {isLoadingPipelines ? (
+                            {isLoadingAssets ? (
                                  <div className="h-full w-full bg-muted flex items-center justify-center">
                                     <Loader2 className="h-8 w-8 animate-spin text-primary" />
                                     <p className="ml-4">Loading map for {selectedPanchayat.name}...</p>
                                 </div>
                             ) : (
-                                pipelines && pipelines.length > 0 ? (
-                                    <PipelineMap pipelines={pipelines} panchayatName={panchayatName} />
+                                pipelines && pipelines.length > 0 && markers ? (
+                                    <PipelineMap pipelines={pipelines} markers={markers} panchayatName={panchayatName} />
                                 ) : (
                                     <div className="h-full w-full bg-muted flex items-center justify-center">
-                                        <p className="text-muted-foreground">No pipeline data is available for {selectedPanchayat.name}.</p>
+                                        <p className="text-muted-foreground">No simulation data is available for {selectedPanchayat.name}.</p>
                                     </div>
                                 )
                             )}

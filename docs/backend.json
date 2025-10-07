@@ -63,6 +63,11 @@
           "description": "The current operational status of the pipeline.",
           "enum": ["working", "attention", "faulty"]
         },
+        "type": {
+          "type": "string",
+          "description": "The type of pipeline.",
+          "enum": ["main", "distribution", "lateral"]
+        },
         "lastUpdated": {
           "type": "string",
           "format": "date-time"
@@ -88,7 +93,32 @@
           }
         }
       },
-      "required": ["name", "status", "nodes"]
+      "required": ["name", "status", "type", "nodes"]
+    },
+    "Marker": {
+      "title": "Marker",
+      "description": "Represents a point of interest on the map, like a pump or valve.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "type": {
+          "type": "string",
+          "enum": ["Overhead Tank", "Pump House", "Valve", "Public Tap"]
+        },
+        "location": {
+          "type": "object",
+          "properties": {
+            "latitude": { "type": "number" },
+            "longitude": { "type": "number" }
+          },
+          "required": ["latitude", "longitude"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["operational", "faulty", "maintenance"]
+        }
+      },
+      "required": ["name", "type", "location"]
     }
   },
   "auth": {
@@ -121,6 +151,10 @@
     "/states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}/pipelines/{pipelineId}": {
       "schema": { "$ref": "#/entities/Pipeline" },
       "description": "Sub-collection for pipelines within a panchayat."
+    },
+    "/states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}/markers/{markerId}": {
+      "schema": { "$ref": "#/entities/Marker" },
+      "description": "Sub-collection for map markers within a panchayat."
     }
   }
 }
