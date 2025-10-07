@@ -142,6 +142,11 @@ export const useMandals = (stateId: string | null, districtId: string | null) =>
             { id: 'pune_city', name: 'Pune City' },
             { id: 'baramati', name: 'Baramati' },
         ],
+        'prakasam': [
+            { id: 'ongole', name: 'Ongole' },
+            { id: 'markapur', name: 'Markapur' },
+            { id: 'giddalur', name: 'Giddalur' },
+        ],
     };
 
     const fallbackData = districtId ? defaultMandals[districtId] || [] : [];
