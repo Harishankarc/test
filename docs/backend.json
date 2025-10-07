@@ -103,7 +103,7 @@
         "name": { "type": "string" },
         "type": {
           "type": "string",
-          "enum": ["Overhead Tank", "Pump House", "Valve", "Public Tap"]
+          "enum": ["Overhead Tank", "Pump House", "Valve", "Public Tap", "Leakage"]
         },
         "location": {
           "type": "object",
@@ -115,7 +115,7 @@
         },
         "status": {
           "type": "string",
-          "enum": ["operational", "faulty", "maintenance"]
+          "enum": ["operational", "faulty", "maintenance", "reported"]
         }
       },
       "required": ["name", "type", "location"]

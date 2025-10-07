@@ -32,12 +32,12 @@ export interface Pipeline {
 export interface Marker {
     id: string;
     name: string;
-    type: 'Overhead Tank' | 'Pump House' | 'Valve' | 'Public Tap';
+    type: 'Overhead Tank' | 'Pump House' | 'Valve' | 'Public Tap' | 'Leakage';
     location: {
         latitude: number;
         longitude: number;
     };
-    status: 'operational' | 'faulty' | 'maintenance';
+    status: 'operational' | 'faulty' | 'maintenance' | 'reported';
 }
 
 
@@ -207,7 +207,9 @@ export const useMarkers = (stateId: string | null, districtId: string | null, ma
             { id: 'M-VLV-01', name: 'Junction 1 Valve', type: 'Valve', location: { latitude: 13.805, longitude: 77.612 }, status: 'operational' },
             { id: 'M-VLV-02', name: 'Temple Jn Valve', type: 'Valve', location: { latitude: 13.802, longitude: 77.615 }, status: 'operational' },
             { id: 'M-TAP-01', name: 'Public Tap - Temple', type: 'Public Tap', location: { latitude: 13.8005, longitude: 77.6165 }, status: 'operational' },
-            { id: 'M-TAP-02', name: 'Public Tap - South', type: 'Public Tap', location: { latitude: 13.7975, longitude: 77.6125 }, status: 'faulty' }
+            { id: 'M-TAP-02', name: 'Public Tap - South', type: 'Public Tap', location: { latitude: 13.7975, longitude: 77.6125 }, status: 'faulty' },
+            { id: 'M-LEAK-01', name: 'Leak on Main Feeder', type: 'Leakage', location: { latitude: 13.8065, longitude: 77.6085 }, status: 'reported' },
+            { id: 'M-LEAK-02', name: 'Leak on Temple Line', type: 'Leakage', location: { latitude: 13.8015, longitude: 77.616 }, status: 'reported' },
         ]
     };
 

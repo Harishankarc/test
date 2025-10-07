@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
@@ -29,6 +30,7 @@ const markerIcons = {
   'Pump House': 'data:image/svg+xml;utf-8,<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="%23D84315" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-zap"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
   'Valve': 'data:image/svg+xml;utf-8,<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="%23388E3C" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-dot"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="1"/></svg>',
   'Public Tap': 'data:image/svg+xml;utf-8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="%230288D1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pipette"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4.4.4"/><path d="m21 3-3 3"/><path d="M12 15h3"/></svg>',
+  'Leakage': 'data:image/svg+xml;utf-8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="%23D32F2F" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shield-alert"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>',
 };
 
 function MapLegend() {
@@ -63,6 +65,10 @@ function MapLegend() {
                  <div className="flex items-center gap-2">
                     <img src={markerIcons['Public Tap']} alt="Tap" className="w-3 h-3" />
                     <span className="text-xs">Public Tap</span>
+                </div>
+                 <div className="flex items-center gap-2">
+                    <img src={markerIcons['Leakage']} alt="Leak" className="w-3 h-3" />
+                    <span className="text-xs">Leakage</span>
                 </div>
             </div>
         </Card>
@@ -156,8 +162,8 @@ export function PipelineMap({ pipelines, markers, panchayatName }: PipelineMapPr
                         title={marker.name}
                         icon={{
                             url: markerIcons[marker.type],
-                            scaledSize: new google.maps.Size(32, 32),
-                            anchor: new google.maps.Point(16, 16),
+                            scaledSize: new google.maps.Size(marker.type === 'Leakage' ? 24 : 32, marker.type === 'Leakage' ? 24 : 32),
+                            anchor: new google.maps.Point(marker.type === 'Leakage' ? 12 : 16, marker.type === 'Leakage' ? 12 : 16),
                         }}
                         onClick={() => setSelectedAsset(marker)}
                     />
