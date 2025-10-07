@@ -157,7 +157,24 @@ export const useMandals = (stateId: string | null, districtId: string | null) =>
 }
 
 export const usePanchayats = (stateId: string | null, districtId: string | null, mandalId: string | null) => {
-    return useLocationSubCollection<Panchayat>(['states', stateId, 'districts', districtId, 'mandals', mandalId, 'panchayats']);
+    const fromDB = useLocationSubCollection<Panchayat>(['states', stateId, 'districts', districtId, 'mandals', mandalId, 'panchayats']);
+
+    const defaultPanchayats: { [key: string]: WithId<Panchayat>[] } = {
+        'bodhan': [
+            { id: 'xyz_panchayat', name: 'XYZ Panchayat' },
+            { id: 'abc_panchayat', name: 'ABC Panchayat' },
+        ],
+        'ongole': [
+            { id: 'kothapatnam', name: 'Kothapatnam' },
+            { id: 'throvagunta', name: 'Throvagunta' },
+        ],
+    };
+    
+    const fallbackData = mandalId ? defaultPanchayats[mandalId] || [] : [];
+    const data = fromDB.data && fromDB.data.length > 0 ? fromDB.data : fallbackData;
+    const isLoading = fromDB.isLoading && (!fromDB.data || fromDB.data.length === 0);
+
+    return { data, isLoading, error: fromDB.error };
 }
 
 export const usePipelines = (stateId: string | null, districtId: string | null, mandalId: string | null, panchayatId: string | null) => {
