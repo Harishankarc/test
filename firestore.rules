@@ -1,25 +1,33 @@
 /**
- * @file Firestore Security Rules
- * @description This ruleset enforces a hierarchical data model for managing geographical data (states, districts, mandals, panchayats) and water pipelines.
+ * @fileoverview Firestore Security Rules for water pipeline management.
+ *
+ * Core Philosophy:
+ * This ruleset enforces a hierarchical data ownership model. States contain districts, districts contain mandals, mandals contain panchayats, and panchayats contain pipelines.
+ *  Read access is public.
+ *  Write access is denied for all users.
  *
  * Data Structure:
- * All data is nested under the /states/{stateId} collection, with subcollections for districts, mandals, panchayats, and pipelines.
- * The hierarchy is: /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}/pipelines/{pipelineId}
+ * The Firestore database is structured as follows:
+ * /states/{stateId}
+ * /states/{stateId}/districts/{districtId}
+ * /states/{stateId}/districts/{districtId}/mandals/{mandalId}
+ * /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}
+ * /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}/pipelines/{pipelineId}
  *
  * Key Security Decisions:
- * - Unauthenticated users can read all data (states, districts, mandals, panchayats, pipelines).
- * - No write access is allowed to any user. All create, update, and delete operations are denied.
+ * - Read access is public for all collections.
+ * - Write access is not allowed.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Allows anyone to read states. No one can create, update, or delete states.
+     * @description Allows read access to the states collection.
      * @path /states/{stateId}
-     * @allow (get, list) - Any unauthenticated user can read a state.
-     * @deny (create, update, delete) - No one can create, update, or delete a state.
-     * @principle Allows public read access while restricting write access.
+     * @allow (get, list) Authenticated or unauthenticated user can read states.
+     * @deny (create, update, delete) No one can create, update or delete states.
+     * @principle Allows public read access but restricts all writes.
      */
     match /states/{stateId} {
       allow get, list: if true;
@@ -27,11 +35,11 @@ service cloud.firestore {
     }
 
     /**
-     * @description Allows anyone to read districts. No one can create, update, or delete districts.
+     * @description Allows read access to the districts collection.
      * @path /states/{stateId}/districts/{districtId}
-     * @allow (get, list) - Any unauthenticated user can read a district.
-     * @deny (create, update, delete) - No one can create, update, or delete a district.
-     * @principle Allows public read access while restricting write access.
+     * @allow (get, list) Authenticated or unauthenticated user can read districts.
+     * @deny (create, update, delete) No one can create, update or delete districts.
+     * @principle Allows public read access but restricts all writes.
      */
     match /states/{stateId}/districts/{districtId} {
       allow get, list: if true;
@@ -39,11 +47,11 @@ service cloud.firestore {
     }
 
     /**
-     * @description Allows anyone to read mandals. No one can create, update, or delete mandals.
+     * @description Allows read access to the mandals collection.
      * @path /states/{stateId}/districts/{districtId}/mandals/{mandalId}
-     * @allow (get, list) - Any unauthenticated user can read a mandal.
-     * @deny (create, update, delete) - No one can create, update, or delete a mandal.
-     * @principle Allows public read access while restricting write access.
+     * @allow (get, list) Authenticated or unauthenticated user can read mandals.
+     * @deny (create, update, delete) No one can create, update or delete mandals.
+     * @principle Allows public read access but restricts all writes.
      */
     match /states/{stateId}/districts/{districtId}/mandals/{mandalId} {
       allow get, list: if true;
@@ -51,11 +59,11 @@ service cloud.firestore {
     }
 
     /**
-     * @description Allows anyone to read panchayats. No one can create, update, or delete panchayats.
+     * @description Allows read access to the panchayats collection.
      * @path /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}
-     * @allow (get, list) - Any unauthenticated user can read a panchayat.
-     * @deny (create, update, delete) - No one can create, update, or delete a panchayat.
-     * @principle Allows public read access while restricting write access.
+     * @allow (get, list) Authenticated or unauthenticated user can read panchayats.
+     * @deny (create, update, delete) No one can create, update or delete panchayats.
+     * @principle Allows public read access but restricts all writes.
      */
     match /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId} {
       allow get, list: if true;
@@ -63,11 +71,11 @@ service cloud.firestore {
     }
 
     /**
-     * @description Allows anyone to read pipelines. No one can create, update, or delete pipelines.
+     * @description Allows read access to the pipelines collection.
      * @path /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}/pipelines/{pipelineId}
-     * @allow (get, list) - Any unauthenticated user can read a pipeline.
-     * @deny (create, update, delete) - No one can create, update, or delete a pipeline.
-     * @principle Allows public read access while restricting write access.
+     * @allow (get, list) Authenticated or unauthenticated user can read pipelines.
+     * @deny (create, update, delete) No one can create, update or delete pipelines.
+     * @principle Allows public read access but restricts all writes.
      */
     match /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}/pipelines/{pipelineId} {
       allow get, list: if true;
