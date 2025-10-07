@@ -50,7 +50,24 @@ const useLocationSubCollection = <T extends BaseLocation>(pathSegments: (string 
 // --- Specific Hooks for each level ---
 
 export const useStates = () => {
-    return useLocationSubCollection<State>(['states']);
+    const fromDB = useLocationSubCollection<State>(['states']);
+
+    // Fallback data in case the database is empty or there's an error.
+    const defaultStates: WithId<State>[] = [
+        { id: 'andhra_pradesh', name: 'Andhra Pradesh' },
+        { id: 'telangana', name: 'Telangana' },
+        { id: 'tamil_nadu', name: 'Tamil Nadu' },
+        { id: 'karnataka', name: 'Karnataka' },
+        { id: 'maharashtra', name: 'Maharashtra' },
+    ];
+    
+    // If the database has data, use it. Otherwise, use the fallback.
+    const data = fromDB.data && fromDB.data.length > 0 ? fromDB.data : defaultStates;
+
+    // The component is loading only if we don't have any data at all yet.
+    const isLoading = fromDB.isLoading && (!fromDB.data || fromDB.data.length === 0);
+
+    return { data, isLoading, error: fromDB.error };
 }
 
 export const useDistricts = (stateId: string | null) => {
