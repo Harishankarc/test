@@ -202,7 +202,7 @@ export const usePanchayats = (stateId: string | null, districtId: string | null,
         ],
         'coimbatore_south': [
             { id: 'madukkarai', name: 'Madukkarai' },
-            { id: 'chethipalayam', name: 'Chettipalayam' },
+            { id: 'chettipalayam', name: 'Chettipalayam' },
         ],
         'neyyattinkara': [
             { id: 'kulathoor', name: 'Kulathoor' },
