@@ -8,10 +8,12 @@ import { Button } from '@/components/ui/button';
 import { roles, UserRole } from '@/lib/roles';
 import { ArrowLeft, Users, Home, HardHat, Globe } from 'lucide-react';
 import { LoginForm } from '@/components/auth/login-form';
+import { SignUpForm } from '@/components/auth/signup-form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { setLanguage, getLanguage } from '@/lib/i18n';
 import type { Language } from '@/lib/i18n-data';
 import { translations } from '@/lib/i18n-data';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 const roleIcons: Record<UserRole, React.ElementType> = {
   vwsc: Users,
@@ -59,7 +61,18 @@ export default function LoginPage() {
                 <CardDescription>{t['sign_in_as']} {t[`${selectedRole}_name`]}</CardDescription>
             </CardHeader>
             <CardContent>
-                <LoginForm role={selectedRole} translations={t} />
+              <Tabs defaultValue="signin" className="w-full">
+                <TabsList className="grid w-full grid-cols-2">
+                  <TabsTrigger value="signin">Sign In</TabsTrigger>
+                  <TabsTrigger value="signup">Sign Up</TabsTrigger>
+                </TabsList>
+                <TabsContent value="signin" className="pt-4">
+                  <LoginForm role={selectedRole} translations={t} />
+                </TabsContent>
+                <TabsContent value="signup" className="pt-4">
+                  <SignUpForm role={selectedRole} translations={t} />
+                </TabsContent>
+              </Tabs>
             </CardContent>
         </Card>
       </main>

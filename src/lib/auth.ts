@@ -4,6 +4,8 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import type { UserRole } from '@/lib/roles';
+import { getFirebaseAdmin } from './firebase-admin';
+import { FieldValue } from 'firebase-admin/firestore';
 
 const COOKIE_NAME = 'jalsaathi_user_role';
 
@@ -35,3 +37,33 @@ export async function getUserRole(): Promise<UserRole | null> {
   const role = roleCookie?.value;
   return role ? (role as UserRole) : null;
 }
+
+export async function signUpWithEmail(email: string, password: string, role: UserRole): Promise<{ error?: string }> {
+  try {
+    const { auth, db } = getFirebaseAdmin();
+    const userRecord = await auth.createUser({
+      email,
+      password,
+    });
+
+    await db.collection('users').doc(userRecord.uid).set({
+      uid: userRecord.uid,
+      email: userRecord.email,
+      role: role,
+      createdAt: FieldValue.serverTimestamp(),
+    });
+
+  } catch (error: any) {
+    console.error('Error in signUpWithEmail:', error);
+    if (error.code === 'auth/email-already-exists') {
+      return { error: 'This email is already in use.' };
+    }
+    return { error: 'An unexpected error occurred during sign up.' };
+  }
+
+  // If sign up is successful, set the role cookie and redirect
+  await setRoleAndRedirect(role);
+  // This redirect will throw an error to end execution, which is expected.
+  return {};
+}
+
