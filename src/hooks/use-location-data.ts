@@ -196,6 +196,13 @@ export const usePipelines = (stateId: string | null, districtId: string | null, 
             { id: "CTPM-DIST-02", name: "Industrial Zone Distribution", type: "distribution", status: "working", lastUpdated: "2024-07-31T11:00:00Z", details: { lengthKm: 1.8 }, nodes: [ { latitude: 10.925, longitude: 77.008 }, { latitude: 10.920, longitude: 77.005 } ] },
             { id: "CTPM-LAT-RACE-01", name: "Paddock Area Laterals", type: "lateral", status: "working", lastUpdated: "2024-07-31T11:00:00Z", details: { lengthKm: 0.7 }, nodes: [ { latitude: 10.928, longitude: 77.015 }, { latitude: 10.930, longitude: 77.017 } ] },
             { id: "CTPM-LAT-IND-01", name: "Factory Line 1", type: "lateral", status: "faulty", lastUpdated: "2024-07-31T09:00:00Z", details: { lengthKm: 0.5 }, nodes: [ { latitude: 10.920, longitude: 77.005 }, { latitude: 10.918, longitude: 77.007 } ] }
+        ],
+        'melur': [
+            { id: "MEL-MAIN-01", name: "Melur Main Feeder", type: "main", status: "working", lastUpdated: "2024-08-01T10:00:00Z", details: { lengthKm: 2.5 }, nodes: [ { latitude: 10.055, longitude: 78.330 }, { latitude: 10.050, longitude: 78.335 } ] },
+            { id: "MEL-DIST-01", name: "Bus Stand Distribution", type: "distribution", status: "working", lastUpdated: "2024-08-01T10:00:00Z", details: { lengthKm: 1.2 }, nodes: [ { latitude: 10.050, longitude: 78.335 }, { latitude: 10.048, longitude: 78.338 } ] },
+            { id: "MEL-DIST-02", name: "Market Road Distribution", type: "distribution", status: "working", lastUpdated: "2024-08-01T10:00:00Z", details: { lengthKm: 1.0 }, nodes: [ { latitude: 10.050, longitude: 78.335 }, { latitude: 10.052, longitude: 78.340 } ] },
+            { id: "MEL-LAT-BS-01", name: "Shop Street Laterals", type: "lateral", status: "attention", lastUpdated: "2024-08-01T08:30:00Z", details: { lengthKm: 0.5 }, nodes: [ { latitude: 10.048, longitude: 78.338 }, { latitude: 10.047, longitude: 78.339 } ] },
+            { id: "MEL-LAT-MKT-01", name: "Vegetable Mkt Laterals", type: "lateral", status: "working", lastUpdated: "2024-08-01T10:00:00Z", details: { lengthKm: 0.6 }, nodes: [ { latitude: 10.052, longitude: 78.340 }, { latitude: 10.053, longitude: 78.342 } ] }
         ]
     };
     
@@ -225,6 +232,15 @@ export const useMarkers = (stateId: string | null, districtId: string | null, ma
             { id: 'CTPM-VLV-01', name: 'Main Junction Valve', type: 'Valve', location: { latitude: 10.925, longitude: 77.008 }, status: 'operational' },
             { id: 'CTPM-TAP-01', name: 'Public Tap - Race Track', type: 'Public Tap', location: { latitude: 10.929, longitude: 77.016 }, status: 'operational' },
             { id: 'CTPM-LEAK-01', name: 'Leak in Industrial Zone', type: 'Leakage', location: { latitude: 10.919, longitude: 77.006 }, status: 'reported' }
+        ],
+        'melur': [
+            { id: 'MEL-OHT-01', name: 'Melur Main OHT', type: 'Overhead Tank', location: { latitude: 10.055, longitude: 78.330 }, status: 'operational' },
+            { id: 'MEL-PMP-01', name: 'River Pump Station', type: 'Pump House', location: { latitude: 10.0555, longitude: 78.3295 }, status: 'operational' },
+            { id: 'MEL-VLV-01', name: 'Main Junction Valve', type: 'Valve', location: { latitude: 10.050, longitude: 78.335 }, status: 'operational' },
+            { id: 'MEL-VLV-02', name: 'Bus Stand Jn Valve', type: 'Valve', location: { latitude: 10.048, longitude: 78.338 }, status: 'operational' },
+            { id: 'MEL-TAP-01', name: 'Public Tap - Bus Stand', type: 'Public Tap', location: { latitude: 10.0475, longitude: 78.3385 }, status: 'operational' },
+            { id: 'MEL-TAP-02', name: 'Public Tap - Market', type: 'Public Tap', location: { latitude: 10.0525, longitude: 78.341 }, status: 'operational' },
+            { id: 'MEL-LEAK-01', name: 'Leak near Shop St', type: 'Leakage', location: { latitude: 10.0475, longitude: 78.3395 }, status: 'reported' }
         ]
     };
 
