@@ -59,6 +59,7 @@ export const useStates = () => {
         { id: 'telangana', name: 'Telangana' },
         { id: 'tamil_nadu', name: 'Tamil Nadu' },
         { id: 'karnataka', name: 'Karnataka' },
+        { id: 'kerala', name: 'Kerala' },
         { id: 'maharashtra', name: 'Maharashtra' },
         { id: 'uttar_pradesh', name: 'Uttar Pradesh' },
         { id: 'rajasthan', name: 'Rajasthan' },
@@ -106,6 +107,11 @@ export const useDistricts = (stateId: string | null) => {
             { id: 'nagpur', name: 'Nagpur' },
             { id: 'nashik', name: 'Nashik' },
         ],
+        'kerala': [
+            { id: 'thiruvananthapuram', name: 'Thiruvananthapuram' },
+            { id: 'ernakulam', name: 'Ernakulam (Kochi)' },
+            { id: 'kozhikode', name: 'Kozhikode' },
+        ],
     };
 
     // If we have a stateId and the database has no data, use the default fallback list for that state
@@ -147,6 +153,23 @@ export const useMandals = (stateId: string | null, districtId: string | null) =>
             { id: 'markapur', name: 'Markapur' },
             { id: 'giddalur', name: 'Giddalur' },
         ],
+        'coimbatore': [
+            { id: 'coimbatore_north', name: 'Coimbatore North' },
+            { id: 'coimbatore_south', name: 'Coimbatore South' },
+            { id: 'sulur', name: 'Sulur' },
+        ],
+        'madurai': [
+            { id: 'madurai_north', name: 'Madurai North' },
+            { id: 'madurai_south', name: 'Madurai South' },
+        ],
+        'thiruvananthapuram': [
+            { id: 'trivandrum_corporation', name: 'Trivandrum Corporation' },
+            { id: 'neyyattinkara', name: 'Neyyattinkara' },
+        ],
+        'ernakulam': [
+            { id: 'kochi_corporation', name: 'Kochi Corporation' },
+            { id: 'paravur', name: 'Paravur' },
+        ],
     };
 
     const fallbackData = districtId ? defaultMandals[districtId] || [] : [];
@@ -176,6 +199,14 @@ export const usePanchayats = (stateId: string | null, districtId: string | null,
         'hindupur': [
             { id: 'lepaskhi', name: 'Lepakshi' },
             { id: 'chilamathur', name: 'Chilamathur' },
+        ],
+        'coimbatore_south': [
+            { id: 'madukkarai', name: 'Madukkarai' },
+            { id: 'chethipalayam', name: 'Chettipalayam' },
+        ],
+        'neyyattinkara': [
+            { id: 'kulathoor', name: 'Kulathoor' },
+            { id: 'chenkal', name: 'Chenkal' },
         ],
     };
     
