@@ -118,7 +118,37 @@ export const useDistricts = (stateId: string | null) => {
 }
 
 export const useMandals = (stateId: string | null, districtId: string | null) => {
-    return useLocationSubCollection<Mandal>(['states', stateId, 'districts', districtId, 'mandals']);
+    const fromDB = useLocationSubCollection<Mandal>(['states', stateId, 'districts', districtId, 'mandals']);
+
+    // Default mandal data, keyed by districtId
+    const defaultMandals: { [key: string]: WithId<Mandal>[] } = {
+        'nizamabad': [
+            { id: 'bodhan', name: 'Bodhan' },
+            { id: 'armoor', name: 'Armoor' },
+            { id: 'kamareddy', name: 'Kamareddy' },
+        ],
+        'anathapuram': [
+            { id: 'hindupur', name: 'Hindupur' },
+            { id: 'kadiri', name: 'Kadiri' },
+            { id: 'dharmavaram', name: 'Dharmavaram' },
+        ],
+        'chittoor': [
+            { id: 'tirupati', name: 'Tirupati (Urban)' },
+            { id: 'srikalahasti', name: 'Srikalahasti' },
+            { id: 'madanapalle', name: 'Madanapalle' },
+        ],
+        'pune': [
+            { id: 'haveli', name: 'Haveli' },
+            { id: 'pune_city', name: 'Pune City' },
+            { id: 'baramati', name: 'Baramati' },
+        ],
+    };
+
+    const fallbackData = districtId ? defaultMandals[districtId] || [] : [];
+    const data = fromDB.data && fromDB.data.length > 0 ? fromDB.data : fallbackData;
+    const isLoading = fromDB.isLoading && (!fromDB.data || fromDB.data.length === 0);
+
+    return { data, isLoading, error: fromDB.error };
 }
 
 export const usePanchayats = (stateId: string | null, districtId: string | null, mandalId: string | null) => {
