@@ -1,11 +1,11 @@
 /**
- * @fileoverview Firestore Security Rules for the Water Management Application.
+ * @fileoverview Firestore Security Rules for the Water Pipeline Management App.
  *
  * Core Philosophy:
- * This ruleset employs a hierarchical, authentication-based security model.
- * The "states" collection is publicly readable, but all other collections
- * require authentication for both read and write access. This allows anonymous users to view the list of states, but
- * protects district, mandal, panchayat, and pipeline data behind a login.
+ * This ruleset prioritizes secure access to geographical data (states, districts, etc.)
+ * and pipeline information.  It enforces a public read policy for all location data
+ * while restricting write access to authorized users.  The rules are designed to allow
+ * easy data retrieval while preventing unauthorized modifications.
  *
  * Data Structure:
  * The Firestore database is structured hierarchically:
@@ -16,21 +16,19 @@
  * /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}/pipelines/{pipelineId}
  *
  * Key Security Decisions:
- * - "states" collection: Publicly readable to allow all users to see available states.
- * - All other collections: Require user authentication for all access. This is a broad, simple approach suitable for
- *   prototyping. More fine-grained authorization (e.g., role-based access control) may be implemented in later
- *   iterations.
+ * - States, districts, mandals, and panchayats are publicly readable.
+ * - Pipelines are publicly readable, but write access is restricted (TODO).
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Allows anyone to read the list of states.
+     * @description Allows anyone to read states, but restricts writes.
      * @path /states/{stateId}
-     * @allow (get, list) - Any user (signed in or not) can read state data.
-     * @deny (create, update, delete) - No one can create, update, or delete state documents directly.
-     * @principle Public read-only access for the "states" collection.
+     * @allow (get, list): Any user can read state data.
+     * @deny (create, update, delete): No one can create, update, or delete state data.
+     * @principle Allows public read access to state information.
      */
     match /states/{stateId} {
       allow get, list: if true;
@@ -38,66 +36,51 @@ service cloud.firestore {
     }
 
     /**
-     * @description Requires authentication for all operations on districts.
+     * @description Allows anyone to read districts, but restricts writes.
      * @path /states/{stateId}/districts/{districtId}
-     * @allow (read, write) - Any authenticated user can read and write district data.
-     * @deny (read, write) - Requests without authentication are denied.
-     * @principle Requires authentication for all sub-collections.
+     * @allow (get, list): Any user can read district data.
+     * @deny (create, update, delete): No one can create, update, or delete district data.
+     * @principle Allows public read access to district information.
      */
     match /states/{stateId}/districts/{districtId} {
-      allow read, write: if isSignedIn();
+      allow get, list: if true;
+      allow create, update, delete: if false;
     }
 
     /**
-     * @description Requires authentication for all operations on mandals.
+     * @description Allows anyone to read mandals, but restricts writes.
      * @path /states/{stateId}/districts/{districtId}/mandals/{mandalId}
-     * @allow (read, write) - Any authenticated user can read and write mandal data.
-     * @deny (read, write) - Requests without authentication are denied.
-     * @principle Requires authentication for all sub-collections.
+     * @allow (get, list): Any user can read mandal data.
+     * @deny (create, update, delete): No one can create, update, or delete mandal data.
+     * @principle Allows public read access to mandal information.
      */
     match /states/{stateId}/districts/{districtId}/mandals/{mandalId} {
-      allow read, write: if isSignedIn();
+      allow get, list: if true;
+      allow create, update, delete: if false;
     }
 
     /**
-     * @description Requires authentication for all operations on panchayats.
+     * @description Allows anyone to read panchayats, but restricts writes.
      * @path /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}
-     * @allow (read, write) - Any authenticated user can read and write panchayat data.
-     * @deny (read, write) - Requests without authentication are denied.
-     * @principle Requires authentication for all sub-collections.
+     * @allow (get, list): Any user can read panchayat data.
+     * @deny (create, update, delete): No one can create, update, or delete panchayat data.
+     * @principle Allows public read access to panchayat information.
      */
     match /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId} {
-      allow read, write: if isSignedIn();
+      allow get, list: if true;
+      allow create, update, delete: if false;
     }
 
     /**
-     * @description Requires authentication for all operations on pipelines.
+     * @description Allows anyone to read pipelines, but restricts writes.
      * @path /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}/pipelines/{pipelineId}
-     * @allow (read, write) - Any authenticated user can read and write pipeline data.
-     * @deny (read, write) - Requests without authentication are denied.
-     * @principle Requires authentication for all sub-collections.
+     * @allow (get, list): Any user can read pipeline data.
+     * @deny (create, update, delete): No one can create, update, or delete pipeline data.
+     * @principle Allows public read access to pipeline information.
      */
     match /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}/pipelines/{pipelineId} {
-      allow read, write: if isSignedIn();
+      allow get, list: if true;
+      allow create, update, delete: if false;
     }
-
-    /**
-     * @description Catches any other documents not explicitly covered.  Requires authentication for all operations.
-     * @path /{document=**}
-     * @allow (read, write) - Any authenticated user can read and write data.
-     * @deny (read, write) - Requests without authentication are denied.
-     * @principle Requires authentication for all access.
-     */
-    match /{document=**} {
-      allow read, write: if isSignedIn();
-    }
-  }
-
-  /**
-   * @description Checks if the user is signed in.
-   * @returns {bool} True if the user is signed in, false otherwise.
-   */
-  function isSignedIn() {
-    return request.auth != null;
   }
 }
