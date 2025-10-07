@@ -173,6 +173,10 @@ export const usePanchayats = (stateId: string | null, districtId: string | null,
             { id: 'ethamukkala', name: 'Ethamukkala' },
             { id: 'alluru', name: 'Alluru' },
         ],
+        'hindupur': [
+            { id: 'lepaskhi', name: 'Lepakshi' },
+            { id: 'chilamathur', name: 'Chilamathur' },
+        ],
     };
     
     const fallbackData = mandalId ? defaultPanchayats[mandalId] || [] : [];
