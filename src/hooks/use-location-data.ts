@@ -168,6 +168,11 @@ export const usePanchayats = (stateId: string | null, districtId: string | null,
             { id: 'kothapatnam', name: 'Kothapatnam' },
             { id: 'throvagunta', name: 'Throvagunta' },
         ],
+        'kothapatnam': [
+            { id: 'gundamala', name: 'Gundamala' },
+            { id: 'ethamukkala', name: 'Ethamukkala' },
+            { id: 'alluru', name: 'Alluru' },
+        ],
     };
     
     const fallbackData = mandalId ? defaultPanchayats[mandalId] || [] : [];
