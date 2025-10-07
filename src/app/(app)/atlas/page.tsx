@@ -65,6 +65,19 @@ export default function AtlasPage() {
             }
         }
     };
+
+    const handleMapClick = () => {
+        if (selectedState && selectedDistrict && selectedMandal && selectedPanchayat) {
+            const params = new URLSearchParams({
+                state: selectedState,
+                district: selectedDistrict,
+                mandal: selectedMandal,
+                panchayatId: selectedPanchayat.id,
+                panchayatName: selectedPanchayat.name,
+            });
+            router.push(`/map?${params.toString()}`);
+        }
+    }
     
     return (
         <Card className="h-full w-full flex flex-col">
@@ -107,7 +120,7 @@ export default function AtlasPage() {
                     </Select>
                 </div>
 
-                <div className="flex-1 rounded-lg overflow-hidden border">
+                <div className="flex-1 rounded-lg overflow-hidden border cursor-pointer" onClick={handleMapClick}>
                     {selectedPanchayat ? (
                         <>
                             {isLoadingAssets ? (

@@ -37,6 +37,7 @@ export const roles: Record<
     permissions: [
       '/dashboard',
       '/atlas',
+      '/map',
       '/alerts',
       '/pump-status',
       '/water-level',
@@ -52,6 +53,7 @@ export const roles: Record<
     permissions: [
       '/dashboard',
       '/atlas',
+      '/map',
       '/alerts',
       '/pump-status',
       '/water-level',
@@ -64,7 +66,7 @@ export const roles: Record<
   },
   engineer: {
     name: 'Block/District Engineer',
-    permissions: ['/dashboard', '/atlas', '/alerts', '/analysis', '/photo-locator'],
+    permissions: ['/dashboard', '/atlas', '/map', '/alerts', '/analysis', '/photo-locator'],
   },
   public_user: {
     name: 'Public User',
@@ -75,6 +77,7 @@ export const roles: Record<
 export const allNavItems: NavItem[] = [
   { path: '/dashboard', title: 'Dashboard', icon: LayoutDashboard, translationKey: 'nav_dashboard' },
   { path: '/atlas', title: 'Atlas (GIS)', icon: Map, translationKey: 'nav_atlas' },
+  { path: '/map', title: 'Fullscreen Map', icon: Map, translationKey: 'nav_map' },
   { path: '/alerts', title: 'Alerts', icon: Siren, translationKey: 'nav_alerts' },
   { path: '/pump-status', title: 'Pump Status', icon: Power, translationKey: 'nav_pump_status' },
   { path: '/water-level', title: 'Water Level', icon: Waves, translationKey: 'nav_water_level' },
