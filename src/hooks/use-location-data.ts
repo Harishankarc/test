@@ -83,6 +83,7 @@ export const useDistricts = (stateId: string | null) => {
             { id: 'anathapuram', name: 'Anathapuram' },
             { id: 'chittoor', name: 'Chittoor' },
             { id: 'east_godavari', name: 'East Godavari' },
+            { id: 'prakasam', name: 'Prakasam' },
         ],
         'telangana': [
             { id: 'nizamabad', name: 'Nizamabad' },
