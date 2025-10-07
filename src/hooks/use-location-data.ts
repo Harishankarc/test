@@ -203,6 +203,13 @@ export const usePipelines = (stateId: string | null, districtId: string | null, 
             { id: "MEL-DIST-02", name: "Market Road Distribution", type: "distribution", status: "working", lastUpdated: "2024-08-01T10:00:00Z", details: { lengthKm: 1.0 }, nodes: [ { latitude: 10.050, longitude: 78.335 }, { latitude: 10.052, longitude: 78.340 } ] },
             { id: "MEL-LAT-BS-01", name: "Shop Street Laterals", type: "lateral", status: "attention", lastUpdated: "2024-08-01T08:30:00Z", details: { lengthKm: 0.5 }, nodes: [ { latitude: 10.048, longitude: 78.338 }, { latitude: 10.047, longitude: 78.339 } ] },
             { id: "MEL-LAT-MKT-01", name: "Vegetable Mkt Laterals", type: "lateral", status: "working", lastUpdated: "2024-08-01T10:00:00Z", details: { lengthKm: 0.6 }, nodes: [ { latitude: 10.052, longitude: 78.340 }, { latitude: 10.053, longitude: 78.342 } ] }
+        ],
+        'chenkal': [
+            { id: "CHK-MAIN-01", name: "Chenkal Main Feeder", type: "main", status: "working", lastUpdated: "2024-08-02T10:00:00Z", details: { lengthKm: 3.0 }, nodes: [ { latitude: 8.358, longitude: 77.125 }, { latitude: 8.353, longitude: 77.130 } ] },
+            { id: "CHK-DIST-01", name: "Hospital Road Distribution", type: "distribution", status: "working", lastUpdated: "2024-08-02T10:00:00Z", details: { lengthKm: 1.5 }, nodes: [ { latitude: 8.353, longitude: 77.130 }, { latitude: 8.350, longitude: 77.133 } ] },
+            { id: "CHK-DIST-02", name: "School Zone Distribution", type: "distribution", status: "working", lastUpdated: "2024-08-02T10:00:00Z", details: { lengthKm: 1.2 }, nodes: [ { latitude: 8.353, longitude: 77.130 }, { latitude: 8.355, longitude: 77.135 } ] },
+            { id: "CHK-LAT-HOS-01", name: "Clinic Street Laterals", type: "lateral", status: "working", lastUpdated: "2024-08-02T10:00:00Z", details: { lengthKm: 0.4 }, nodes: [ { latitude: 8.350, longitude: 77.133 }, { latitude: 8.349, longitude: 77.134 } ] },
+            { id: "CHK-LAT-SCH-01", name: "School Lane Laterals", type: "lateral", status: "attention", lastUpdated: "2024-08-02T09:00:00Z", details: { lengthKm: 0.6 }, nodes: [ { latitude: 8.355, longitude: 77.135 }, { latitude: 8.356, longitude: 77.137 } ] }
         ]
     };
     
@@ -241,6 +248,15 @@ export const useMarkers = (stateId: string | null, districtId: string | null, ma
             { id: 'MEL-TAP-01', name: 'Public Tap - Bus Stand', type: 'Public Tap', location: { latitude: 10.0475, longitude: 78.3385 }, status: 'operational' },
             { id: 'MEL-TAP-02', name: 'Public Tap - Market', type: 'Public Tap', location: { latitude: 10.0525, longitude: 78.341 }, status: 'operational' },
             { id: 'MEL-LEAK-01', name: 'Leak near Shop St', type: 'Leakage', location: { latitude: 10.0475, longitude: 78.3395 }, status: 'reported' }
+        ],
+        'chenkal': [
+            { id: 'CHK-OHT-01', name: 'Chenkal Main OHT', type: 'Overhead Tank', location: { latitude: 8.358, longitude: 77.125 }, status: 'operational' },
+            { id: 'CHK-PMP-01', name: 'Main Pump House', type: 'Pump House', location: { latitude: 8.3585, longitude: 77.1245 }, status: 'operational' },
+            { id: 'CHK-VLV-01', name: 'Main Junction Valve', type: 'Valve', location: { latitude: 8.353, longitude: 77.130 }, status: 'operational' },
+            { id: 'CHK-VLV-02', name: 'Hospital Jn Valve', type: 'Valve', location: { latitude: 8.350, longitude: 77.133 }, status: 'operational' },
+            { id: 'CHK-TAP-01', name: 'Public Tap - Hospital', type: 'Public Tap', location: { latitude: 8.3495, longitude: 77.1345 }, status: 'operational' },
+            { id: 'CHK-TAP-02', name: 'Public Tap - School', type: 'Public Tap', location: { latitude: 8.3565, longitude: 77.1375 }, status: 'operational' },
+            { id: 'CHK-LEAK-01', name: 'Leak on School Line', type: 'Leakage', location: { latitude: 8.3555, longitude: 77.136 }, status: 'reported' }
         ]
     };
 
@@ -249,3 +265,4 @@ export const useMarkers = (stateId: string | null, districtId: string | null, ma
 
     return { data, isLoading, error };
 }
+
