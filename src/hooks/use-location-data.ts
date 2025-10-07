@@ -84,11 +84,27 @@ export const useDistricts = (stateId: string | null) => {
             { id: 'chittoor', name: 'Chittoor' },
             { id: 'east_godavari', name: 'East Godavari' },
             { id: 'prakasam', name: 'Prakasam' },
+            { id: 'guntur', name: 'Guntur' },
+            { id: 'krishna', name: 'Krishna' },
         ],
         'telangana': [
             { id: 'nizamabad', name: 'Nizamabad' },
             { id: 'karimnagar', name: 'Karimnagar' },
             { id: 'warangal', name: 'Warangal' },
+            { id: 'hyderabad', name: 'Hyderabad' },
+            { id: 'rangareddy', name: 'Rangareddy' },
+        ],
+        'tamil_nadu': [
+            { id: 'chennai', name: 'Chennai' },
+            { id: 'coimbatore', name: 'Coimbatore' },
+            { id: 'madurai', name: 'Madurai' },
+            { id: 'tiruchirappalli', name: 'Tiruchirappalli' },
+        ],
+        'maharashtra': [
+            { id: 'mumbai', name: 'Mumbai' },
+            { id: 'pune', name: 'Pune' },
+            { id: 'nagpur', name: 'Nagpur' },
+            { id: 'nashik', name: 'Nashik' },
         ],
     };
 
