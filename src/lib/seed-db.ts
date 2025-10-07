@@ -16,7 +16,7 @@ const locationData = {
         'andhra_pradesh': {
             'anathapuram': { name: 'Anathapuram' },
             'chittoor': { name: 'Chittoor' },
-            'east_godavari': { name: 'East Godavari' },
+            'prakasam': { name: 'Prakasam' },
         },
         'telangana': {
             'nizamabad': { name: 'Nizamabad' },
@@ -25,10 +25,14 @@ const locationData = {
         }
     },
     mandals: {
-        'nizamabad': { 'bodhan': { name: 'Bodhan' } }
+        'nizamabad': { 'bodhan': { name: 'Bodhan' } },
+        'anathapuram': { 'hindupur': { name: 'Hindupur' } },
+        'prakasam': { 'ongole': { name: 'Ongole' } },
     },
     panchayats: {
-        'bodhan': { 'xyz_panchayat': { name: 'XYZ Panchayat' } }
+        'bodhan': { 'xyz_panchayat': { name: 'XYZ Panchayat' } },
+        'hindupur': { 'lepaskhi': { name: 'Lepakshi' } },
+        'ongole': { 'kothapatnam': { name: 'Kothapatnam' } },
     },
     pipelines: {
         'xyz_panchayat': [
@@ -37,7 +41,7 @@ const locationData = {
                 name: "Main Feeder Line",
                 status: "working",
                 lastUpdated: new Date().toISOString(),
-                details: { lengthKm: 2.5 },
+                details: { lengthKm: 2.5, flowCapacityMLD: 1.5, pressure: 5 },
                 nodes: [
                     { latitude: 18.665, longitude: 77.895 },
                     { latitude: 18.670, longitude: 77.900 },
@@ -49,11 +53,37 @@ const locationData = {
                 name: "Hamlet A Distribution",
                 status: "working",
                 lastUpdated: new Date().toISOString(),
-                details: { lengthKm: 1.2 },
+                details: { lengthKm: 1.2, flowCapacityMLD: 0.5, pressure: 4.5 },
                 nodes: [
                     { latitude: 18.672, longitude: 77.905 },
                     { latitude: 18.675, longitude: 77.908 },
                     { latitude: 18.678, longitude: 77.906 },
+                ]
+            }
+        ],
+        'lepaskhi': [
+            {
+                id: "LPK-MAIN-01",
+                name: "Lepakshi Main Feeder",
+                status: "working",
+                lastUpdated: new Date().toISOString(),
+                details: { lengthKm: 3.1, flowCapacityMLD: 2.0, pressure: 5.2 },
+                nodes: [
+                    { latitude: 13.804, longitude: 77.609 }, // Start point
+                    { latitude: 13.805, longitude: 77.612 },
+                    { latitude: 13.802, longitude: 77.615 }, // End point
+                ]
+            },
+            {
+                id: "LPK-DIST-TPL",
+                name: "Temple Road Distribution",
+                status: "attention",
+                lastUpdated: new Date().toISOString(),
+                details: { lengthKm: 0.8, flowCapacityMLD: 0.4, pressure: 4.1 },
+                nodes: [
+                    { latitude: 13.802, longitude: 77.615 }, // Start from main feeder
+                    { latitude: 13.801, longitude: 77.617 },
+                    { latitude: 13.800, longitude: 77.616 }, // End near temple area
                 ]
             }
         ]
@@ -67,7 +97,8 @@ async function seedDatabase() {
 
     // Seed states
     for (const [stateId, stateData] of Object.entries(locationData.states)) {
-      batch.set(doc(db, 'states', stateId), stateData);
+      const stateRef = doc(db, 'states', stateId);
+      batch.set(stateRef, stateData);
       
       // Seed districts for this state
       if (locationData.districts[stateId as keyof typeof locationData.districts]) {
