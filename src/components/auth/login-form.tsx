@@ -41,22 +41,16 @@ export function LoginForm({ role, translations }: { role: UserRole, translations
   // The actual Firebase sign-in happens automatically on the client.
   function onSubmit(values: z.infer<typeof formSchema>) {
     startTransition(async () => {
-      try {
-        await setRoleAndRedirect(role);
-        
-        toast({
-          title: translations['login_success_title'],
-          description: `${translations['login_success_desc']} ${role}.`,
-        });
-
-      } catch (error) {
-        console.error("Login failed:", error);
-        toast({
-          title: translations['login_failed_title'],
-          description: translations['login_failed_desc'],
-          variant: 'destructive',
-        });
-      }
+      // The redirect() in setRoleAndRedirect throws an error that was being
+      // caught here, causing a false "Login Failed" message.
+      // There's no real "failure" case here since auth is anonymous
+      // and we're just setting a cookie.
+      await setRoleAndRedirect(role);
+      
+      toast({
+        title: translations['login_success_title'],
+        description: `${translations['login_success_desc']} ${role}.`,
+      });
     });
   }
 
