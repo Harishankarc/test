@@ -60,9 +60,7 @@ export function FirebaseProvider({
   const { user, isUserLoading } = useUserHook();
 
   const value = { firebaseApp, firestore, auth, user, isUserLoading };
-
-  // This is the crucial change. We do not render the children until we have a user.
-  // This prevents any data fetching hooks from running before authentication is complete.
+  
   if (isUserLoading) {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-background text-center">
