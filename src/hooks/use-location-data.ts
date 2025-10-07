@@ -188,6 +188,13 @@ export const usePipelines = (stateId: string | null, districtId: string | null, 
             { id: "LPK-DIST-02", name: "South Village Distribution", type: "distribution", status: "attention", lastUpdated: "2024-07-30T08:00:00Z", details: { lengthKm: 1.1 }, nodes: [ { latitude: 13.805, longitude: 77.612 }, { latitude: 13.799, longitude: 77.61 } ] },
             { id: "LPK-LAT-TPL-01", name: "Temple Street Laterals", type: "lateral", status: "working", lastUpdated: "2024-07-30T10:00:00Z", details: { lengthKm: 0.4 }, nodes: [ { latitude: 13.802, longitude: 77.615 }, { latitude: 13.801, longitude: 77.617 }, { latitude: 13.800, longitude: 77.616 } ] },
             { id: "LPK-LAT-SV-01", name: "South Colony Laterals", type: "lateral", status: "working", lastUpdated: "2024-07-30T10:00:00Z", details: { lengthKm: 0.6 }, nodes: [ { latitude: 13.799, longitude: 77.61 }, { latitude: 13.797, longitude: 77.612 } ] }
+        ],
+        'chettipalayam': [
+            { id: "CTPM-MAIN-01", name: "Chettipalayam Main Feeder", type: "main", status: "working", lastUpdated: "2024-07-31T11:00:00Z", details: { lengthKm: 2.2 }, nodes: [ { latitude: 10.933, longitude: 77.002 }, { latitude: 10.925, longitude: 77.008 } ] },
+            { id: "CTPM-DIST-01", name: "Race Track Distribution", type: "distribution", status: "working", lastUpdated: "2024-07-31T11:00:00Z", details: { lengthKm: 1.5 }, nodes: [ { latitude: 10.925, longitude: 77.008 }, { latitude: 10.928, longitude: 77.015 } ] },
+            { id: "CTPM-DIST-02", name: "Industrial Zone Distribution", type: "distribution", status: "working", lastUpdated: "2024-07-31T11:00:00Z", details: { lengthKm: 1.8 }, nodes: [ { latitude: 10.925, longitude: 77.008 }, { latitude: 10.920, longitude: 77.005 } ] },
+            { id: "CTPM-LAT-RACE-01", name: "Paddock Area Laterals", type: "lateral", status: "working", lastUpdated: "2024-07-31T11:00:00Z", details: { lengthKm: 0.7 }, nodes: [ { latitude: 10.928, longitude: 77.015 }, { latitude: 10.930, longitude: 77.017 } ] },
+            { id: "CTPM-LAT-IND-01", name: "Factory Line 1", type: "lateral", status: "faulty", lastUpdated: "2024-07-31T09:00:00Z", details: { lengthKm: 0.5 }, nodes: [ { latitude: 10.920, longitude: 77.005 }, { latitude: 10.918, longitude: 77.007 } ] }
         ]
     };
     
@@ -210,6 +217,13 @@ export const useMarkers = (stateId: string | null, districtId: string | null, ma
             { id: 'M-TAP-02', name: 'Public Tap - South', type: 'Public Tap', location: { latitude: 13.7975, longitude: 77.6125 }, status: 'faulty' },
             { id: 'M-LEAK-01', name: 'Leak on Main Feeder', type: 'Leakage', location: { latitude: 13.8065, longitude: 77.6085 }, status: 'reported' },
             { id: 'M-LEAK-02', name: 'Leak on Temple Line', type: 'Leakage', location: { latitude: 13.8015, longitude: 77.616 }, status: 'reported' },
+        ],
+        'chettipalayam': [
+            { id: 'CTPM-OHT-01', name: 'Chettipalayam Main OHT', type: 'Overhead Tank', location: { latitude: 10.933, longitude: 77.002 }, status: 'operational' },
+            { id: 'CTPM-PMP-01', name: 'Borewell Pump Station', type: 'Pump House', location: { latitude: 10.9335, longitude: 77.0015 }, status: 'operational' },
+            { id: 'CTPM-VLV-01', name: 'Main Junction Valve', type: 'Valve', location: { latitude: 10.925, longitude: 77.008 }, status: 'operational' },
+            { id: 'CTPM-TAP-01', name: 'Public Tap - Race Track', type: 'Public Tap', location: { latitude: 10.929, longitude: 77.016 }, status: 'operational' },
+            { id: 'CTPM-LEAK-01', name: 'Leak in Industrial Zone', type: 'Leakage', location: { latitude: 10.919, longitude: 77.006 }, status: 'reported' }
         ]
     };
 
