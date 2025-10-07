@@ -78,6 +78,13 @@ export const leakageReports = [
     waterLossRate: "30 liters/hour",
     potentialWaterQualityImpact: "Minimal, but causing inconvenience to residents.",
     gpsCoordinates: "26.8400° N, 80.9400° E"
+  },
+  {
+    location: "Kunuthuru, East Colony",
+    affectedPopulation: 120,
+    waterLossRate: "40 liters/hour",
+    potentialWaterQualityImpact: "Low risk, but water pressure is low for the colony.",
+    gpsCoordinates: "14.4175° N, 77.7115° E"
   }
 ];
 
@@ -91,8 +98,10 @@ export type Alert = {
 }
 
 export const alertData: Alert[] = [
-    { id: 'A-005', type: 'Leakage', priority: 'High', title: 'Leak on Main Feeder', description: 'Leak on main feeder line near Adinarayanappa house.', timestamp: 'Just now' },
-    { id: 'A-006', type: 'Leakage', priority: 'Medium', title: 'Leak on Temple Line', description: 'Minor leak on Temple Distribution Line near the community hall.', timestamp: '15 mins ago' },
+    { id: 'A-007', type: 'Leakage', priority: 'High', title: 'Leak on Kunuthuru East Line', description: 'Leak reported on the East Colony distribution line in Kunuthuru.', timestamp: '5 mins ago' },
+    { id: 'A-008', type: 'Pump Fault', priority: 'Medium', title: 'Kunuthuru Pump Fault', description: 'Borewell Pump 3 in Kunuthuru is reporting intermittent faults.', timestamp: '45 mins ago' },
+    { id: 'A-005', type: 'Leakage', priority: 'High', title: 'Leak on Main Feeder', description: 'Leak on main feeder line near Adinarayanappa house.', timestamp: '1 hour ago' },
+    { id: 'A-006', type: 'Leakage', priority: 'Medium', title: 'Leak on Temple Line', description: 'Minor leak on Temple Distribution Line near the community hall.', timestamp: '1 hour 15 mins ago' },
     { id: 'A-001', type: 'Leakage', priority: 'High', title: 'Major Leakage Detected', description: 'Significant water loss from main pipeline to Hamlet B.', timestamp: '2 hours ago' },
     { id: 'A-002', type: 'Pump Fault', priority: 'Medium', title: 'Pump 4 showing fault', description: 'Pump at Borewell 2 is not operational. Voltage is low.', timestamp: '3 hours ago' },
     { id: 'A-003', type: 'Water Quality', priority: 'High', title: 'High Turbidity at River Intake', description: 'Turbidity at 2.5 NTU, which is above the safe limit.', timestamp: '1 day ago' },
