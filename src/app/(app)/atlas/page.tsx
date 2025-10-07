@@ -1,14 +1,12 @@
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { MapPin, Expand } from "lucide-react";
+import { MapPin } from "lucide-react";
 import React, { useState, useMemo } from "react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useStates, useDistricts, useMandals, usePanchayats, usePipelines, useMarkers } from "@/hooks/use-location-data";
 import { PipelineMap } from "@/components/atlas/pipeline-map";
 import { Loader2 } from 'lucide-react';
-import { Button } from "@/components/ui/button";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 export default function AtlasPage() {
@@ -68,8 +66,6 @@ export default function AtlasPage() {
         }
     };
     
-    const canViewMap = selectedState && selectedDistrict && selectedMandal && selectedPanchayat;
-
     return (
         <Card className="h-full w-full flex flex-col">
             <CardHeader className="flex-row items-center justify-between">
@@ -82,14 +78,6 @@ export default function AtlasPage() {
                         Select your location step-by-step to view the water pipeline simulation map.
                     </CardDescription>
                 </div>
-                 {canViewMap && (
-                    <Button asChild variant="outline">
-                        <Link href={`/map?state=${selectedState}&district=${selectedDistrict}&mandal=${selectedMandal}&panchayatId=${selectedPanchayat.id}&panchayatName=${selectedPanchayat.name}`}>
-                            <Expand className="mr-2 h-4 w-4" />
-                            View Fullscreen
-                        </Link>
-                    </Button>
-                )}
             </CardHeader>
             <CardContent className="flex flex-1 flex-col gap-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 p-4 border rounded-lg bg-muted/50">
