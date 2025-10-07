@@ -1,0 +1,138 @@
+
+You are an expert AI developer tasked with understanding and extending the "Jala Suraksha" application.
+
+## Application Overview
+
+Jala Suraksha is a comprehensive monitoring and management portal for Rural Piped Water Supply Systems in India. It serves two primary audiences:
+1.  **Internal Operators & Officials**: (Engineers, VWSC members, Gram Panchayat Heads) who manage the water supply infrastructure.
+2.  **The Public**: Citizens who consume the water and need information and a way to report issues.
+
+The application is built on a modern web stack, is multilingual, and leverages AI for data analysis and user assistance.
+
+---
+
+## Core Technologies
+
+*   **Framework**: Next.js 15 with App Router
+*   **Language**: TypeScript
+*   **UI Components**: ShadCN UI, built on Radix UI and Tailwind CSS.
+*   **Styling**: Tailwind CSS with a custom theme defined in `src/app/globals.css`.
+*   **Icons**: `lucide-react`
+*   **Charts & Graphs**: `recharts`
+*   **Mapping**: Google Maps API via `@react-google-maps/api`.
+*   **State Management**: React Hooks and Context API.
+*   **Authentication**: Firebase Authentication (anonymous sign-in is used to provide a stable identity for all users, including public ones).
+*   **Database**: Firestore, with a nested data structure for geographical locations.
+*   **Generative AI**: Google's Gemini models accessed via Genkit.
+
+---
+
+## Project Structure & Key Files
+
+*   `src/app/(app)`: Authenticated routes for the internal dashboard.
+*   `src/app/(public)`: Routes for the public-facing portal.
+*   `src/components`: Reusable React components.
+*   `src/lib`: Core logic, auth, i18n, placeholder data, and utility functions.
+*   `src/firebase`: Firebase configuration, providers, and custom hooks (`useUser`, `useCollection`, `useDoc`).
+*   `src/hooks`: Custom React hooks, including `use-location-data.ts` for fetching geographical data.
+*   `src/ai`: Genkit flows and schemas.
+*   `docs/backend.json`: A JSON schema defining the Firestore data structure and entities.
+*   `firestore.rules`: Security rules for the Firestore database.
+*   `src/locales`: JSON files for internationalization (en, hi, ta, te, ml, mr).
+
+---
+
+## Detailed Feature Breakdown
+
+### 1. Authentication and Roles
+
+*   **Roles**: `vwsc`, `gp_head`, `engineer`, `public_user`.
+*   **Login Flow**:
+    1.  User lands on a role-selection page (`/login`).
+    2.  User selects their language.
+    3.  User selects their role from a grid.
+    4.  An anonymous Firebase user is created/signed-in in the background.
+    5.  A cookie (`jalsaathi_user_role`) is set with the selected role.
+    6.  The user is redirected to either the internal dashboard (`/dashboard`) or the public home page (`/home`) based on the role.
+*   **Security**: Firestore rules are configured to allow public read access for the `states` collection, with all other data access requiring an authenticated user.
+
+### 2. Internal Dashboard (For Officials)
+
+*   **Main Dashboard (`/dashboard`)**:
+    - Stats Cards: "Water Supplied Today," "Active Pumps," "Water Quality," and "Active Alerts."
+    - Charts: "Weekly Supply Hours."
+    - Lists: "Recent Alerts" with a link to the full alerts page.
+    - Status: "Tank Water Levels" shown with progress bars.
+
+*   **Atlas (GIS) (`/atlas`)**:
+    - An "Atlas Assistant" guides the user through a multi-select flow: State -> District -> Mandal -> Panchayat.
+    - Data for dropdowns is fetched live from Firestore using the `use-location-data.ts` hook.
+    - After selection, it displays a Google Map centered on the Panchayat, with water pipelines drawn as polylines.
+    - Handles cases where no pipeline data is available.
+
+*   **Alerts (`/alerts`)**: A dedicated page listing all current system alerts, sorted by priority (High, Medium, Low) with descriptive icons.
+
+*   **Other Pages**:
+    - `/pump-status`: Live table of pump operational data and performance chart.
+    - `/water-level`: Detailed view of tank levels and a 24-hour trend chart.
+    - `/water-quality`: Form to log new water quality test results, a history table, and an AI analysis feature.
+    - `/leakage-reporting`: A list of current leakage reports and an AI tool to prioritize repairs.
+    - `/maintenance`: A Kanban-style board (Todo, In Progress, Done) for tracking maintenance tasks.
+
+### 3. Public Portal
+
+*   **Home (`/home`)**:
+    - Welcome card with quick links to "View Alerts," "Report Issue," and "Talk to Assistant."
+    - A schedule for "Today's Water Supply" showing timings and status for different areas.
+
+*   **Public Alerts (`/public-alerts`)**: Displays only "High" priority alerts relevant to the public.
+
+*   **Jala Suraksha Assistant (`/assistant`)**:
+    - A friendly AI chatbot built with Genkit.
+    - Users can ask questions about water supply, report issues, or get conservation tips.
+    - The UI is a classic chat interface, showing user and assistant messages.
+
+### 4. AI and Genkit Flows
+
+The application uses Genkit to power three distinct AI features:
+
+1.  **Jala Suraksha Assistant (`/ai/flows/jala-suraksha-assistant.ts`)**:
+    - **Purpose**: A conversational AI for public users.
+    - **Prompt**: Instructed to be a friendly assistant, answer questions about water supply, help report issues, and provide conservation tips in simple, multilingual language.
+    - **Input**: `query` (string)
+    - **Output**: `response` (string)
+
+2.  **Leakage Repair Prioritization (`/ai/flows/prioritize-leakage-repairs.ts`)**:
+    - **Purpose**: An AI tool for operators to prioritize repairs.
+    - **Prompt**: Given a list of leakage reports (with location, affected population, water loss rate), it assigns a priority (High, Medium, Low) and provides a rationale.
+    - **Input**: `leakageReports` (Array of objects)
+    - **Output**: `prioritizedRepairs` (Array of objects with location, priority, and rationale)
+
+3.  **Water Quality Analysis (`/ai/flows/water-quality-issue-analysis.ts`)**:
+    - **Purpose**: An AI agent to diagnose water quality problems.
+    - **Prompt**: Given details on recent anomalies, historical data, and external factors (like rainfall), it identifies potential causes and suggests corrective actions.
+    - **Input**: `recentAnomalies`, `historicalData`, `externalFactors` (strings)
+    - **Output**: `potentialCauses`, `suggestedActions` (strings)
+
+---
+
+## Firestore Data Structure
+
+The database is structured hierarchically.
+
+*   **`backend.json` Schema**:
+    ```json
+    {
+      "firestore": {
+        "/states/{stateId}": { "schema": { "$ref": "#/entities/State" } },
+        "/states/{stateId}/districts/{districtId}": { "schema": { "$ref": "#/entities/District" } },
+        "/states/{stateId}/districts/{districtId}/mandals/{mandalId}": { "schema": { "$ref": "#/entities/Mandal" } },
+        "/states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}": { "schema": { "$ref": "#/entities/Panchayat" } },
+        "/states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}/pipelines/{pipelineId}": { "schema": { "$ref": "#/entities/Pipeline" } }
+      }
+    }
+    ```
+
+*   **Entities**:
+    - **State, District, Mandal, Panchayat**: Simple documents with a `name` field.
+    - **Pipeline**: Contains `name`, `status`, `lastUpdated`, and a `nodes` array of lat/lng coordinates for drawing on the map.
