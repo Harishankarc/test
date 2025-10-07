@@ -9,33 +9,7 @@ const db = getFirestore(firebaseApp);
 
 const states = {
     'andhra_pradesh': { name: 'Andhra Pradesh' },
-    'arunachal_pradesh': { name: 'Arunachal Pradesh' },
-    'assam': { name: 'Assam' },
-    'bihar': { name: 'Bihar' },
-    'chhattisgarh': { name: 'Chhattisgarh' },
-    'goa': { name: 'Goa' },
-    'gujarat': { name: 'Gujarat' },
-    'haryana': { name: 'Haryana' },
-    'himachal_pradesh': { name: 'Himachal Pradesh' },
-    'jharkhand': { name: 'Jharkhand' },
-    'karnataka': { name: 'Karnataka' },
-    'kerala': { name: 'Kerala' },
-    'madhya_pradesh': { name: 'Madhya Pradesh' },
-    'maharashtra': { name: 'Maharashtra' },
-    'manipur': { name: 'Manipur' },
-    'meghalaya': { name: 'Meghalaya' },
-    'mizoram': { name: 'Mizoram' },
-    'nagaland': { name: 'Nagaland' },
-    'odisha': { name: 'Odisha' },
-    'punjab': { name: 'Punjab' },
-    'rajasthan': { name: 'Rajasthan' },
-    'sikkim': { name: 'Sikkim' },
     'tamil_nadu': { name: 'Tamil Nadu' },
-    'telangana': { name: 'Telangana' },
-    'tripura': { name: 'Tripura' },
-    'uttar_pradesh': { name: 'Uttar Pradesh' },
-    'uttarakhand': { name: 'Uttarakhand' },
-    'west_bengal': { name: 'West Bengal' }
 };
 
 // Example nested data (can be expanded)
@@ -98,20 +72,20 @@ async function seedDatabase() {
     for (const [id, data] of Object.entries(states)) {
       batch.set(doc(db, 'states', id), data);
     }
-    // Seed districts
+    // Seed districts for telangana example (if it doesn't exist, this won't hurt)
     for (const [id, data] of Object.entries(locationData.districts)) {
       batch.set(doc(db, 'states', stateId, 'districts', id), data);
     }
-    // Seed mandals
+    // Seed mandals for telangana example
     for (const [id, data] of Object.entries(locationData.mandals)) {
       batch.set(doc(db, 'states', stateId, 'districts', districtId, 'mandals', id), data);
     }
-    // Seed panchayats
+    // Seed panchayats for telangana example
     for (const [id, data] of Object.entries(locationData.panchayats)) {
       batch.set(doc(db, 'states', stateId, 'districts', districtId, 'mandals', mandalId, 'panchayats', id), data);
     }
 
-    // Seed pipelines for the specific panchayat
+    // Seed pipelines for the specific panchayat in telangana example
     const pipelinesCollectionRef = collection(db, 'states', stateId, 'districts', districtId, 'mandals', mandalId, 'panchayats', panchayatId, 'pipelines');
     pipelines.forEach(pipeline => {
         const { id, ...pipelineData } = pipeline;
