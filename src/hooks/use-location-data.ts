@@ -167,6 +167,7 @@ export const usePanchayats = (stateId: string | null, districtId: string | null,
         'ongole': [ { id: 'kothapatnam', name: 'Kothapatnam' }, { id: 'throvagunta', name: 'Throvagunta' }, ],
         'kothapatnam': [ { id: 'gundamala', name: 'Gundamala' }, { id: 'ethamukkala', name: 'Ethamukkala' }, { id: 'alluru', name: 'Alluru' }, ],
         'hindupur': [ { id: 'lepaskhi', name: 'Lepakshi' }, { id: 'chilamathur', name: 'Chilamathur' }, ],
+        'dharmavaram': [ { id: 'dharmavaram_town', name: 'Dharmavaram Town' }, { id: 'kunuthuru', name: 'Kunuthuru' }, ],
         'coimbatore_south': [ { id: 'madukkarai', name: 'Madukkarai' }, { id: 'chettipalayam', name: 'Chettipalayam' }, ],
         'neyyattinkara': [ { id: 'kulathoor', name: 'Kulathoor' }, { id: 'chenkal', name: 'Chenkal' }, ],
         'madurai_north': [ { id: 'melur', name: 'Melur' }, { id: 'alanganallur', name: 'Alanganallur' }, ],
@@ -266,3 +267,6 @@ export const useMarkers = (stateId: string | null, districtId: string | null, ma
     return { data, isLoading, error };
 }
 
+
+
+    
