@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useCollection, WithId } from '@/firebase/firestore/use-collection';
@@ -34,7 +35,7 @@ const useLocationSubCollection = <T extends BaseLocation>(pathSegments: (string 
     const fullPath = pathSegments.every(p => p) ? pathSegments.join('/') : null;
 
     const memoizedQuery = useMemoFirebase(() => {
-        if (!firestore || !fullPath) return null; // Removed user dependency for public collections
+        if (!firestore || !fullPath) return null;
         const collRef = collection(firestore, fullPath);
         if (sort) {
             return query(collRef, orderBy('name'));
@@ -74,7 +75,29 @@ export const useStates = () => {
 }
 
 export const useDistricts = (stateId: string | null) => {
-    return useLocationSubCollection<District>(['states', stateId, 'districts']);
+    const fromDB = useLocationSubCollection<District>(['states', stateId, 'districts']);
+
+    // Default district data, keyed by stateId
+    const defaultDistricts: { [key: string]: WithId<District>[] } = {
+        'andhra_pradesh': [
+            { id: 'anathapuram', name: 'Anathapuram' },
+            { id: 'chittoor', name: 'Chittoor' },
+            { id: 'east_godavari', name: 'East Godavari' },
+        ],
+        'telangana': [
+            { id: 'nizamabad', name: 'Nizamabad' },
+            { id: 'karimnagar', name: 'Karimnagar' },
+            { id: 'warangal', name: 'Warangal' },
+        ],
+    };
+
+    // If we have a stateId and the database has no data, use the default fallback list for that state
+    const fallbackData = stateId ? defaultDistricts[stateId] || [] : [];
+    const data = fromDB.data && fromDB.data.length > 0 ? fromDB.data : fallbackData;
+
+    const isLoading = fromDB.isLoading && (!fromDB.data || fromDB.data.length === 0);
+
+    return { data, isLoading, error: fromDB.error };
 }
 
 export const useMandals = (stateId: string | null, districtId: string | null) => {
