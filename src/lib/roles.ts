@@ -17,6 +17,7 @@ import {
   Home,
   Map,
   Camera,
+  Expand,
 } from 'lucide-react';
 
 export type NavItem = {
@@ -44,6 +45,7 @@ export const roles: Record<
       '/maintenance',
       '/analysis',
       '/photo-locator',
+      '/map'
     ],
   },
   gp_head: {
@@ -58,11 +60,12 @@ export const roles: Record<
       '/maintenance',
       '/analysis',
       '/photo-locator',
+      '/map'
     ],
   },
   engineer: {
     name: 'Block/District Engineer',
-    permissions: ['/dashboard', '/alerts', '/analysis', '/photo-locator'],
+    permissions: ['/dashboard', '/alerts', '/analysis', '/photo-locator', '/map'],
   },
   public_user: {
     name: 'Public User',
@@ -73,6 +76,7 @@ export const roles: Record<
 export const allNavItems: NavItem[] = [
   { path: '/dashboard', title: 'Dashboard', icon: LayoutDashboard, translationKey: 'nav_dashboard' },
   { path: '/atlas', title: 'Atlas (GIS)', icon: Map, translationKey: 'nav_atlas' },
+  { path: '/map', title: 'Fullscreen Map', icon: Expand, translationKey: 'nav_map' },
   { path: '/alerts', title: 'Alerts', icon: Siren, translationKey: 'nav_alerts' },
   { path: '/pump-status', title: 'Pump Status', icon: Power, translationKey: 'nav_pump_status' },
   { path: '/water-level', title: 'Water Level', icon: Waves, translationKey: 'nav_water_level' },
