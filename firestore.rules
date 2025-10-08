@@ -1,145 +1,142 @@
 /**
- * @fileoverview Firestore Security Rules for the water monitoring application.
- *
- * Core Philosophy:
- * This ruleset prioritizes secure data access based on user roles and data ownership.
- * Public read access is granted for certain collections, while write access is restricted
- * to authorized users. Data validation is minimized for prototyping but includes essential
- * checks for authorization and relational integrity.
+ * @file Firestore Security Rules
+ * @description This ruleset enforces a role-based access control model, combined with data ownership where appropriate.
  *
  * Data Structure:
- * - /users/{userId}: Stores user profile information.
- * - /states/{stateId}: Top-level collection for states.
- * - /states/{stateId}/districts/{districtId}: Districts within a state.
- * - /states/{stateId}/districts/{districtId}/mandals/{mandalId}: Mandals within a district.
- * - /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}: Panchayats within a mandal.
- * - /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}/pipelines/{pipelineId}: Pipelines within a panchayat.
- * - /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}/markers/{markerId}: Markers within a panchayat.
+ * - Users are stored in /users/{userId}, accessible only to the user themselves.
+ * - Geographic data (states, districts, mandals, panchayats) are publicly readable but only VWSC users can write.
+ * - Pipelines and markers are nested under panchayats and are publicly readable, but only VWSC users can write.
  *
  * Key Security Decisions:
- * - User profiles are private and accessible only to the owning user.
- * - States, districts, mandals, and panchayats are publicly readable.
- * - Pipelines and markers are publicly readable, but write access is not defined yet, creating a vulnerability
+ * - User listing is disabled for privacy.
+ * - Geographic, pipeline, and marker data is readable by anyone (including unauthenticated users).
+ * - All write operations require the user to be authenticated and have the 'vwsc' role, preventing unauthorized modifications.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Checks if the user is signed in.
-     * @return {boolean} True if the user is signed in, false otherwise.
+     * @description Manages user profiles. Only the user themselves can read or write their profile.
+     * @path /users/{userId}
+     * @allow (create) - Authenticated user can create their own profile.
+     * @allow (get) - Authenticated user can read their own profile.
+     * @allow (update) - Authenticated user can update their own profile.
+     * @allow (delete) - Authenticated user can delete their own profile.
+     * @deny (create) - Another user attempts to create a profile with a different ID.
+     * @deny (get) - Another user attempts to read a different user's profile.
+     * @deny (update) - Another user attempts to update a different user's profile.
+     * @deny (delete) - Another user attempts to delete a different user's profile.
+     * @principle Enforces strict user ownership.
      */
+    match /users/{userId} {
+      function isOwner(userId) {
+        return request.auth != null && request.auth.uid == userId;
+      }
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId) && resource != null;
+      allow delete: if isOwner(userId) && resource != null;
+    }
+
+    /**
+     * @description Manages states. Anyone can read states, but only VWSC users can write.
+     * @path /states/{stateId}
+     * @allow (get, list) - Any user can read states.
+     * @allow (create, update, delete) - Only VWSC users can create, update, or delete states.
+     * @deny (create, update, delete) - Non-VWSC users cannot modify state data.
+     * @principle Public read, role-based writes.
+     */
+    match /states/{stateId} {
+      allow get, list: if true;
+      allow create: if isSignedIn() && hasRole('vwsc');
+      allow update: if isSignedIn() && hasRole('vwsc') && resource != null;
+      allow delete: if isSignedIn() && hasRole('vwsc') && resource != null;
+    }
+
+    /**
+     * @description Manages districts within a state. Anyone can read, only VWSC can write.
+     * @path /states/{stateId}/districts/{districtId}
+     * @allow (get, list) - Any user can read districts.
+     * @allow (create, update, delete) - Only VWSC users can create, update, or delete districts.
+     * @deny (create, update, delete) - Non-VWSC users cannot modify district data.
+     * @principle Public read, role-based writes.
+     */
+    match /states/{stateId}/districts/{districtId} {
+      allow get, list: if true;
+      allow create: if isSignedIn() && hasRole('vwsc');
+      allow update: if isSignedIn() && hasRole('vwsc') && resource != null;
+      allow delete: if isSignedIn() && hasRole('vwsc') && resource != null;
+    }
+
+    /**
+     * @description Manages mandals within a district. Anyone can read, only VWSC can write.
+     * @path /states/{stateId}/districts/{districtId}/mandals/{mandalId}
+     * @allow (get, list) - Any user can read mandals.
+     * @allow (create, update, delete) - Only VWSC users can create, update, or delete mandals.
+     * @deny (create, update, delete) - Non-VWSC users cannot modify mandal data.
+     * @principle Public read, role-based writes.
+     */
+    match /states/{stateId}/districts/{districtId}/mandals/{mandalId} {
+      allow get, list: if true;
+      allow create: if isSignedIn() && hasRole('vwsc');
+      allow update: if isSignedIn() && hasRole('vwsc') && resource != null;
+      allow delete: if isSignedIn() && hasRole('vwsc') && resource != null;
+    }
+
+    /**
+     * @description Manages panchayats within a mandal. Anyone can read, only VWSC can write.
+     * @path /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}
+     * @allow (get, list) - Any user can read panchayats.
+     * @allow (create, update, delete) - Only VWSC users can create, update, or delete panchayats.
+     * @deny (create, update, delete) - Non-VWSC users cannot modify panchayat data.
+     * @principle Public read, role-based writes.
+     */
+    match /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId} {
+      allow get, list: if true;
+      allow create: if isSignedIn() && hasRole('vwsc');
+      allow update: if isSignedIn() && hasRole('vwsc') && resource != null;
+      allow delete: if isSignedIn() && hasRole('vwsc') && resource != null;
+    }
+
+    /**
+     * @description Manages pipelines within a panchayat. Anyone can read, only VWSC can write.
+     * @path /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}/pipelines/{pipelineId}
+     * @allow (get, list) - Any user can read pipelines.
+     * @allow (create, update, delete) - Only VWSC users can create, update, or delete pipelines.
+     * @deny (create, update, delete) - Non-VWSC users cannot modify pipeline data.
+     * @principle Public read, role-based writes.
+     */
+    match /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}/pipelines/{pipelineId} {
+      allow get, list: if true;
+      allow create: if isSignedIn() && hasRole('vwsc');
+      allow update: if isSignedIn() && hasRole('vwsc') && resource != null;
+      allow delete: if isSignedIn() && hasRole('vwsc') && resource != null;
+    }
+
+    /**
+     * @description Manages map markers within a panchayat. Anyone can read, only VWSC can write.
+     * @path /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}/markers/{markerId}
+     * @allow (get, list) - Any user can read markers.
+     * @allow (create, update, delete) - Only VWSC users can create, update, or delete markers.
+     * @deny (create, update, delete) - Non-VWSC users cannot modify marker data.
+     * @principle Public read, role-based writes.
+     */
+    match /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}/markers/{markerId} {
+      allow get, list: if true;
+      allow create: if isSignedIn() && hasRole('vwsc');
+      allow update: if isSignedIn() && hasRole('vwsc') && resource != null;
+      allow delete: if isSignedIn() && hasRole('vwsc') && resource != null;
+    }
+
+    // Helper functions
     function isSignedIn() {
       return request.auth != null;
     }
 
-    /**
-     * @description Checks if the authenticated user's UID matches the provided userId.
-     * @param {string} userId - The user ID to compare against the authenticated user's UID.
-     * @return {boolean} True if the UIDs match, false otherwise.
-     */
-    function isOwner(userId) {
-        return isSignedIn() && request.auth.uid == userId;
-    }
-
-    /**
-     * @description Checks if the authenticated user is the owner of an existing document.
-     * @param {string} userId - The user ID to compare against the authenticated user's UID.
-     * @return {boolean} True if the UIDs match and the resource exists, false otherwise.
-     */
-    function isExistingOwner(userId) {
-      return isOwner(userId) && resource != null;
-    }
-
-    /**
-     * @description Rules for user profiles.
-     * @path /users/{userId}
-     * @allow (create) - User with UID 'testUID' can create their profile with matching userId.
-     *   request.auth.uid: 'testUID'
-     *   resource.data.uid: 'testUID'
-     * @deny (create) - User with UID 'testUID' cannot create a profile with a mismatched userId.
-     *   request.auth.uid: 'testUID'
-     *   resource.data.uid: 'mismatchedUID'
-     * @principle Enforces document ownership for writes.
-     */
-    match /users/{userId} {
-      allow get: if isOwner(userId);
-      allow list: if false; // Prevent listing of all users.
-      allow create: if isOwner(userId) && request.resource.data.uid == request.auth.uid;
-      allow update: if isExistingOwner(userId) && request.resource.data.uid == resource.data.uid;
-      allow delete: if isExistingOwner(userId);
-    }
-
-    /**
-     * @description Rules for states.
-     * @path /states/{stateId}
-     * @allow (get, list) - Any user can read states.
-     * @deny (create, update, delete) - No user can create, update, or delete states.
-     * @principle Public read access with no write access.
-     */
-    match /states/{stateId} {
-      allow get, list: if true;
-      allow create, update, delete: if false;
-    }
-
-    /**
-     * @description Rules for districts within a state.
-     * @path /states/{stateId}/districts/{districtId}
-     * @allow (get, list) - Any user can read districts.
-     * @deny (create, update, delete) - No user can create, update, or delete districts.
-     * @principle Public read access with no write access.
-     */
-    match /states/{stateId}/districts/{districtId} {
-      allow get, list: if true;
-      allow create, update, delete: if false;
-    }
-
-    /**
-     * @description Rules for mandals within a district.
-     * @path /states/{stateId}/districts/{districtId}/mandals/{mandalId}
-     * @allow (get, list) - Any user can read mandals.
-     * @deny (create, update, delete) - No user can create, update, or delete mandals.
-     * @principle Public read access with no write access.
-     */
-    match /states/{stateId}/districts/{districtId}/mandals/{mandalId} {
-      allow get, list: if true;
-      allow create, update, delete: if false;
-    }
-
-    /**
-     * @description Rules for panchayats within a mandal.
-     * @path /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}
-     * @allow (get, list) - Any user can read panchayats.
-     * @deny (create, update, delete) - No user can create, update, or delete panchayats.
-     * @principle Public read access with no write access.
-     */
-    match /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId} {
-      allow get, list: if true;
-      allow create, update, delete: if false;
-    }
-
-    /**
-     * @description Rules for pipelines within a panchayat.
-     * @path /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}/pipelines/{pipelineId}
-     * @allow (get, list) - Any user can read pipelines.
-     * @deny (create, update, delete) - No user can create, update, or delete pipelines.
-     * @principle Public read access with no write access.
-     */
-    match /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}/pipelines/{pipelineId} {
-      allow get, list: if true;
-      allow create, update, delete: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
-    }
-
-    /**
-     * @description Rules for map markers within a panchayat.
-     * @path /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}/markers/{markerId}
-     * @allow (get, list) - Any user can read map markers.
-     * @deny (create, update, delete) - No user can create, update, or delete map markers.
-     * @principle Public read access with no write access.
-     */
-    match /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}/markers/{markerId} {
-      allow get, list: if true;
-      allow create, update, delete: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
+    function hasRole(role) {
+      return request.auth.token.role == role;
     }
   }
 }
