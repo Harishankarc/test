@@ -184,6 +184,13 @@ export const usePipelines = (stateId: string | null, districtId: string | null, 
     const { data: fromDB, isLoading, error } = useLocationSubCollection<Pipeline>(['states', stateId, 'districts', districtId, 'mandals', mandalId, 'panchayats', panchayatId, 'pipelines'], false);
 
     const defaultPipelines: { [key: string]: WithId<Pipeline>[] } = {
+        'kothapatnam': [
+            { id: "KTPM-MAIN-01", name: "Kothapatnam Main Feeder", type: "main", status: "working", lastUpdated: "2024-08-05T10:00:00Z", details: { lengthKm: 4.5 }, nodes: [ { latitude: 15.485, longitude: 80.125 }, { latitude: 15.490, longitude: 80.130 } ] },
+            { id: "KTPM-DIST-01", name: "Beach Road Distribution", type: "distribution", status: "working", lastUpdated: "2024-08-05T10:00:00Z", details: { lengthKm: 2.1 }, nodes: [ { latitude: 15.490, longitude: 80.130 }, { latitude: 15.492, longitude: 80.135 } ] },
+            { id: "KTPM-DIST-02", name: "Fisherman Colony Line", type: "distribution", status: "attention", lastUpdated: "2024-08-05T08:00:00Z", details: { lengthKm: 1.8 }, nodes: [ { latitude: 15.490, longitude: 80.130 }, { latitude: 15.488, longitude: 80.138 } ] },
+            { id: "KTPM-LAT-BCH-01", name: "Beachside Resorts Laterals", type: "lateral", status: "working", lastUpdated: "2024-08-05T10:00:00Z", details: { lengthKm: 1.2 }, nodes: [ { latitude: 15.492, longitude: 80.135 }, { latitude: 15.494, longitude: 80.137 } ] },
+            { id: "KTPM-LAT-FSH-01", name: "South Colony Laterals", type: "lateral", status: "faulty", lastUpdated: "2024-08-05T07:00:00Z", details: { lengthKm: 0.9 }, nodes: [ { latitude: 15.488, longitude: 80.138 }, { latitude: 15.486, longitude: 80.140 } ] }
+        ],
         'lepaskhi': [
             { id: "LPK-MAIN-01", name: "Lepakshi Main Feeder (OHT to Junction 1)", type: "main", status: "working", lastUpdated: "2024-07-30T10:00:00Z", details: { lengthKm: 1.5 }, nodes: [ { latitude: 13.808, longitude: 77.605 }, { latitude: 13.805, longitude: 77.612 } ] },
             { id: "LPK-DIST-01", name: "Temple Distribution Line", type: "distribution", status: "working", lastUpdated: "2024-07-30T10:00:00Z", details: { lengthKm: 0.8 }, nodes: [ { latitude: 13.805, longitude: 77.612 }, { latitude: 13.802, longitude: 77.615 } ] },
@@ -238,6 +245,15 @@ export const useMarkers = (stateId: string | null, districtId: string | null, ma
     const { data: fromDB, isLoading, error } = useLocationSubCollection<Marker>(['states', stateId, 'districts', districtId, 'mandals', mandalId, 'panchayats', panchayatId, 'markers'], false);
 
     const defaultMarkers: { [key: string]: WithId<Marker>[] } = {
+        'kothapatnam': [
+            { id: 'KTPM-OHT-01', name: 'Kothapatnam Main OHT', type: 'Overhead Tank', location: { latitude: 15.485, longitude: 80.125 }, status: 'operational' },
+            { id: 'KTPM-PMP-01', name: 'Coastal Pump Station', type: 'Pump House', location: { latitude: 15.4855, longitude: 80.1245 }, status: 'operational' },
+            { id: 'KTPM-VLV-01', name: 'Main Junction Valve', type: 'Valve', location: { latitude: 15.490, longitude: 80.130 }, status: 'operational' },
+            { id: 'KTPM-VLV-02', name: 'Beach Road Valve', type: 'Valve', location: { latitude: 15.492, longitude: 80.135 }, status: 'maintenance' },
+            { id: 'KTPM-TAP-01', name: 'Public Tap - Beach', type: 'Public Tap', location: { latitude: 15.4945, longitude: 80.1375 }, status: 'operational' },
+            { id: 'KTPM-TAP-02', name: 'Public Tap - Fisherman Colony', type: 'Public Tap', location: { latitude: 15.487, longitude: 80.139 }, status: 'faulty' },
+            { id: 'KTPM-LEAK-01', name: 'Leak on Fisherman Colony Line', type: 'Leakage', location: { latitude: 15.4885, longitude: 80.1385 }, status: 'reported' },
+        ],
         'lepaskhi': [
             { id: 'M-OHT-01', name: 'Main Overhead Tank', type: 'Overhead Tank', location: { latitude: 13.808, longitude: 77.605 }, status: 'operational' },
             { id: 'M-PMP-01', name: 'Main Pump House', type: 'Pump House', location: { latitude: 13.8085, longitude: 77.6045 }, status: 'operational' },
