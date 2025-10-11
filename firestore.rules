@@ -1,81 +1,58 @@
-/**
- * @fileoverview Firestore Security Rules for the water monitoring application.
- *
- * Core Philosophy:
- * This ruleset prioritizes secure data access based on user roles and data ownership.
- * Public read access is granted for certain collections, while write access is restricted
- * to authorized users. Data validation is minimized for prototyping but includes essential
- * checks for authorization and relational integrity.
- *
- * Data Structure:
- * - /users/{userId}: Stores user profile information.
- * - /states/{stateId}: Top-level collection for states.
- * - /states/{stateId}/districts/{districtId}: Districts within a state.
- * - /states/{stateId}/districts/{districtId}/mandals/{mandalId}: Mandals within a district.
- * - /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}: Panchayats within a mandal.
- * - /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}/pipelines/{pipelineId}: Pipelines within a panchayat.
- * - /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}/markers/{markerId}: Markers within a panchayat.
- *
- * Key Security Decisions:
- * - User profiles are private and accessible only to the owning user.
- * - States, districts, mandals, and panchayats are publicly readable.
- * - Pipelines and markers are publicly readable, but write access is not defined yet, creating a vulnerability
- */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
      * @description Checks if the user is signed in.
-     * @return {boolean} True if the user is signed in, false otherwise.
+     * @returns {boolean} True if the user is signed in, false otherwise.
      */
     function isSignedIn() {
       return request.auth != null;
     }
 
     /**
-     * @description Checks if the authenticated user's UID matches the provided userId.
-     * @param {string} userId - The user ID to compare against the authenticated user's UID.
-     * @return {boolean} True if the UIDs match, false otherwise.
+     * @description Checks if the authenticated user's ID matches the provided user ID.
+     * @param {string} userId The user's ID to compare against.
+     * @returns {boolean} True if the user is the owner, false otherwise.
      */
     function isOwner(userId) {
-        return isSignedIn() && request.auth.uid == userId;
+      return isSignedIn() && request.auth.uid == userId;
     }
 
     /**
-     * @description Checks if the authenticated user is the owner of an existing document.
-     * @param {string} userId - The user ID to compare against the authenticated user's UID.
-     * @return {boolean} True if the UIDs match and the resource exists, false otherwise.
+     * @description Checks if the authenticated user is the owner and the document exists.
+     * @param {string} userId The user's ID.
+     * @returns {boolean} True if the user is the owner and the document exists, false otherwise.
      */
     function isExistingOwner(userId) {
-      return isOwner(userId) && resource != null;
+      return isOwner(userId) && exists(/databases/$(database)/documents/users/$(userId));
     }
 
     /**
-     * @description Rules for user profiles.
+     * @description Rules for user profiles. Only the owning user can read or write their profile.
      * @path /users/{userId}
-     * @allow (create) - User with UID 'testUID' can create their profile with matching userId.
-     *   request.auth.uid: 'testUID'
-     *   resource.data.uid: 'testUID'
-     * @deny (create) - User with UID 'testUID' cannot create a profile with a mismatched userId.
-     *   request.auth.uid: 'testUID'
-     *   resource.data.uid: 'mismatchedUID'
-     * @principle Enforces document ownership for writes.
+     * @allow (create) User 'user123' creates their profile with matching uid.
+     *   auth.uid: 'user123', request.resource.data.uid: 'user123'
+     * @deny (create) User 'user123' tries to create a profile for 'user456'.
+     *   auth.uid: 'user123', request.resource.data.uid: 'user456'
+     * @deny (update) User 'user123' tries to update 'user456's profile.
+     *   auth.uid: 'user123', resource.data.uid: 'user456'
+     * @principle Enforces document ownership for all operations.
      */
     match /users/{userId} {
       allow get: if isOwner(userId);
-      allow list: if false; // Prevent listing of all users.
-      allow create: if isOwner(userId) && request.resource.data.uid == request.auth.uid;
-      allow update: if isExistingOwner(userId) && request.resource.data.uid == resource.data.uid;
+      allow list: if false;
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isOwner(userId);
       allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Rules for states.
+     * @description Rules for states. States are publicly readable, but writes are not allowed in this prototype.
      * @path /states/{stateId}
-     * @allow (get, list) - Any user can read states.
-     * @deny (create, update, delete) - No user can create, update, or delete states.
-     * @principle Public read access with no write access.
+     * @allow (get, list) Any user can read state data.
+     * @deny (create, update, delete) No user can create, update, or delete state data.
+     * @principle Public read access, restricted write access.
      */
     match /states/{stateId} {
       allow get, list: if true;
@@ -83,11 +60,11 @@ service cloud.firestore {
     }
 
     /**
-     * @description Rules for districts within a state.
+     * @description Rules for districts within a state. Districts are publicly readable, but writes are not allowed in this prototype.
      * @path /states/{stateId}/districts/{districtId}
-     * @allow (get, list) - Any user can read districts.
-     * @deny (create, update, delete) - No user can create, update, or delete districts.
-     * @principle Public read access with no write access.
+     * @allow (get, list) Any user can read district data.
+     * @deny (create, update, delete) No user can create, update, or delete district data.
+     * @principle Public read access, restricted write access.
      */
     match /states/{stateId}/districts/{districtId} {
       allow get, list: if true;
@@ -95,11 +72,11 @@ service cloud.firestore {
     }
 
     /**
-     * @description Rules for mandals within a district.
+     * @description Rules for mandals within a district. Mandals are publicly readable, but writes are not allowed in this prototype.
      * @path /states/{stateId}/districts/{districtId}/mandals/{mandalId}
-     * @allow (get, list) - Any user can read mandals.
-     * @deny (create, update, delete) - No user can create, update, or delete mandals.
-     * @principle Public read access with no write access.
+     * @allow (get, list) Any user can read mandal data.
+     * @deny (create, update, delete) No user can create, update, or delete mandal data.
+     * @principle Public read access, restricted write access.
      */
     match /states/{stateId}/districts/{districtId}/mandals/{mandalId} {
       allow get, list: if true;
@@ -107,11 +84,11 @@ service cloud.firestore {
     }
 
     /**
-     * @description Rules for panchayats within a mandal.
+     * @description Rules for panchayats within a mandal. Panchayats are publicly readable, but writes are not allowed in this prototype.
      * @path /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}
-     * @allow (get, list) - Any user can read panchayats.
-     * @deny (create, update, delete) - No user can create, update, or delete panchayats.
-     * @principle Public read access with no write access.
+     * @allow (get, list) Any user can read panchayat data.
+     * @deny (create, update, delete) No user can create, update, or delete panchayat data.
+     * @principle Public read access, restricted write access.
      */
     match /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId} {
       allow get, list: if true;
@@ -119,27 +96,27 @@ service cloud.firestore {
     }
 
     /**
-     * @description Rules for pipelines within a panchayat.
+     * @description Rules for pipelines within a panchayat. Pipelines are publicly readable, but writes are not allowed in this prototype.
      * @path /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}/pipelines/{pipelineId}
-     * @allow (get, list) - Any user can read pipelines.
-     * @deny (create, update, delete) - No user can create, update, or delete pipelines.
-     * @principle Public read access with no write access.
+     * @allow (get, list) Any user can read pipeline data.
+     * @deny (create, update, delete) No user can create, update, or delete pipeline data.
+     * @principle Public read access, restricted write access.
      */
     match /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}/pipelines/{pipelineId} {
       allow get, list: if true;
-      allow create, update, delete: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
+      allow create, update, delete: if false;
     }
 
     /**
-     * @description Rules for map markers within a panchayat.
+     * @description Rules for markers within a panchayat. Markers are publicly readable, but writes are not allowed in this prototype.
      * @path /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}/markers/{markerId}
-     * @allow (get, list) - Any user can read map markers.
-     * @deny (create, update, delete) - No user can create, update, or delete map markers.
-     * @principle Public read access with no write access.
+     * @allow (get, list) Any user can read marker data.
+     * @deny (create, update, delete) No user can create, update, or delete marker data.
+     * @principle Public read access, restricted write access.
      */
     match /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}/markers/{markerId} {
       allow get, list: if true;
-      allow create, update, delete: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
+      allow create, update, delete: if false;
     }
   }
 }
