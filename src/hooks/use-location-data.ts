@@ -150,6 +150,7 @@ export const useMandals = (stateId: string | null, districtId: string | null) =>
         'madurai': [ { id: 'madurai_north', name: 'Madurai North' }, { id: 'madurai_south', name: 'Madurai South' }, ],
         'thiruvananthapuram': [ { id: 'trivandrum_corporation', name: 'Trivandrum Corporation' }, { id: 'neyyattinkara', name: 'Neyyattinkara' }, ],
         'ernakulam': [ { id: 'kochi_corporation', name: 'Kochi Corporation' }, { id: 'paravur', name: 'Paravur' }, ],
+        'chennai': [ { id: 'teynampet', name: 'Teynampet' }, { id: 'mylapore', name: 'Mylapore' }, { id: 'ramapuram', name: 'Ramapuram' }, { id: 't_nagar', name: 'T. Nagar' } ],
     };
 
     const fallbackData = districtId ? defaultMandals[districtId] || [] : [];
@@ -171,6 +172,10 @@ export const usePanchayats = (stateId: string | null, districtId: string | null,
         'coimbatore_south': [ { id: 'madukkarai', name: 'Madukkarai' }, { id: 'chettipalayam', name: 'Chettipalayam' }, ],
         'neyyattinkara': [ { id: 'kulathoor', name: 'Kulathoor' }, { id: 'chenkal', name: 'Chenkal' }, ],
         'madurai_north': [ { id: 'melur', name: 'Melur' }, { id: 'alanganallur', name: 'Alanganallur' }, ],
+        'teynampet': [ { id: 'thousand_lights', name: 'Thousand Lights' }, { id: 'alwarpet', name: 'Alwarpet' } ],
+        'mylapore': [ { id: 'royapettah', name: 'Royapettah' } ],
+        'ramapuram': [ { id: 'ramapuram', name: 'Ramapuram' } ],
+        't_nagar': [ { id: 't_nagar', name: 'T. Nagar' } ],
     };
     
     const fallbackData = mandalId ? defaultPanchayats[mandalId] || [] : [];
@@ -232,6 +237,10 @@ export const usePipelines = (stateId: string | null, districtId: string | null, 
             { id: "MDK-DIST-02", name: "Market Area Line", type: "distribution", status: "attention", lastUpdated: "2024-08-04T08:00:00Z", details: { lengthKm: 1.3 }, nodes: [ { latitude: 10.905, longitude: 76.955 }, { latitude: 10.902, longitude: 76.960 } ] },
             { id: "MDK-LAT-CF-01", name: "Factory Colony Laterals", type: "lateral", status: "working", lastUpdated: "2024-08-04T10:00:00Z", details: { lengthKm: 0.9 }, nodes: [ { latitude: 10.910, longitude: 76.958 }, { latitude: 10.912, longitude: 76.960 } ] },
             { id: "MDK-LAT-MKT-01", name: "Market Street Laterals", type: "lateral", status: "faulty", lastUpdated: "2024-08-04T07:30:00Z", details: { lengthKm: 0.6 }, nodes: [ { latitude: 10.902, longitude: 76.960 }, { latitude: 10.901, longitude: 76.962 } ] }
+        ],
+        'thousand_lights': [
+            { id: "TL-MAIN-01", name: "Anna Salai Main", type: "main", status: "working", lastUpdated: "2024-08-10T10:00:00Z", details: { lengthKm: 2.0 }, nodes: [ { latitude: 13.060, longitude: 80.255 }, { latitude: 13.055, longitude: 80.260 } ] },
+            { id: "TL-DIST-01", name: "Greams Road Distribution", type: "distribution", status: "working", lastUpdated: "2024-08-10T10:00:00Z", details: { lengthKm: 1.1 }, nodes: [ { latitude: 13.055, longitude: 80.260 }, { latitude: 13.058, longitude: 80.263 } ] }
         ]
     };
     
@@ -304,6 +313,11 @@ export const useMarkers = (stateId: string | null, districtId: string | null, ma
             { id: 'MDK-TAP-01', name: 'Public Tap - Market', type: 'Public Tap', location: { latitude: 10.9015, longitude: 76.961 }, status: 'operational' },
             { id: 'MDK-TAP-02', name: 'Public Tap - Factory', type: 'Public Tap', location: { latitude: 10.911, longitude: 76.959 }, status: 'operational' },
             { id: 'MDK-LEAK-01', name: 'Leak on Market Street', type: 'Leakage', location: { latitude: 10.901, longitude: 76.962 }, status: 'reported' }
+        ],
+        'thousand_lights': [
+            { id: 'TL-OHT-01', name: 'Thousand Lights OHT', type: 'Overhead Tank', location: { latitude: 13.060, longitude: 80.255 }, status: 'operational' },
+            { id: 'TL-PMP-01', name: 'Greams Road Pump', type: 'Pump House', location: { latitude: 13.0605, longitude: 80.2545 }, status: 'operational' },
+            { id: 'TL-VLV-01', name: 'Anna Salai Junction Valve', type: 'Valve', location: { latitude: 13.055, longitude: 80.260 }, status: 'operational' },
         ]
     };
 
@@ -318,3 +332,4 @@ export const useMarkers = (stateId: string | null, districtId: string | null, ma
     
 
     
+
