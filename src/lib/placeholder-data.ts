@@ -99,6 +99,57 @@ export type Alert = {
 }
 
 export const alertData: Alert[] = [
+    {
+      id: 'A-009',
+      type: 'Leakage',
+      priority: 'High',
+      title: 'Major Leakage in Ramapuram',
+      description: 'Significant water loss reported on Mount Poonamallee Road.',
+      timestamp: 'Just now',
+      details: {
+        "State": "Tamil Nadu",
+        "District": "Chennai",
+        "Mandal": "Ramapuram",
+        "Panchayat": "Ramapuram",
+        "Pipeline ID": "RMP-DIST-01",
+        "Reported By": "Flow Sensor",
+        "Coordinates": "13.034° N, 80.187° E",
+      }
+    },
+    {
+      id: 'A-010',
+      type: 'Pump Fault',
+      priority: 'Medium',
+      title: 'T. Nagar Pump Overheating',
+      description: 'The main pump at Panagal Park is showing high temperature warnings.',
+      timestamp: '15 mins ago',
+      details: {
+        "State": "Tamil Nadu",
+        "District": "Chennai",
+        "Mandal": "T. Nagar",
+        "Panchayat": "T. Nagar",
+        "Pump ID": "TNG-PMP-01",
+        "Current Temp": "85°C",
+        "Threshold": "75°C",
+      }
+    },
+    {
+      id: 'A-011',
+      type: 'Water Quality',
+      priority: 'High',
+      title: 'High Chlorine in Alwarpet',
+      description: 'Chlorine levels at TTK Road are higher than the safe limit.',
+      timestamp: '30 mins ago',
+      details: {
+        "State": "Tamil Nadu",
+        "District": "Chennai",
+        "Mandal": "Teynampet",
+        "Panchayat": "Alwarpet",
+        "Parameter": "Chlorine",
+        "Value": "1.8 ppm",
+        "Safe Limit": "0.5 - 1.5 ppm",
+      }
+    },
     { 
       id: 'A-007', type: 'Leakage', priority: 'High', 
       title: 'Leak on Kunuthuru East Line', 
