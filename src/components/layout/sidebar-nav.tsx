@@ -57,7 +57,7 @@ export function SidebarNav({ role, translations }: SidebarNavProps) {
       <SidebarFooter className='mt-auto'>
         <Separator className="my-2 bg-sidebar-border" />
         <div className="p-4 text-xs text-center text-sidebar-foreground/50">
-          <p>&copy; {new Date().getFullYear()} Jala Suraksha</p>
+          <p>Jala Suraksha</p>
         </div>
       </SidebarFooter>
     </>

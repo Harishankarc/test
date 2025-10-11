@@ -12,10 +12,9 @@ export function Logo(props: React.SVGProps<SVGSVGElement>) {
       strokeLinejoin="round"
       {...props}
     >
-      <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.32 0L12 2.69z" />
-      <path d="M12 12l-2.5 2.5" />
-      <path d="m14.5 9.5 2.5 2.5" />
-      <path d="M7.5 16.5 12 12" />
+      <path d="M12 2.69c-3.14 3.14-6 6.29-6 9.31a6 6 0 0 0 12 0c0-3.02-2.86-6.17-6-9.31z" />
+      <path d="M12 10v4" />
+      <path d="M10 12h4" />
     </svg>
   );
 }
