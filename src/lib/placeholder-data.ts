@@ -95,17 +95,111 @@ export type Alert = {
   title: string;
   description: string;
   timestamp: string;
+  details: Record<string, string | number>;
 }
 
 export const alertData: Alert[] = [
-    { id: 'A-007', type: 'Leakage', priority: 'High', title: 'Leak on Kunuthuru East Line', description: 'Leak reported on the East Colony distribution line in Kunuthuru.', timestamp: '5 mins ago' },
-    { id: 'A-008', type: 'Pump Fault', priority: 'Medium', title: 'Kunuthuru Pump Fault', description: 'Borewell Pump 3 in Kunuthuru is reporting intermittent faults.', timestamp: '45 mins ago' },
-    { id: 'A-005', type: 'Leakage', priority: 'High', title: 'Leak on Main Feeder', description: 'Leak on main feeder line near Adinarayanappa house.', timestamp: '1 hour ago' },
-    { id: 'A-006', type: 'Leakage', priority: 'Medium', title: 'Leak on Temple Line', description: 'Minor leak on Temple Distribution Line near the community hall.', timestamp: '1 hour 15 mins ago' },
-    { id: 'A-001', type: 'Leakage', priority: 'High', title: 'Major Leakage Detected', description: 'Significant water loss from main pipeline to Hamlet B.', timestamp: '2 hours ago' },
-    { id: 'A-002', type: 'Pump Fault', priority: 'Medium', title: 'Pump 4 showing fault', description: 'Pump at Borewell 2 is not operational. Voltage is low.', timestamp: '3 hours ago' },
-    { id: 'A-003', type: 'Water Quality', priority: 'High', title: 'High Turbidity at River Intake', description: 'Turbidity at 2.5 NTU, which is above the safe limit.', timestamp: '1 day ago' },
-    { id: 'A-004', type: 'Leakage', priority: 'Low', title: 'Minor Leakage Reported', description: 'Small leak reported in distribution line, Ward 3.', timestamp: '1 day ago' },
+    { 
+      id: 'A-007', type: 'Leakage', priority: 'High', 
+      title: 'Leak on Kunuthuru East Line', 
+      description: 'Leak reported on the East Colony distribution line in Kunuthuru.', 
+      timestamp: '5 mins ago',
+      details: {
+        "Panchayat": "Kunuthuru",
+        "Pipeline ID": "KNT-LAT-E-01",
+        "Pipeline Name": "East Colony Laterals",
+        "Reported By": "AI System",
+        "Coordinates": "14.4175° N, 77.7115° E"
+      }
+    },
+    { 
+      id: 'A-008', type: 'Pump Fault', priority: 'Medium', 
+      title: 'Kunuthuru Pump Fault', 
+      description: 'Borewell Pump 3 in Kunuthuru is reporting intermittent faults.', 
+      timestamp: '45 mins ago',
+      details: {
+        "Panchayat": "Kunuthuru",
+        "Pump ID": "KNT-PMP-01",
+        "Fault Details": "Intermittent power loss, voltage drops below 390V.",
+        "Status": "Running (with faults)"
+      }
+    },
+    { 
+      id: 'A-005', type: 'Leakage', priority: 'High', 
+      title: 'Leak on Main Feeder', 
+      description: 'Leak on main feeder line near Adinarayanappa house.', 
+      timestamp: '1 hour ago',
+      details: {
+        "Panchayat": "Lepakshi",
+        "Pipeline ID": "LPK-MAIN-01",
+        "Pipeline Name": "Lepakshi Main Feeder",
+        "Reported By": "Villager Call",
+        "Coordinates": "13.8065° N, 77.6085° E"
+      }
+    },
+    { 
+      id: 'A-006', type: 'Leakage', priority: 'Medium', 
+      title: 'Leak on Temple Line', 
+      description: 'Minor leak on Temple Distribution Line near the community hall.', 
+      timestamp: '1 hour 15 mins ago',
+      details: {
+        "Panchayat": "Lepakshi",
+        "Pipeline ID": "LPK-DIST-TPL",
+        "Pipeline Name": "Temple Road Distribution",
+        "Reported By": "VWSC Member",
+        "Coordinates": "13.8015° N, 77.616° E"
+      }
+    },
+    { 
+      id: 'A-001', type: 'Leakage', priority: 'High', 
+      title: 'Major Leakage Detected', 
+      description: 'Significant water loss from main pipeline to Hamlet B.', 
+      timestamp: '2 hours ago',
+      details: {
+        "Panchayat": "XYZ Panchayat",
+        "Pipeline ID": "pl-dist-a",
+        "Pipeline Name": "Hamlet A Distribution",
+        "Reported By": "Flow Sensor",
+        "Water Loss": "200 liters/hour"
+      }
+    },
+    { 
+      id: 'A-002', type: 'Pump Fault', priority: 'Medium', 
+      title: 'Pump 4 showing fault', 
+      description: 'Pump at Borewell 2 is not operational. Voltage is low.', 
+      timestamp: '3 hours ago',
+      details: {
+        "Pump ID": "PMP-004",
+        "Location": "Borewell 2",
+        "Fault Details": "Low voltage (380V). Not starting.",
+        "Status": "Fault"
+      }
+    },
+    { 
+      id: 'A-003', type: 'Water Quality', priority: 'High', 
+      title: 'High Turbidity at River Intake', 
+      description: 'Turbidity at 2.5 NTU, which is above the safe limit.', 
+      timestamp: '1 day ago',
+      details: {
+        "Location": "River Intake",
+        "Parameter": "Turbidity",
+        "Value": "2.5 NTU",
+        "Safe Limit": "< 1 NTU",
+        "Action": "Increased coagulation dose."
+      }
+    },
+    { 
+      id: 'A-004', type: 'Leakage', priority: 'Low', 
+      title: 'Minor Leakage Reported', 
+      description: 'Small leak reported in distribution line, Ward 3.', 
+      timestamp: '1 day ago',
+      details: {
+        "Panchayat": "XYZ Panchayat",
+        "Location": "Ward 3, near community tap",
+        "Reported By": "Public User",
+        "Estimated Loss": "30 liters/hour"
+      }
+    },
 ];
 
 export type SupplyTiming = {
