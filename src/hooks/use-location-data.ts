@@ -245,7 +245,22 @@ export const usePipelines = (stateId: string | null, districtId: string | null, 
         'ramapuram': [
             { id: "RMP-MAIN-01", name: "Ramapuram Main Feeder", type: "main", status: "working", lastUpdated: "2024-08-11T10:00:00Z", details: { lengthKm: 2.5 }, nodes: [ { latitude: 13.030, longitude: 80.180 }, { latitude: 13.035, longitude: 80.185 } ] },
             { id: "RMP-DIST-01", name: "Mount Poonamallee Road Distribution", type: "distribution", status: "working", lastUpdated: "2024-08-11T10:00:00Z", details: { lengthKm: 1.5 }, nodes: [ { latitude: 13.035, longitude: 80.185 }, { latitude: 13.033, longitude: 80.190 } ] },
-            { id: "RMP-LAT-01", name: "Valluvar Salai Laterals", type: "lateral", status: "working", lastUpdated: "2024-08-11T10:00:00Z", details: { lengthKm: 0.8 }, nodes: [ { latitude: 13.033, longitude: 80.190 }, { latitude: 13.031, longitude: 80.192 } ] }
+            { id: "RMP-LAT-01", name: "Valluvar Salai Laterals", type: "lateral", status: "working", lastUpdated: "2024-08-11T10:00:0Z", details: { lengthKm: 0.8 }, nodes: [ { latitude: 13.033, longitude: 80.190 }, { latitude: 13.031, longitude: 80.192 } ] }
+        ],
+        'alwarpet': [
+            { id: "ALW-MAIN-01", name: "Alwarpet Main Feeder", type: "main", status: "working", lastUpdated: "2024-08-12T10:00:00Z", details: { lengthKm: 1.8 }, nodes: [ { latitude: 13.036, longitude: 80.255 }, { latitude: 13.032, longitude: 80.258 } ] },
+            { id: "ALW-DIST-01", name: "TTK Road Distribution", type: "distribution", status: "working", lastUpdated: "2024-08-12T10:00:00Z", details: { lengthKm: 1.2 }, nodes: [ { latitude: 13.032, longitude: 80.258 }, { latitude: 13.030, longitude: 80.260 } ] },
+            { id: "ALW-LAT-01", name: "Boat Club Road Laterals", type: "lateral", status: "attention", lastUpdated: "2024-08-12T09:00:00Z", details: { lengthKm: 0.9 }, nodes: [ { latitude: 13.030, longitude: 80.260 }, { latitude: 13.028, longitude: 80.262 } ] }
+        ],
+        'royapettah': [
+            { id: "ROY-MAIN-01", name: "Royapettah Main Line", type: "main", status: "working", lastUpdated: "2024-08-13T10:00:00Z", details: { lengthKm: 2.2 }, nodes: [ { latitude: 13.050, longitude: 80.260 }, { latitude: 13.047, longitude: 80.263 } ] },
+            { id: "ROY-DIST-01", name: "Peters Road Distribution", type: "distribution", status: "faulty", lastUpdated: "2024-08-13T08:00:00Z", details: { lengthKm: 1.4 }, nodes: [ { latitude: 13.047, longitude: 80.263 }, { latitude: 13.045, longitude: 80.265 } ] },
+            { id: "ROY-LAT-01", name: "Lloyds Road Laterals", type: "lateral", status: "working", lastUpdated: "2024-08-13T10:00:00Z", details: { lengthKm: 1.1 }, nodes: [ { latitude: 13.047, longitude: 80.263 }, { latitude: 13.049, longitude: 80.266 } ] }
+        ],
+        't_nagar': [
+            { id: "TNG-MAIN-01", name: "T. Nagar Main Feeder", type: "main", status: "working", lastUpdated: "2024-08-14T10:00:00Z", details: { lengthKm: 3.0 }, nodes: [ { latitude: 13.040, longitude: 80.230 }, { latitude: 13.037, longitude: 80.235 } ] },
+            { id: "TNG-DIST-01", name: "Panagal Park Distribution", type: "distribution", status: "working", lastUpdated: "2024-08-14T10:00:00Z", details: { lengthKm: 1.5 }, nodes: [ { latitude: 13.037, longitude: 80.235 }, { latitude: 13.039, longitude: 80.238 } ] },
+            { id: "TNG-DIST-02", name: "Usman Road Commercial Line", type: "distribution", status: "attention", lastUpdated: "2024-08-14T09:30:00Z", details: { lengthKm: 1.8 }, nodes: [ { latitude: 13.037, longitude: 80.235 }, { latitude: 13.035, longitude: 80.232 } ] }
         ]
     };
     
@@ -329,6 +344,25 @@ export const useMarkers = (stateId: string | null, districtId: string | null, ma
             { id: 'RMP-PMP-01', name: 'Main Pump House', type: 'Pump House', location: { latitude: 13.0295, longitude: 80.1795 }, status: 'operational' },
             { id: 'RMP-VLV-01', name: 'Main Junction Valve', type: 'Valve', location: { latitude: 13.035, longitude: 80.185 }, status: 'operational' },
             { id: 'RMP-TAP-01', name: 'Public Tap - Valluvar Salai', type: 'Public Tap', location: { latitude: 13.031, longitude: 80.192 }, status: 'operational' },
+        ],
+        'alwarpet': [
+            { id: 'ALW-OHT-01', name: 'Alwarpet OHT', type: 'Overhead Tank', location: { latitude: 13.036, longitude: 80.255 }, status: 'operational' },
+            { id: 'ALW-PMP-01', name: 'TTK Road Pump', type: 'Pump House', location: { latitude: 13.0365, longitude: 80.2545 }, status: 'maintenance' },
+            { id: 'ALW-VLV-01', name: 'Boat Club Jn Valve', type: 'Valve', location: { latitude: 13.032, longitude: 80.258 }, status: 'operational' },
+            { id: 'ALW-TAP-01', name: 'Public Tap - Boat Club', type: 'Public Tap', location: { latitude: 13.028, longitude: 80.262 }, status: 'operational' }
+        ],
+        'royapettah': [
+            { id: 'ROY-OHT-01', name: 'Royapettah OHT', type: 'Overhead Tank', location: { latitude: 13.050, longitude: 80.260 }, status: 'operational' },
+            { id: 'ROY-PMP-01', name: 'Express Ave Pump', type: 'Pump House', location: { latitude: 13.0505, longitude: 80.2595 }, status: 'operational' },
+            { id: 'ROY-VLV-01', name: 'Peters Road Valve', type: 'Valve', location: { latitude: 13.047, longitude: 80.263 }, status: 'operational' },
+            { id: 'ROY-LEAK-01', name: 'Leak on Peters Road', type: 'Leakage', location: { latitude: 13.046, longitude: 80.264 }, status: 'reported' }
+        ],
+        't_nagar': [
+            { id: 'TNG-OHT-01', name: 'T. Nagar OHT', type: 'Overhead Tank', location: { latitude: 13.040, longitude: 80.230 }, status: 'operational' },
+            { id: 'TNG-PMP-01', name: 'Panagal Park Pump', type: 'Pump House', location: { latitude: 13.0405, longitude: 80.2295 }, status: 'operational' },
+            { id: 'TNG-VLV-01', name: 'Main Junction Valve', type: 'Valve', location: { latitude: 13.037, longitude: 80.235 }, status: 'operational' },
+            { id: 'TNG-TAP-01', name: 'Public Tap - Panagal Park', type: 'Public Tap', location: { latitude: 13.039, longitude: 80.238 }, status: 'operational' },
+            { id: 'TNG-LEAK-01', name: 'Leak on Usman Road', type: 'Leakage', location: { latitude: 13.036, longitude: 80.233 }, status: 'reported' }
         ]
     };
 
@@ -343,5 +377,6 @@ export const useMarkers = (stateId: string | null, districtId: string | null, ma
     
 
     
+
 
 
