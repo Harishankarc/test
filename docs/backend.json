@@ -103,7 +103,7 @@
         "name": { "type": "string" },
         "type": {
           "type": "string",
-          "enum": ["Overhead Tank", "Pump House", "Valve", "Public Tap", "Leakage"]
+          "enum": ["Overhead Tank", "Pump House", "Valve", "Public Tap", "Leakage", "Alert"]
         },
         "location": {
           "type": "object",
@@ -119,6 +119,35 @@
         }
       },
       "required": ["name", "type", "location"]
+    },
+    "Alert": {
+      "title": "Alert",
+      "description": "Represents a system alert that can be displayed on the map.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "type": {
+          "type": "string",
+          "enum": ["Leakage", "Water Quality", "Pump Fault"]
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["High", "Medium", "Low"]
+        },
+        "location": {
+          "type": "object",
+          "properties": {
+            "latitude": { "type": "number" },
+            "longitude": { "type": "number" }
+          },
+          "required": ["latitude", "longitude"]
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["title", "type", "priority", "location"]
     }
   },
   "auth": {
@@ -131,6 +160,10 @@
     "/users/{userId}": {
       "schema": { "$ref": "#/entities/UserProfile" },
       "description": "Collection of user profiles."
+    },
+    "/alerts/{alertId}": {
+      "schema": { "$ref": "#/entities/Alert" },
+      "description": "Top-level collection for live system alerts."
     },
     "/states/{stateId}": {
       "schema": { "$ref": "#/entities/State" },

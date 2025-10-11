@@ -87,13 +87,43 @@ const locationData = {
                 ]
             }
         ]
-    }
+    },
+    alerts: [
+        {
+            id: 'alert-001',
+            title: 'Live Leak Alert',
+            type: 'Leakage',
+            priority: 'High',
+            location: { latitude: 13.806, longitude: 77.613 },
+            timestamp: new Date().toISOString()
+        },
+        {
+            id: 'alert-002',
+            title: 'Live Pump Fault',
+            type: 'Pump Fault',
+            priority: 'Medium',
+            location: { latitude: 10.9335, longitude: 77.0015 },
+            timestamp: new Date().toISOString()
+        }
+    ]
 };
 
 async function seedDatabase() {
   try {
     console.log('Starting to seed database with location data...');
     const batch = writeBatch(db);
+
+    // Seed alerts
+    for (const alertData of locationData.alerts) {
+        const alertRef = doc(db, 'alerts', alertData.id);
+        batch.set(alertRef, {
+            title: alertData.title,
+            type: alertData.type,
+            priority: alertData.priority,
+            location: alertData.location,
+            timestamp: alertData.timestamp
+        });
+    }
 
     // Seed states
     for (const [stateId, stateData] of Object.entries(locationData.states)) {

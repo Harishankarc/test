@@ -31,6 +31,7 @@ const markerIcons = {
   'Valve': 'data:image/svg+xml;utf-8,<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="%23388E3C" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-dot"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="1"/></svg>',
   'Public Tap': 'data:image/svg+xml;utf-8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="%230288D1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pipette"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4.4.4"/><path d="m21 3-3 3"/><path d="M12 15h3"/></svg>',
   'Leakage': 'data:image/svg+xml;utf-8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="%23D32F2F" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shield-alert"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>',
+  'Alert': 'data:image/svg+xml;utf-8,<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="%23FBC02D" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-siren"><path d="M7 18v-6a5 5 0 0 1 10 0v6"/><path d="M5 18h14"/><path d="M12 22v-4"/><path d="M4.2 4.2l.8.8"/><path d="M19 4.2l-.8.8"/><path d="M12 2a1 1 0 0 0-1 1v1a1 1 0 0 0 2 0V3a1 1 0 0 0-1-1z"/></svg>',
 };
 
 function MapLegend() {
@@ -49,6 +50,10 @@ function MapLegend() {
                 <div className="flex items-center gap-2">
                     <div className="w-4 h-1 bg-[#EF6C00]"></div>
                     <span className="text-xs">Lateral</span>
+                </div>
+                <div className="flex items-center gap-2">
+                    <img src={markerIcons['Alert']} alt="Alert" className="w-3 h-3" />
+                    <span className="text-xs">Live Alert</span>
                 </div>
                 <div className="flex items-center gap-2">
                     <img src={markerIcons['Overhead Tank']} alt="Tank" className="w-3 h-3" />
@@ -162,10 +167,11 @@ export function PipelineMap({ pipelines, markers, panchayatName }: PipelineMapPr
                         title={marker.name}
                         icon={{
                             url: markerIcons[marker.type],
-                            scaledSize: new google.maps.Size(marker.type === 'Leakage' ? 24 : 32, marker.type === 'Leakage' ? 24 : 32),
-                            anchor: new google.maps.Point(marker.type === 'Leakage' ? 12 : 16, marker.type === 'Leakage' ? 12 : 16),
+                            scaledSize: new google.maps.Size(marker.type === 'Leakage' || marker.type === 'Alert' ? 28 : 32, marker.type === 'Leakage' || marker.type === 'Alert' ? 28 : 32),
+                            anchor: new google.maps.Point(marker.type === 'Leakage' || marker.type === 'Alert' ? 14 : 16, marker.type === 'Leakage' || marker.type === 'Alert' ? 14 : 16),
                         }}
                         onClick={() => setSelectedAsset(marker)}
+                        zIndex={marker.type === 'Alert' ? 10 : 5}
                     />
                 ))}
 

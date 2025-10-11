@@ -4,6 +4,8 @@
 import { useCollection, WithId } from '@/firebase/firestore/use-collection';
 import { collection, CollectionReference, query, orderBy } from 'firebase/firestore';
 import { useFirebase, useMemoFirebase } from '@/firebase';
+import { useAlerts } from './use-alerts';
+import { useMemo } from 'react';
 
 // --- Type Definitions ---
 interface BaseLocation {
@@ -32,12 +34,12 @@ export interface Pipeline {
 export interface Marker {
     id: string;
     name: string;
-    type: 'Overhead Tank' | 'Pump House' | 'Valve' | 'Public Tap' | 'Leakage';
+    type: 'Overhead Tank' | 'Pump House' | 'Valve' | 'Public Tap' | 'Leakage' | 'Alert';
     location: {
         latitude: number;
         longitude: number;
     };
-    status: 'operational' | 'faulty' | 'maintenance' | 'reported';
+    status: 'operational' | 'faulty' | 'maintenance' | 'reported' | 'High' | 'Medium' | 'Low';
 }
 
 
@@ -147,7 +149,7 @@ export const useMandals = (stateId: string | null, districtId: string | null) =>
         'chittoor': [ { id: 'tirupati', name: 'Tirupati (Urban)' }, { id: 'srikalahasti', name: 'Srikalahasti' }, { id: 'madanapalle', name: 'Madanapalle' }, ],
         'pune': [ { id: 'haveli', name: 'Haveli' }, { id: 'pune_city', name: 'Pune City' }, { id: 'baramati', name: 'Baramati' }, ],
         'prakasam': [ { id: 'ongole', name: 'Ongole' }, { id: 'markapur', name: 'Markapur' }, { id: 'giddalur', name: 'Giddalur' }, ],
-        'coimbatore': [ { id: 'coimbatore_north', name: 'Coimbatore North' }, { id: 'coimbatore_south', name: 'Coimbatore South' }, { id: 'sulur', name: 'Sulur' }, ],
+        'coimbatore': [ { id: 'coimbatore_north', name: 'Coimbatore North' }, { id: 'coimbatore_south', name: 'Coimbatore South' }, ],
         'madurai': [ { id: 'madurai_north', name: 'Madurai North' }, { id: 'madurai_south', name: 'Madurai South' }, ],
         'thiruvananthapuram': [ { id: 'trivandrum_corporation', name: 'Trivandrum Corporation' }, { id: 'neyyattinkara', name: 'Neyyattinkara' }, ],
         'ernakulam': [ { id: 'kochi_corporation', name: 'Kochi Corporation' }, { id: 'paravur', name: 'Paravur' }, ],
@@ -292,7 +294,8 @@ export const usePipelines = (stateId: string | null, districtId: string | null, 
 }
 
 export const useMarkers = (stateId: string | null, districtId: string | null, mandalId: string | null, panchayatId: string | null) => {
-    const { data: fromDB, isLoading, error } = useLocationSubCollection<Marker>(['states', stateId, 'districts', districtId, 'mandals', mandalId, 'panchayats', panchayatId, 'markers'], false);
+    const { data: panchayatMarkers, isLoading: isLoadingPanchayatMarkers, error: panchayatError } = useLocationSubCollection<Omit<Marker, 'type'> & { type: Exclude<Marker['type'], 'Alert'> }>(['states', stateId, 'districts', districtId, 'mandals', mandalId, 'panchayats', panchayatId, 'markers'], false);
+    const { data: liveAlerts, isLoading: isLoadingAlerts, error: alertsError } = useAlerts();
 
     const defaultMarkers: { [key: string]: WithId<Marker>[] } = {
         'kothapatnam': [
@@ -416,10 +419,31 @@ export const useMarkers = (stateId: string | null, districtId: string | null, ma
         ]
     };
 
-    const fallbackData = panchayatId ? defaultMarkers[panchayatId] || [] : [];
-    const data = fromDB && fromDB.length > 0 ? fromDB : fallbackData;
+    // This useMemo hook is the core of the change.
+    // It merges the static/fallback panchayat markers with the live alerts.
+    const mergedMarkers = useMemo(() => {
+        // 1. Get the correct fallback data for the selected panchayat
+        const fallbackData = panchayatId ? defaultMarkers[panchayatId] || [] : [];
+        // 2. Use panchayat markers from DB if available, otherwise use fallback
+        const baseMarkers = panchayatMarkers && panchayatMarkers.length > 0 ? panchayatMarkers : fallbackData;
 
-    return { data, isLoading, error };
+        // 3. Transform live alerts into marker format
+        const alertMarkers: Marker[] = (liveAlerts || []).map(alert => ({
+            id: alert.id,
+            name: alert.title,
+            type: 'Alert',
+            location: alert.location,
+            status: alert.priority,
+        }));
+
+        // 4. Combine the panchayat markers and the live alert markers
+        return [...baseMarkers, ...alertMarkers];
+    }, [panchayatId, panchayatMarkers, liveAlerts]);
+
+    const isLoading = isLoadingPanchayatMarkers || isLoadingAlerts;
+    const error = panchayatError || alertsError;
+    
+    return { data: mergedMarkers, isLoading, error };
 }
 
 
@@ -427,6 +451,7 @@ export const useMarkers = (stateId: string | null, districtId: string | null, ma
     
 
     
+
 
 
 
