@@ -241,6 +241,11 @@ export const usePipelines = (stateId: string | null, districtId: string | null, 
         'thousand_lights': [
             { id: "TL-MAIN-01", name: "Anna Salai Main", type: "main", status: "working", lastUpdated: "2024-08-10T10:00:00Z", details: { lengthKm: 2.0 }, nodes: [ { latitude: 13.060, longitude: 80.255 }, { latitude: 13.055, longitude: 80.260 } ] },
             { id: "TL-DIST-01", name: "Greams Road Distribution", type: "distribution", status: "working", lastUpdated: "2024-08-10T10:00:00Z", details: { lengthKm: 1.1 }, nodes: [ { latitude: 13.055, longitude: 80.260 }, { latitude: 13.058, longitude: 80.263 } ] }
+        ],
+        'ramapuram': [
+            { id: "RMP-MAIN-01", name: "Ramapuram Main Feeder", type: "main", status: "working", lastUpdated: "2024-08-11T10:00:00Z", details: { lengthKm: 2.5 }, nodes: [ { latitude: 13.030, longitude: 80.180 }, { latitude: 13.035, longitude: 80.185 } ] },
+            { id: "RMP-DIST-01", name: "Mount Poonamallee Road Distribution", type: "distribution", status: "working", lastUpdated: "2024-08-11T10:00:00Z", details: { lengthKm: 1.5 }, nodes: [ { latitude: 13.035, longitude: 80.185 }, { latitude: 13.033, longitude: 80.190 } ] },
+            { id: "RMP-LAT-01", name: "Valluvar Salai Laterals", type: "lateral", status: "working", lastUpdated: "2024-08-11T10:00:00Z", details: { lengthKm: 0.8 }, nodes: [ { latitude: 13.033, longitude: 80.190 }, { latitude: 13.031, longitude: 80.192 } ] }
         ]
     };
     
@@ -318,6 +323,12 @@ export const useMarkers = (stateId: string | null, districtId: string | null, ma
             { id: 'TL-OHT-01', name: 'Thousand Lights OHT', type: 'Overhead Tank', location: { latitude: 13.060, longitude: 80.255 }, status: 'operational' },
             { id: 'TL-PMP-01', name: 'Greams Road Pump', type: 'Pump House', location: { latitude: 13.0605, longitude: 80.2545 }, status: 'operational' },
             { id: 'TL-VLV-01', name: 'Anna Salai Junction Valve', type: 'Valve', location: { latitude: 13.055, longitude: 80.260 }, status: 'operational' },
+        ],
+        'ramapuram': [
+            { id: 'RMP-OHT-01', name: 'Ramapuram OHT', type: 'Overhead Tank', location: { latitude: 13.030, longitude: 80.180 }, status: 'operational' },
+            { id: 'RMP-PMP-01', name: 'Main Pump House', type: 'Pump House', location: { latitude: 13.0295, longitude: 80.1795 }, status: 'operational' },
+            { id: 'RMP-VLV-01', name: 'Main Junction Valve', type: 'Valve', location: { latitude: 13.035, longitude: 80.185 }, status: 'operational' },
+            { id: 'RMP-TAP-01', name: 'Public Tap - Valluvar Salai', type: 'Public Tap', location: { latitude: 13.031, longitude: 80.192 }, status: 'operational' },
         ]
     };
 
@@ -332,4 +343,5 @@ export const useMarkers = (stateId: string | null, districtId: string | null, ma
     
 
     
+
 
