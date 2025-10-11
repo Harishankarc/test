@@ -124,6 +124,7 @@ export const useDistricts = (stateId: string | null) => {
             { id: 'thiruvananthapuram', name: 'Thiruvananthapuram' },
             { id: 'ernakulam', name: 'Ernakulam (Kochi)' },
             { id: 'kozhikode', name: 'Kozhikode' },
+            { id: 'kottayam', name: 'Kottayam' },
         ],
     };
 
@@ -151,6 +152,7 @@ export const useMandals = (stateId: string | null, districtId: string | null) =>
         'thiruvananthapuram': [ { id: 'trivandrum_corporation', name: 'Trivandrum Corporation' }, { id: 'neyyattinkara', name: 'Neyyattinkara' }, ],
         'ernakulam': [ { id: 'kochi_corporation', name: 'Kochi Corporation' }, { id: 'paravur', name: 'Paravur' }, ],
         'chennai': [ { id: 'teynampet', name: 'Teynampet' }, { id: 'mylapore', name: 'Mylapore' }, { id: 'ramapuram', name: 'Ramapuram' }, { id: 't_nagar', name: 'T. Nagar' } ],
+        'kottayam': [ { id: 'kottayam', name: 'Kottayam' }, { id: 'changanassery', name: 'Changanassery' } ],
     };
 
     const fallbackData = districtId ? defaultMandals[districtId] || [] : [];
@@ -176,6 +178,8 @@ export const usePanchayats = (stateId: string | null, districtId: string | null,
         'mylapore': [ { id: 'royapettah', name: 'Royapettah' } ],
         'ramapuram': [ { id: 'ramapuram', name: 'Ramapuram' } ],
         't_nagar': [ { id: 't_nagar', name: 'T. Nagar' } ],
+        'kottayam': [ { id: 'kumarakom', name: 'Kumarakom' }, { id: 'vijayapuram', name: 'Vijayapuram' } ],
+        'changanassery': [ { id: 'vazhappally', name: 'Vazhappally' }, { id: 'paippad', name: 'Paippad' } ],
     };
     
     const fallbackData = mandalId ? defaultPanchayats[mandalId] || [] : [];
@@ -261,6 +265,23 @@ export const usePipelines = (stateId: string | null, districtId: string | null, 
             { id: "TNG-MAIN-01", name: "T. Nagar Main Feeder", type: "main", status: "working", lastUpdated: "2024-08-14T10:00:00Z", details: { lengthKm: 3.0 }, nodes: [ { latitude: 13.040, longitude: 80.230 }, { latitude: 13.037, longitude: 80.235 } ] },
             { id: "TNG-DIST-01", name: "Panagal Park Distribution", type: "distribution", status: "working", lastUpdated: "2024-08-14T10:00:00Z", details: { lengthKm: 1.5 }, nodes: [ { latitude: 13.037, longitude: 80.235 }, { latitude: 13.039, longitude: 80.238 } ] },
             { id: "TNG-DIST-02", name: "Usman Road Commercial Line", type: "distribution", status: "attention", lastUpdated: "2024-08-14T09:30:00Z", details: { lengthKm: 1.8 }, nodes: [ { latitude: 13.037, longitude: 80.235 }, { latitude: 13.035, longitude: 80.232 } ] }
+        ],
+        'kulathoor': [
+            { id: "KUL-MAIN-01", name: "Kulathoor Main Feeder", type: "main", status: "working", lastUpdated: "2024-08-15T10:00:00Z", details: { lengthKm: 2.5 }, nodes: [ { latitude: 8.420, longitude: 77.060 }, { latitude: 8.415, longitude: 77.065 } ] },
+            { id: "KUL-DIST-01", name: "Pozhiyoor Road Distribution", type: "distribution", status: "working", lastUpdated: "2024-08-15T10:00:00Z", details: { lengthKm: 1.5 }, nodes: [ { latitude: 8.415, longitude: 77.065 }, { latitude: 8.412, longitude: 77.070 } ] }
+        ],
+        'kumarakom': [
+            { id: "KUM-MAIN-01", name: "Kumarakom Backwater Main", type: "main", status: "working", lastUpdated: "2024-08-16T10:00:00Z", details: { lengthKm: 4.0 }, nodes: [ { latitude: 9.616, longitude: 76.425 }, { latitude: 9.610, longitude: 76.430 } ] },
+            { id: "KUM-DIST-01", name: "Resort Area Distribution", type: "distribution", status: "attention", lastUpdated: "2024-08-16T09:00:00Z", details: { lengthKm: 2.5 }, nodes: [ { latitude: 9.610, longitude: 76.430 }, { latitude: 9.608, longitude: 76.435 } ] }
+        ],
+        'vijayapuram': [
+            { id: "VIJ-MAIN-01", name: "Vijayapuram Main Line", type: "main", status: "working", lastUpdated: "2024-08-17T10:00:00Z", details: { lengthKm: 3.2 }, nodes: [ { latitude: 9.570, longitude: 76.530 }, { latitude: 9.565, longitude: 76.535 } ] }
+        ],
+        'vazhappally': [
+            { id: "VAZ-MAIN-01", name: "Vazhappally Main Feeder", type: "main", status: "working", lastUpdated: "2024-08-18T10:00:00Z", details: { lengthKm: 3.8 }, nodes: [ { latitude: 9.490, longitude: 76.550 }, { latitude: 9.485, longitude: 76.555 } ] }
+        ],
+        'paippad': [
+            { id: "PAI-MAIN-01", name: "Paippad Main Line", type: "main", status: "faulty", lastUpdated: "2024-08-19T08:00:00Z", details: { lengthKm: 4.5 }, nodes: [ { latitude: 9.430, longitude: 76.580 }, { latitude: 9.425, longitude: 76.585 } ] }
         ]
     };
     
@@ -363,6 +384,35 @@ export const useMarkers = (stateId: string | null, districtId: string | null, ma
             { id: 'TNG-VLV-01', name: 'Main Junction Valve', type: 'Valve', location: { latitude: 13.037, longitude: 80.235 }, status: 'operational' },
             { id: 'TNG-TAP-01', name: 'Public Tap - Panagal Park', type: 'Public Tap', location: { latitude: 13.039, longitude: 80.238 }, status: 'operational' },
             { id: 'TNG-LEAK-01', name: 'Leak on Usman Road', type: 'Leakage', location: { latitude: 13.036, longitude: 80.233 }, status: 'reported' }
+        ],
+        'kulathoor': [
+            { id: 'KUL-OHT-01', name: 'Kulathoor Main OHT', type: 'Overhead Tank', location: { latitude: 8.420, longitude: 77.060 }, status: 'operational' },
+            { id: 'KUL-PMP-01', name: 'Kulathoor Pump', type: 'Pump House', location: { latitude: 8.4205, longitude: 77.0595 }, status: 'operational' },
+            { id: 'KUL-VLV-01', name: 'Pozhiyoor Jn Valve', type: 'Valve', location: { latitude: 8.415, longitude: 77.065 }, status: 'operational' },
+            { id: 'KUL-TAP-01', name: 'Public Tap - Pozhiyoor', type: 'Public Tap', location: { latitude: 8.411, longitude: 77.071 }, status: 'operational' },
+        ],
+        'kumarakom': [
+            { id: 'KUM-OHT-01', name: 'Kumarakom Main OHT', type: 'Overhead Tank', location: { latitude: 9.616, longitude: 76.425 }, status: 'operational' },
+            { id: 'KUM-PMP-01', name: 'Backwater Pump Station', type: 'Pump House', location: { latitude: 9.6165, longitude: 76.4245 }, status: 'operational' },
+            { id: 'KUM-VLV-01', name: 'Resort Jn Valve', type: 'Valve', location: { latitude: 9.610, longitude: 76.430 }, status: 'maintenance' },
+            { id: 'KUM-TAP-01', name: 'Public Tap - Bird Sanctuary', type: 'Public Tap', location: { latitude: 9.607, longitude: 76.436 }, status: 'operational' },
+            { id: 'KUM-LEAK-01', name: 'Leak near Resort Area', type: 'Leakage', location: { latitude: 9.609, longitude: 76.432 }, status: 'reported' }
+        ],
+        'vijayapuram': [
+            { id: 'VIJ-OHT-01', name: 'Vijayapuram OHT', type: 'Overhead Tank', location: { latitude: 9.570, longitude: 76.530 }, status: 'operational' },
+            { id: 'VIJ-PMP-01', name: 'Main Pump House', type: 'Pump House', location: { latitude: 9.5705, longitude: 76.5295 }, status: 'operational' },
+            { id: 'VIJ-VLV-01', name: 'Junction Valve', type: 'Valve', location: { latitude: 9.565, longitude: 76.535 }, status: 'operational' },
+        ],
+        'vazhappally': [
+            { id: 'VAZ-OHT-01', name: 'Vazhappally OHT', type: 'Overhead Tank', location: { latitude: 9.490, longitude: 76.550 }, status: 'operational' },
+            { id: 'VAZ-PMP-01', name: 'Pump House 1', type: 'Pump House', location: { latitude: 9.4905, longitude: 76.5495 }, status: 'operational' },
+            { id: 'VAZ-VLV-01', name: 'Main Valve', type: 'Valve', location: { latitude: 9.485, longitude: 76.555 }, status: 'operational' },
+            { id: 'VAZ-TAP-01', name: 'Public Tap', type: 'Public Tap', location: { latitude: 9.483, longitude: 76.558 }, status: 'faulty' }
+        ],
+        'paippad': [
+            { id: 'PAI-OHT-01', name: 'Paippad Main OHT', type: 'Overhead Tank', location: { latitude: 9.430, longitude: 76.580 }, status: 'operational' },
+            { id: 'PAI-PMP-01', name: 'Paippad Pump', type: 'Pump House', location: { latitude: 9.4305, longitude: 76.5795 }, status: 'faulty' },
+            { id: 'PAI-LEAK-01', name: 'Leak on Main Line', type: 'Leakage', location: { latitude: 9.427, longitude: 76.582 }, status: 'reported' }
         ]
     };
 
@@ -377,6 +427,7 @@ export const useMarkers = (stateId: string | null, districtId: string | null, ma
     
 
     
+
 
 
 
