@@ -8,7 +8,7 @@ import { SidebarNav } from '@/components/layout/sidebar-nav';
 import { getUserRole } from '@/lib/auth';
 import { getTranslations } from '@/lib/i18n';
 import { UserNavProps } from '@/components/layout/user-nav';
-import { FirebaseClientProvider } from '@/firebase';
+import { I18nProvider } from '@/components/i18n/i18n-provider';
 
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
   const userRole = await getUserRole();
@@ -34,14 +34,14 @@ export default async function PublicLayout({ children }: { children: React.React
   }
 
   return (
-    <FirebaseClientProvider>
+    <I18nProvider translations={t}>
       <SidebarProvider>
         <div className="flex min-h-screen bg-background">
           <Sidebar>
-            <SidebarNav role={'public_user'} translations={t} />
+            <SidebarNav role={'public_user'} />
           </Sidebar>
           <div className="flex flex-col flex-1">
-            <Header userNavProps={userNavProps} translations={t} />
+            <Header userNavProps={userNavProps} />
             <main className="flex flex-1 justify-center items-center w-full p-4 box-border">
               <div className="w-full h-full">
                 {children}
@@ -50,6 +50,6 @@ export default async function PublicLayout({ children }: { children: React.React
           </div>
         </div>
       </SidebarProvider>
-    </FirebaseClientProvider>
+    </I18nProvider>
   );
 }
