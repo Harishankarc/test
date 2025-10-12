@@ -101,6 +101,7 @@ export default function LoginPage() {
                 <SelectItem value="te">తెలుగు (Telugu)</SelectItem>
                 <SelectItem value="ml">മലയാളം (Malayalam)</SelectItem>
                 <SelectItem value="mr">मराठी (Marathi)</SelectItem>
+                <SelectItem value="kn">ಕನ್ನಡ (Kannada)</SelectItem>
               </SelectContent>
             </Select>
         </div>
