@@ -7,9 +7,11 @@ import { usePathname } from 'next/navigation';
 import { allNavItems } from '@/lib/roles';
 import { Bell } from 'lucide-react';
 import { Button } from '../ui/button';
+import { useI18n } from '@/components/i18n/i18n-provider';
 
-export function Header({ userNavProps, translations }: { userNavProps: UserNavProps, translations: any }) {
+export function Header({ userNavProps }: { userNavProps: UserNavProps }) {
   const pathname = usePathname();
+  const translations = useI18n();
   const navItem = allNavItems.find((item) => item.path === pathname);
   const pageTitle = navItem ? translations[navItem.translationKey] || navItem.title : 'Dashboard';
   

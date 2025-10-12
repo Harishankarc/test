@@ -13,15 +13,16 @@ import {
 import { getNavItemsForRole, type UserRole } from '@/lib/roles';
 import { Logo } from '@/components/icons/logo';
 import { Separator } from '../ui/separator';
+import { useI18n } from '@/components/i18n/i18n-provider';
 
 type SidebarNavProps = {
   role: UserRole;
-  translations: any;
 };
 
-export function SidebarNav({ role, translations }: SidebarNavProps) {
+export function SidebarNav({ role }: SidebarNavProps) {
   const pathname = usePathname();
   const navItems = getNavItemsForRole(role);
+  const translations = useI18n();
 
   return (
     <>
