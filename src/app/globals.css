@@ -123,5 +123,8 @@
   .bg-stats-card-blue:active .font-bold {
     color: hsl(var(--muted-foreground));
   }
-
+  
+  .presentation-bg {
+    @apply bg-gradient-to-br from-blue-50 via-white to-blue-100;
+  }
 }
