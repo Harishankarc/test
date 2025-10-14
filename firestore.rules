@@ -1,156 +1,208 @@
 /**
- * @fileoverview Firestore Security Rules for the Water Management Application.
+ * @fileoverview Firestore Security Rules for the water distribution monitoring application.
  *
  * Core Philosophy:
- * This ruleset employs a strict user-ownership model for user profiles and public read access to geographic data.
- * User profiles are private and only accessible to the owning user. Geographic data (states, districts, etc.) is publicly readable to support the application's mapping features, but write access is restricted.
+ * This ruleset enforces a strict user-ownership model for user profiles,
+ * allows public read access to geographical data (states, districts, mandals, panchayats),
+ * and restricts write access on geographic and pipeline data to authenticated users.
  *
  * Data Structure:
- * - /users/{userId}: User profiles, accessible only by the user themselves.
- * - /alerts/{alertId}: Public alerts, readable by anyone. Write access needs to be defined.
- * - /states/{stateId}: Publicly readable geographic data.
- * - /states/{stateId}/districts/{districtId}: Publicly readable geographic data.
- * - /states/{stateId}/districts/{districtId}/mandals/{mandalId}: Publicly readable geographic data.
- * - /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}: Publicly readable geographic data.
- * - /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}/pipelines/{pipelineId}: Publicly readable geographic data, write access needs to be defined.
- * - /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}/markers/{markerId}: Publicly readable geographic data, write access needs to be defined.
+ * - /users/{userId}: Stores individual user profiles.  Only the authenticated user can read/write their own profile.
+ * - /alerts/{alertId}: Stores system alerts.  Write access is restricted to authenticated users.
+ * - /states/{stateId}: Stores state data. Publicly readable, write access restricted to authenticated users.
+ * - /states/{stateId}/districts/{districtId}: Stores district data. Publicly readable, write access restricted to authenticated users.
+ * - /states/{stateId}/districts/{districtId}/mandals/{mandalId}: Stores mandal data. Publicly readable, write access restricted to authenticated users.
+ * - /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}: Stores panchayat data. Publicly readable, write access restricted to authenticated users.
+ * - /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}/pipelines/{pipelineId}: Stores pipeline data. Write access restricted to authenticated users.
+ * - /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}/markers/{markerId}: Stores map marker data. Write access restricted to authenticated users.
  *
  * Key Security Decisions:
- * - User profiles are strictly private (owner-only access).
- * - Geographic data (states, districts, etc.) is publicly readable.
- * - Write access to geographic data, alerts, pipelines, and markers is denied to all users.
+ * - User profiles are private and only accessible to the owning user.
+ * - Geographic data (states, districts, mandals, panchayats) is publicly readable to facilitate map displays.
+ * - Listing of user profiles is explicitly denied.
+ * - All writes to geographic and pipeline data require authentication (but do not enforce roles).
+ *
+ * Denormalization for Authorization:
+ *  - Currently not implemented, but consider adding creatorId fields to documents to simplify ownership checks in the future.
+ *
+ * Structural Segregation:
+ *  - Private user data is stored under the /users/{userId} collection, while public geographic data resides in top-level collections.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Manages user profiles. Each user can only read/write their own profile.
+     * @description Manages access to user profile documents.  Only the authenticated user can read or write their own profile.
      * @path /users/{userId}
-     * @allow (create) - Authenticated user creates their own profile if the userId matches their auth.uid.
-     * @allow (get, list, update, delete) - Authenticated user reads/writes their own profile if the userId matches their auth.uid.
-     * @deny (create, get, list, update, delete) - If the userId does not match the authenticated user's ID.
-     * @principle Enforces document ownership for user profiles.
+     * @allow (create) - User with uid "user_abc" can create their profile document at /users/user_abc.
+     * @allow (get) - User with uid "user_abc" can read their profile document at /users/user_abc.
+     * @allow (update) - User with uid "user_abc" can update their profile document at /users/user_abc.
+     * @allow (delete) - User with uid "user_abc" can delete their profile document at /users/user_abc.
+     * @deny (create) - User with uid "user_xyz" cannot create a profile document at /users/user_abc.
+     * @deny (get) - User with uid "user_xyz" cannot read the profile document at /users/user_abc.
+     * @deny (update) - User with uid "user_xyz" cannot update the profile document at /users/user_abc.
+     * @deny (delete) - User with uid "user_xyz" cannot delete the profile document at /users/user_abc.
+     * @principle Enforces document ownership for all operations on user profiles.  Validates that the user ID in the path matches the authenticated user's ID.
      */
     match /users/{userId} {
-      function isOwner(userId) {
-        return request.auth != null && request.auth.uid == userId;
-      }
-
-      function isExistingOwner(userId) {
-          return isOwner(userId) && resource != null;
-      }
-
       allow get: if isOwner(userId);
       allow list: if false;
-      allow create: if isOwner(userId) && request.resource.data.uid == request.auth.uid;
+      allow create: if isOwner(userId) && request.resource.data.uid == userId;
       allow update: if isExistingOwner(userId) && request.resource.data.uid == resource.data.uid;
       allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Manages system alerts.  Read access is public, write access needs to be defined.
+     * @description Manages access to alert documents. Authenticated users can create, read, update, and delete alerts.
      * @path /alerts/{alertId}
-     * @allow (get, list) - Anyone can read alerts.
-     * @deny (create, update, delete) - No one can create, update, or delete alerts.  Define a role or mechanism to control these operations.
-     * @principle Allows public read access for alerts.
+     * @allow (create) - Authenticated user can create a new alert.
+     * @allow (get) - Any user can read an alert.
+     * @allow (update) - Authenticated user can update an existing alert.
+     * @allow (delete) - Authenticated user can delete an existing alert.
+     * @deny (create) - Unauthenticated user cannot create an alert.
+     * @principle Restricts write access to authenticated users.  Allows public read access.
      */
     match /alerts/{alertId} {
       allow get: if true;
       allow list: if true;
-      allow create: if false; // TODO: Define role-based access for creating alerts.
-      allow update: if false; // TODO: Define role-based access for updating alerts.
-      allow delete: if false; // TODO: Define role-based access for deleting alerts.
+      allow create: if isSignedIn();
+      allow update: if isSignedIn() && resource != null;
+      allow delete: if isSignedIn() && resource != null;
     }
 
     /**
-     * @description Manages states. Read access is public, write access is denied.
+     * @description Manages access to state documents.  Allows public read access, restricts writes to authenticated users.
      * @path /states/{stateId}
-     * @allow (get, list) - Anyone can read states.
-     * @deny (create, update, delete) - No one can create, update, or delete states.
-     * @principle Allows public read access for states.
+     * @allow (create) - Authenticated user can create a state document.
+     * @allow (get) - Any user can read a state document.
+     * @allow (update) - Authenticated user can update a state document.
+     * @allow (delete) - Authenticated user can delete a state document.
+     * @deny (create) - Unauthenticated user cannot create a state document.
+     * @principle Allows public read access to state data. Restricts write access to authenticated users.
      */
     match /states/{stateId} {
       allow get: if true;
       allow list: if true;
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
+      allow create: if isSignedIn();
+      allow update: if isSignedIn() && resource != null;
+      allow delete: if isSignedIn() && resource != null;
     }
 
     /**
-     * @description Manages districts within a state. Read access is public, write access is denied.
+     * @description Manages access to district documents.  Allows public read access, restricts writes to authenticated users.
      * @path /states/{stateId}/districts/{districtId}
-     * @allow (get, list) - Anyone can read districts.
-     * @deny (create, update, delete) - No one can create, update, or delete districts.
-     * @principle Allows public read access for districts.
+     * @allow (create) - Authenticated user can create a district document.
+     * @allow (get) - Any user can read a district document.
+     * @allow (update) - Authenticated user can update a district document.
+     * @allow (delete) - Authenticated user can delete a district document.
+     * @deny (create) - Unauthenticated user cannot create a district document.
+     * @principle Allows public read access to district data. Restricts write access to authenticated users.
      */
     match /states/{stateId}/districts/{districtId} {
       allow get: if true;
       allow list: if true;
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
+      allow create: if isSignedIn();
+      allow update: if isSignedIn() && resource != null;
+      allow delete: if isSignedIn() && resource != null;
     }
 
     /**
-     * @description Manages mandals within a district. Read access is public, write access is denied.
+     * @description Manages access to mandal documents.  Allows public read access, restricts writes to authenticated users.
      * @path /states/{stateId}/districts/{districtId}/mandals/{mandalId}
-     * @allow (get, list) - Anyone can read mandals.
-     * @deny (create, update, delete) - No one can create, update, or delete mandals.
-     * @principle Allows public read access for mandals.
+     * @allow (create) - Authenticated user can create a mandal document.
+     * @allow (get) - Any user can read a mandal document.
+     * @allow (update) - Authenticated user can update a mandal document.
+     * @allow (delete) - Authenticated user can delete a mandal document.
+     * @deny (create) - Unauthenticated user cannot create a mandal document.
+     * @principle Allows public read access to mandal data. Restricts write access to authenticated users.
      */
     match /states/{stateId}/districts/{districtId}/mandals/{mandalId} {
       allow get: if true;
       allow list: if true;
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
+      allow create: if isSignedIn();
+      allow update: if isSignedIn() && resource != null;
+      allow delete: if isSignedIn() && resource != null;
     }
 
     /**
-     * @description Manages panchayats within a mandal. Read access is public, write access is denied.
+     * @description Manages access to panchayat documents.  Allows public read access, restricts writes to authenticated users.
      * @path /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}
-     * @allow (get, list) - Anyone can read panchayats.
-     * @deny (create, update, delete) - No one can create, update, or delete panchayats.
-     * @principle Allows public read access for panchayats.
+     * @allow (create) - Authenticated user can create a panchayat document.
+     * @allow (get) - Any user can read a panchayat document.
+     * @allow (update) - Authenticated user can update a panchayat document.
+     * @allow (delete) - Authenticated user can delete a panchayat document.
+     * @deny (create) - Unauthenticated user cannot create a panchayat document.
+     * @principle Allows public read access to panchayat data. Restricts write access to authenticated users.
      */
     match /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId} {
       allow get: if true;
       allow list: if true;
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
+      allow create: if isSignedIn();
+      allow update: if isSignedIn() && resource != null;
+      allow delete: if isSignedIn() && resource != null;
     }
 
     /**
-     * @description Manages pipelines within a panchayat. Read access is public, write access is denied.
+     * @description Manages access to pipeline documents. Restricts write access to authenticated users.
      * @path /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}/pipelines/{pipelineId}
-     * @allow (get, list) - Anyone can read pipelines.
-     * @deny (create, update, delete) - No one can create, update, or delete pipelines.
-     * @principle Allows public read access for pipelines.
+     * @allow (create) - Authenticated user can create a pipeline document.
+     * @allow (get) - Any user can read a pipeline document.
+     * @allow (update) - Authenticated user can update a pipeline document.
+     * @allow (delete) - Authenticated user can delete a pipeline document.
+     * @deny (create) - Unauthenticated user cannot create a pipeline document.
+     * @principle Restricts write access to authenticated users.
      */
     match /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}/pipelines/{pipelineId} {
       allow get: if true;
       allow list: if true;
-      allow create: if false; // TODO: Define role-based access for creating pipelines.
-      allow update: if false; // TODO: Define role-based access for updating pipelines.
-      allow delete: if false; // TODO: Define role-based access for deleting pipelines.
+      allow create: if isSignedIn();
+      allow update: if isSignedIn() && resource != null;
+      allow delete: if isSignedIn() && resource != null;
     }
 
     /**
-     * @description Manages map markers within a panchayat. Read access is public, write access is denied.
+     * @description Manages access to map marker documents. Restricts write access to authenticated users.
      * @path /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}/markers/{markerId}
-     * @allow (get, list) - Anyone can read markers.
-     * @deny (create, update, delete) - No one can create, update, or delete markers.
-     * @principle Allows public read access for markers.
+     * @allow (create) - Authenticated user can create a marker document.
+     * @allow (get) - Any user can read a marker document.
+     * @allow (update) - Authenticated user can update a marker document.
+     * @allow (delete) - Authenticated user can delete a marker document.
+     * @deny (create) - Unauthenticated user cannot create a marker document.
+     * @principle Restricts write access to authenticated users.
      */
     match /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}/markers/{markerId} {
       allow get: if true;
       allow list: if true;
-      allow create: if false;  // TODO: Define role-based access for creating markers.
-      allow update: if false;  // TODO: Define role-based access for updating markers.
-      allow delete: if false;  // TODO: Define role-based access for deleting markers.
+      allow create: if isSignedIn();
+      allow update: if isSignedIn() && resource != null;
+      allow delete: if isSignedIn() && resource != null;
     }
   }
+}
+
+/**
+ * @description Checks if the request is made by an authenticated user.
+ * @return {boolean} True if the user is authenticated, false otherwise.
+ */
+function isSignedIn() {
+  return request.auth != null;
+}
+
+/**
+ * @description Checks if the authenticated user is the owner of the document.
+ * @param {string} userId The user ID to compare with the authenticated user's ID.
+ * @return {boolean} True if the user is the owner, false otherwise.
+ */
+function isOwner(userId) {
+  return request.auth.uid == userId;
+}
+
+/**
+ * @description Checks if the authenticated user is the owner of the document and the document exists.
+ * @param {string} userId The user ID to compare with the authenticated user's ID.
+ * @return {boolean} True if the user is the owner and the document exists, false otherwise.
+ */
+function isExistingOwner(userId) {
+    return isOwner(userId) && resource != null;
 }
