@@ -98,7 +98,10 @@ export const allNavItems: NavItem[] = [
 export const getNavItemsForRole = (role: UserRole): NavItem[] => {
   const allowedPaths = roles[role].permissions;
   return allNavItems.filter((item) => {
-      // Always show atlas nav item for roles that should have it, even if permission is temp removed
+      // Hide the fullscreen map link from the sidebar nav itself, but keep the permission
+      if (item.path === '/map') return false;
+
+      // Always show atlas nav item for roles that should have it
       if(item.path === '/atlas' && ['vwsc', 'gp_head', 'engineer'].includes(role)) {
           return true;
       }
