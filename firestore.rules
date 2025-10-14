@@ -1,29 +1,35 @@
 /**
- * @fileoverview Firestore Security Rules for the Water Monitoring App.
- *
- * Core Philosophy:
- * This ruleset prioritizes secure data access based on user roles and explicit ownership.
- * It aims to prevent unauthorized data modification and exposure while allowing for a flexible data structure.
+ * @file Firestore Security Rules
+ * @description This ruleset enforces a combination of user-based access control and role-based access control for a water management application.
  *
  * Data Structure:
- * - User profiles are stored under `/users/{userId}` and are private to the user.
- * - Geographic data (states, districts, mandals, panchayats) are stored hierarchically.
- * - Pipelines and markers are nested under panchayats.
- * - Alerts are stored in a top-level collection.
+ * - /users/{userId}: Stores user profile information. Access is restricted to the user themselves.
+ * - /alerts/{alertId}: Top-level collection for system alerts, writable only by admins.
+ * - /states/{stateId}: Top-level collection for states, readable by authenticated users, but not writable by clients.
+ * - Geographic Hierarchy: /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}/pipelines/{pipelineId} and markers/{markerId} representing the geographical structure.
  *
  * Key Security Decisions:
- * - Users can only read and write their own profile data.
- * - Geographic data is readable by all.
- * - Alerts are readable by all.
- * - Listing of users is disallowed.
- * - Data validation is minimal in this prototyping phase, focusing on authorization.
+ * - User listing is disallowed to protect privacy.
+ * - Client-side writes to the /states collection are explicitly denied.
+ * - Read access to dashboard collections ("alerts", "pumpStatus", "waterLevel", "waterQuality", "leakageReporting", "maintenance", "weeklyAnalysis", "photoLocator") is allowed for authenticated users.
+ * - Write access to dashboard collections is restricted to admins.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Checks if the request is authenticated.
+     * @description Checks if the requesting user is an admin.
+     * @details This function verifies that the user is authenticated and has the "admin" role in their user profile.
+     * @returns {boolean} True if the user is an admin, false otherwise.
+     */
+    function isAdmin() {
+      return isSignedIn()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == "admin";
+    }
+
+    /**
+     * @description Checks if the user is signed in.
      * @returns {boolean} True if the user is signed in, false otherwise.
      */
     function isSignedIn() {
@@ -31,120 +37,173 @@ service cloud.firestore {
     }
 
     /**
-     * @description Checks if the authenticated user's UID matches the provided userId.
-     * @param {string} userId - The user ID to compare against.
+     * @description Checks if the requesting user is the owner of the resource.
+     * @param {string} userId - The user ID to compare against the request's authentication UID.
      * @returns {boolean} True if the user is the owner, false otherwise.
      */
     function isOwner(userId) {
-      return isSignedIn() && request.auth.uid == userId;
+        return request.auth.uid == userId;
     }
 
     /**
-     * @description Checks if the authenticated user is the owner of the existing document.
-     * @param {string} userId - The user ID to compare against.
-     * @returns {boolean} True if the user is the owner and the resource exists, false otherwise.
+     * @description Checks if the user is the owner of the resource and the resource exists.
+     * @param {string} userId - The user ID to compare against the request's authentication UID.
+     * @returns {boolean} True if the user is the existing owner, false otherwise.
      */
-    function isExistingOwner(userId) {
+     function isExistingOwner(userId) {
       return isOwner(userId) && resource != null;
     }
 
     /**
-     * @description Rules for user profiles.
+     * @description Rule for user profiles.
      * @path /users/{userId}
-     * @allow (create) - A user can create their own profile if the UID matches.
-     * @allow (get, update, delete) - A user can only access their own profile.
-     * @deny (create) - A user cannot create a profile with a UID that does not match their own.
+     * @allow (read) Authenticated user reading their own profile.
+     * @deny (read) Authenticated user reading another user's profile.
+     * @allow (create) User creating their own profile.
+     * @deny (create) User creating a profile with a mismatched user ID.
+     * @deny (update) Any client-side updates to user profiles.
+     * @deny (delete) Any client-side deletion of user profiles.
+     * @principle Enforces user-ownership for profile access and prevents unauthorized modifications.
      */
     match /users/{userId} {
-      allow get: if isOwner(userId);
+      allow get: if isSignedIn() && isOwner(userId);
       allow list: if false;
-      allow create: if isOwner(userId) && request.resource.data.uid == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.uid == resource.data.uid;
-      allow delete: if isExistingOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if false;
+      allow delete: if false;
     }
 
     /**
-     * @description Rules for alerts. Public read, write restricted
-     * @path /alerts/{alertId}
-     * @allow (get, list) - Anyone can read the alerts.
-     * @deny (create, update, delete) - No one can create, update, or delete alerts.
-     * @principle Public read, restricted write
+     * @description Rule for dashboard collections ("alerts", "pumpStatus", "waterLevel", "waterQuality", "leakageReporting", "maintenance", "weeklyAnalysis", "photoLocator").
+     * @path /{collection}/{docId}
+     * @allow (read) Authenticated user reading data from any dashboard collection.
+     * @allow (create) Admin user creating data from any dashboard collection.
+     * @allow (update) Admin user updating data from any dashboard collection.
+     * @allow (delete) Admin user deleting data from any dashboard collection.
+     * @deny (create) Non-admin user attempting to create data.
+     * @deny (update) Non-admin user attempting to update data.
+     * @deny (delete) Non-admin user attempting to delete data.
      */
-    match /alerts/{alertId} {
-      allow get, list: if true;
-      allow create, update, delete: if false;
+    match /{collection}/{docId} {
+      allow get: if isSignedIn() && (collection in ["alerts","pumpStatus","waterLevel","waterQuality","leakageReporting","maintenance","weeklyAnalysis","photoLocator"]);
+      allow list: if isSignedIn() && (collection in ["alerts","pumpStatus","waterLevel","waterQuality","leakageReporting","maintenance","weeklyAnalysis","photoLocator"]);
+      allow create: if isAdmin() && (collection in ["alerts","pumpStatus","waterLevel","waterQuality","leakageReporting","maintenance","weeklyAnalysis","photoLocator"]);
+      allow update: if isAdmin() && (collection in ["alerts","pumpStatus","waterLevel","waterQuality","leakageReporting","maintenance","weeklyAnalysis","photoLocator"]);
+      allow delete: if isAdmin() && (collection in ["alerts","pumpStatus","waterLevel","waterQuality","leakageReporting","maintenance","weeklyAnalysis","photoLocator"]);
     }
 
     /**
-     * @description Rules for states. Public read, write restricted
+     * @description Rule for the states collection.
      * @path /states/{stateId}
-     * @allow (get, list) - Anyone can read the states.
-     * @deny (create, update, delete) - No one can create, update, or delete states.
-     * @principle Public read, restricted write
+     * @allow (read) Authenticated users can read state data.
+     * @deny (create) No client-side creation of state documents.
+     * @deny (update) No client-side updates to state documents.
+     * @deny (delete) No client-side deletion of state documents.
+     * @principle Restricts write access to the states collection, allowing only read access to authenticated users.
      */
     match /states/{stateId} {
-      allow get, list: if true;
-      allow create, update, delete: if false;
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
     }
 
     /**
-     * @description Rules for districts within a state. Public read, write restricted
+     * @description Rule for the districts subcollection.
      * @path /states/{stateId}/districts/{districtId}
-     * @allow (get, list) - Anyone can read the districts.
-     * @deny (create, update, delete) - No one can create, update, or delete districts.
-     * @principle Public read, restricted write
+     * @allow (read) Authenticated users can read district data.
+     * @deny (create) No client-side creation of district documents.
+     * @deny (update) No client-side updates to district documents.
+     * @deny (delete) No client-side deletion of district documents.
+     * @principle Restricts write access to the districts collection, allowing only read access to authenticated users.
      */
     match /states/{stateId}/districts/{districtId} {
-      allow get, list: if true;
-      allow create, update, delete: if false;
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
     }
 
-    /**
-     * @description Rules for mandals within a district. Public read, write restricted
+        /**
+     * @description Rule for the mandals subcollection.
      * @path /states/{stateId}/districts/{districtId}/mandals/{mandalId}
-     * @allow (get, list) - Anyone can read the mandals.
-     * @deny (create, update, delete) - No one can create, update, or delete mandals.
-     * @principle Public read, restricted write
+     * @allow (read) Authenticated users can read mandal data.
+     * @deny (create) No client-side creation of mandal documents.
+     * @deny (update) No client-side updates to district documents.
+     * @deny (delete) No client-side deletion of district documents.
+     * @principle Restricts write access to the mandals collection, allowing only read access to authenticated users.
      */
     match /states/{stateId}/districts/{districtId}/mandals/{mandalId} {
-      allow get, list: if true;
-      allow create, update, delete: if false;
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
     }
 
-    /**
-     * @description Rules for panchayats within a mandal. Public read, write restricted
+            /**
+     * @description Rule for the panchayats subcollection.
      * @path /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}
-     * @allow (get, list) - Anyone can read the panchayats.
-     * @deny (create, update, delete) - No one can create, update, or delete panchayats.
-     * @principle Public read, restricted write
+     * @allow (read) Authenticated users can read panchayat data.
+     * @deny (create) No client-side creation of panchayat documents.
+     * @deny (update) No client-side updates to district documents.
+     * @deny (delete) No client-side deletion of district documents.
+     * @principle Restricts write access to the panchayats collection, allowing only read access to authenticated users.
      */
     match /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId} {
-      allow get, list: if true;
-      allow create, update, delete: if false;
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
     }
 
-    /**
-     * @description Rules for pipelines within a panchayat. Public read, write restricted
+                /**
+     * @description Rule for the pipelines subcollection.
      * @path /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}/pipelines/{pipelineId}
-     * @allow (get, list) - Anyone can read the pipelines.
-     * @deny (create, update, delete) - No one can create, update, or delete pipelines.
-     * @principle Public read, restricted write
+     * @allow (read) Authenticated users can read pipeline data.
+     * @deny (create) No client-side creation of pipeline documents.
+     * @deny (update) No client-side updates to district documents.
+     * @deny (delete) No client-side deletion of district documents.
+     * @principle Restricts write access to the pipelines collection, allowing only read access to authenticated users.
      */
     match /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}/pipelines/{pipelineId} {
-      allow get, list: if true;
-      allow create, update, delete: if false;
+      allow get: if isSignedIn();
+       allow list: if isSignedIn();
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+                    /**
+     * @description Rule for the markers subcollection.
+     * @path /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}/markers/{markerId}
+     * @allow (read) Authenticated users can read marker data.
+     * @deny (create) No client-side creation of marker documents.
+     * @deny (update) No client-side updates to district documents.
+     * @deny (delete) No client-side deletion of district documents.
+     * @principle Restricts write access to the markers collection, allowing only read access to authenticated users.
+     */
+    match /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}/markers/{markerId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
     }
 
     /**
-     * @description Rules for markers within a panchayat. Public read, write restricted
-     * @path /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}/markers/{markerId}
-     * @allow (get, list) - Anyone can read the markers.
-     * @deny (create, update, delete) - No one can create, update, or delete markers.
-     * @principle Public read, restricted write
+     * @description Catch-all rule: deny everything else.
+     * @path /{document=**}
+     * @deny (read) Any unhandled read request.
+     * @deny (write) Any unhandled write request.
+     * @principle Provides a default-deny policy for any path not explicitly covered by other rules.
      */
-    match /states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}/markers/{markerId} {
-      allow get, list: if true;
-      allow create, update, delete: if false;
+    match /{document=**} {
+       allow get, list: if false;
+       allow create, update, delete: if false;
     }
   }
 }
