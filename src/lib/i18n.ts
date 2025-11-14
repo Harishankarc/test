@@ -17,8 +17,8 @@ export async function setLanguage(language: Language) {
 }
 
 export async function getLanguage(): Promise<Language> {
-  const cookieStore = cookies();
-  const lang = cookieStore.get(COOKIE_NAME)?.value;
+  const langCookie = await cookies().get(COOKIE_NAME);
+  const lang = langCookie?.value;
   return lang && lang in translations ? (lang as Language) : 'en';
 }
 
