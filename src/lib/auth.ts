@@ -9,7 +9,7 @@ import { FieldValue } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
 import { revalidatePath } from 'next/cache';
 
-const COOKIE_NAME = 'jalsaathi_user_role';
+const COOKIE_NAME = 'jala_suraksha_user_role';
 
 // This function now only sets the role cookie and redirects.
 // The actual Firebase sign-in is handled on the client.
