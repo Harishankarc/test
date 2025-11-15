@@ -204,6 +204,9 @@ export const useHabitations = (stateId: string | null, districtId: string | null
             { id: 'kothapatnam_center', name: 'Kothapatnam Center' },
             { id: 'fisherman_colony', name: 'Fisherman Colony' },
         ],
+        'melur': [
+            { id: 'melur_center', name: 'Melur Center' },
+        ],
     };
 
     const fallbackData = panchayatId ? defaultHabitations[panchayatId] || [] : [];
@@ -474,6 +477,7 @@ export const useMarkers = (stateId: string | null, districtId: string | null, ma
     
 
     
+
 
 
 
