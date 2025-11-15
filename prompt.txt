@@ -21,7 +21,7 @@ The application is built on a modern web stack, is multilingual, and leverages A
 *   **Charts & Graphs**: `recharts`
 *   **Mapping**: Google Maps API via `@react-google-maps/api`.
 *   **State Management**: React Hooks and Context API.
-*   **Authentication**: Firebase Authentication (anonymous sign-in is used to provide a stable identity for all users, including public ones).
+*   **Authentication**: Firebase Authentication (Email/Password for officials and anonymous sign-in for public users).
 *   **Database**: Firestore, with a nested data structure for geographical locations.
 *   **Generative AI**: Google's Gemini models accessed via Genkit.
 
@@ -31,14 +31,15 @@ The application is built on a modern web stack, is multilingual, and leverages A
 
 *   `src/app/(app)`: Authenticated routes for the internal dashboard.
 *   `src/app/(public)`: Routes for the public-facing portal.
+*   `src/app/login`: The main entry point for language and role selection, and user authentication.
 *   `src/components`: Reusable React components.
-*   `src/lib`: Core logic, auth, i18n, placeholder data, and utility functions.
+*   `src/lib`: Core logic, auth (`auth.ts`), i18n (`i18n.ts`), placeholder data, and utility functions.
 *   `src/firebase`: Firebase configuration, providers, and custom hooks (`useUser`, `useCollection`, `useDoc`).
 *   `src/hooks`: Custom React hooks, including `use-location-data.ts` for fetching geographical data.
 *   `src/ai`: Genkit flows and schemas.
 *   `docs/backend.json`: A JSON schema defining the Firestore data structure and entities.
 *   `firestore.rules`: Security rules for the Firestore database.
-*   `src/locales`: JSON files for internationalization (en, hi, ta, te, ml, mr).
+*   `src/locales`: JSON files for internationalization (en, hi, ta, te, ml, mr, kn).
 
 ---
 
@@ -51,10 +52,13 @@ The application is built on a modern web stack, is multilingual, and leverages A
     1.  User lands on a role-selection page (`/login`).
     2.  User selects their language.
     3.  User selects their role from a grid.
-    4.  An anonymous Firebase user is created/signed-in in the background.
+    4.  Based on the role, the user can sign in with an email/password or proceed as a public user (which uses anonymous Firebase auth).
     5.  A cookie (`jalsaathi_user_role`) is set with the selected role.
     6.  The user is redirected to either the internal dashboard (`/dashboard`) or the public home page (`/home`) based on the role.
-*   **Security**: Firestore rules are configured to allow public read access for the `states` collection, with all other data access requiring an authenticated user.
+*   **Profile Management**:
+    - Authenticated users have a profile page (`/profile`) accessible from a dropdown in the header.
+    - Users can view their display name, email, and role.
+    - They can edit their display name and upload a new profile picture directly from their device.
 
 ### 2. Internal Dashboard (For Officials)
 
@@ -65,12 +69,17 @@ The application is built on a modern web stack, is multilingual, and leverages A
     - Status: "Tank Water Levels" shown with progress bars.
 
 *   **Atlas (GIS) (`/atlas`)**:
-    - An "Atlas Assistant" guides the user through a multi-select flow: State -> District -> Mandal -> Panchayat.
-    - Data for dropdowns is fetched live from Firestore using the `use-location-data.ts` hook.
-    - After selection, it displays a Google Map centered on the Panchayat, with water pipelines drawn as polylines.
-    - Handles cases where no pipeline data is available.
+    - An "Atlas Assistant" guides the user through a multi-select flow: State -> District -> Mandal -> Panchayat -> Habitation.
+    - Data for dropdowns is fetched live from Firestore using the `use-location-data.ts` hook, with fallback data provided.
+    - After selection, it displays a preview of the map for the selected location. Clicking the map navigates to a full-screen view.
 
-*   **Alerts (`/alerts`)**: A dedicated page listing all current system alerts, sorted by priority (High, Medium, Low) with descriptive icons.
+*   **Full-Screen Map (`/map`)**:
+    - A dedicated page showing a Google Map centered on the selected Panchayat.
+    - Renders water pipelines as colored polylines (main, distribution, lateral).
+    - Displays markers for key assets like Overhead Tanks, Pumps, Valves, and also shows live alerts from the `/alerts` collection.
+    - Includes a map legend to identify all assets.
+
+*   **Alerts (`/alerts`)**: A dedicated page listing all current system alerts, sorted by priority (High, Medium, Low) with descriptive icons and expandable details.
 
 *   **Other Pages**:
     - `/pump-status`: Live table of pump operational data and performance chart.
@@ -78,6 +87,7 @@ The application is built on a modern web stack, is multilingual, and leverages A
     - `/water-quality`: Form to log new water quality test results, a history table, and an AI analysis feature.
     - `/leakage-reporting`: A list of current leakage reports and an AI tool to prioritize repairs.
     - `/maintenance`: A Kanban-style board (Todo, In Progress, Done) for tracking maintenance tasks.
+    - `/photo-locator`: A tool where users can upload an image, and an AI flow identifies the geographic coordinates and displays the location on a map.
 
 ### 3. Public Portal
 
@@ -91,14 +101,16 @@ The application is built on a modern web stack, is multilingual, and leverages A
     - A friendly AI chatbot built with Genkit.
     - Users can ask questions about water supply, report issues, or get conservation tips.
     - The UI is a classic chat interface, showing user and assistant messages.
+    - Can use a `reportIssue` tool to escalate critical problems.
 
 ### 4. AI and Genkit Flows
 
-The application uses Genkit to power three distinct AI features:
+The application uses Genkit to power several distinct AI features:
 
 1.  **Jala Suraksha Assistant (`/ai/flows/jala-suraksha-assistant.ts`)**:
     - **Purpose**: A conversational AI for public users.
     - **Prompt**: Instructed to be a friendly assistant, answer questions about water supply, help report issues, and provide conservation tips in simple, multilingual language.
+    - **Tools**: Uses a `reportIssue` tool to escalate critical issues (like contamination or major leaks) to a simulated official API.
     - **Input**: `query` (string)
     - **Output**: `response` (string)
 
@@ -110,9 +122,15 @@ The application uses Genkit to power three distinct AI features:
 
 3.  **Water Quality Analysis (`/ai/flows/water-quality-issue-analysis.ts`)**:
     - **Purpose**: An AI agent to diagnose water quality problems.
-    - **Prompt**: Given details on recent anomalies, historical data, and external factors (like rainfall), it identifies potential causes and suggests corrective actions.
+    - **Prompt**: Given details on recent anomalies, historical data, and external factors, it identifies potential causes and suggests corrective actions.
     - **Input**: `recentAnomalies`, `historicalData`, `externalFactors` (strings)
     - **Output**: `potentialCauses`, `suggestedActions` (strings)
+
+4.  **Image Geolocation (`/ai/flows/locate-image-flow.ts`)**:
+    - **Purpose**: An AI tool to identify the location from an image.
+    - **Prompt**: Analyzes an image and returns the common name of the place and its latitude/longitude.
+    - **Input**: `photoDataUri` (string)
+    - **Output**: `locationName`, `latitude`, `longitude`
 
 ---
 
@@ -124,15 +142,22 @@ The database is structured hierarchically.
     ```json
     {
       "firestore": {
+        "/users/{userId}": { "schema": { "$ref": "#/entities/UserProfile" } },
+        "/alerts/{alertId}": { "schema": { "$ref": "#/entities/Alert" } },
         "/states/{stateId}": { "schema": { "$ref": "#/entities/State" } },
         "/states/{stateId}/districts/{districtId}": { "schema": { "$ref": "#/entities/District" } },
         "/states/{stateId}/districts/{districtId}/mandals/{mandalId}": { "schema": { "$ref": "#/entities/Mandal" } },
         "/states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}": { "schema": { "$ref": "#/entities/Panchayat" } },
-        "/states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}/pipelines/{pipelineId}": { "schema": { "$ref": "#/entities/Pipeline" } }
+        "/states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}/habitations/{habitationId}": { "schema": { "$ref": "#/entities/Habitation" } },
+        "/states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}/pipelines/{pipelineId}": { "schema": { "$ref": "#/entities/Pipeline" } },
+        "/states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}/markers/{markerId}": { "schema": { "$ref": "#/entities/Marker" } }
       }
     }
     ```
 
-*   **Entities**:
-    - **State, District, Mandal, Panchayat**: Simple documents with a `name` field.
-    - **Pipeline**: Contains `name`, `status`, `lastUpdated`, and a `nodes` array of lat/lng coordinates for drawing on the map.
+*   **Key Entities**:
+    - **UserProfile**: Stores user `uid`, `email`, `role`, and `createdAt`.
+    - **State, District, Mandal, Panchayat, Habitation**: Simple documents with a `name` field.
+    - **Pipeline**: Contains `name`, `status`, `type`, and a `nodes` array of lat/lng coordinates for drawing on the map.
+    - **Marker**: Represents a point of interest on the map like a pump, valve, or tank.
+    - **Alert**: Represents a system alert with a title, type, priority, and location.
