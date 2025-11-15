@@ -30,7 +30,8 @@ export default async function PublicLayout({ children }: { children: React.React
       profile: t['profile_button'],
       logout: t['logout_button'],
       logging_out: t['logging_out_button'],
-    }
+    },
+    user: null, // Public users are anonymous, no user object to pass
   }
 
   return (

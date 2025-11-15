@@ -9,10 +9,10 @@ import { getUserRole } from '@/lib/auth';
 import { getTranslations } from '@/lib/i18n';
 import { UserNavProps } from '@/components/layout/user-nav';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
-import { I18nProvider } from '@/components/i18n/i18n-provider';
 import { getFirebaseAdmin } from '@/lib/firebase-admin';
 import { cookies } from 'next/headers';
 import type { User } from 'firebase/auth';
+import { I18nProvider } from '@/components/i18n/i18n-provider';
 
 async function getAuthenticatedUser(): Promise<User | null> {
     try {

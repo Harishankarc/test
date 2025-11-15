@@ -28,10 +28,12 @@ export type UserNavProps = {
   }
 }
 
-export function UserNav({ user, translations }: UserNavProps) {
+export function UserNav({ user: serverUser, translations }: UserNavProps) {
   const [isPending, startTransition] = React.useTransition();
-  const { isUserLoading: isAuthLoading } = useFirebase();
+  const { user: clientUser, isUserLoading: isAuthLoading } = useFirebase();
   
+  const user = clientUser || serverUser;
+
   const handleLogout = () => {
     startTransition(async () => {
       await logout();
