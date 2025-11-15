@@ -15,7 +15,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { logout } from '@/lib/auth';
 import { LogOut, User } from 'lucide-react';
-import { roles } from '@/lib/roles';
+import { roles, UserRole } from '@/lib/roles';
 
 export type UserNavProps = {
   translations: {
@@ -25,37 +25,58 @@ export type UserNavProps = {
   }
 }
 
+type ProfileInfo = {
+    name: string;
+    email: string;
+    avatarUrl: string;
+    roleName: string;
+};
+
+const profileData: Record<UserRole, ProfileInfo> = {
+    gp_head: {
+        name: 'Sarpanch Sharma',
+        email: 'sarpanch.sharma@example.gov.in',
+        avatarUrl: 'https://i.pravatar.cc/150?u=sarpanch',
+        roleName: 'Gram Panchayat Head'
+    },
+    vwsc: {
+        name: 'Rani Devi',
+        email: 'rani.devi@vwsc.example.org',
+        avatarUrl: 'https://i.pravatar.cc/150?u=vwsc',
+        roleName: 'VWSC Member'
+    },
+    engineer: {
+        name: 'Anil Kumar',
+        email: 'anil.kumar@block.example.gov.in',
+        avatarUrl: 'https://i.pravatar.cc/150?u=engineer',
+        roleName: 'Block/District Engineer'
+    },
+    public_user: {
+        name: 'Citizen',
+        email: 'citizen@example.com',
+        avatarUrl: 'https://i.pravatar.cc/150?u=public',
+        roleName: 'Public User'
+    }
+};
+
 export function UserNav({ translations }: UserNavProps) {
   const [isPending, startTransition] = React.useTransition();
-  // In a real app, you'd get user data from a session context
-  const [userRole, setUserRole] = React.useState('');
-  const [userName, setUserName] = React.useState('User');
+  const [profile, setProfile] = React.useState<ProfileInfo | null>(null);
 
   React.useEffect(() => {
-    // This is a hacky way to get the cookie on the client.
-    // In a real app, use a context provider that gets it from the server layout.
-    const roleCookie = document.cookie.split('; ').find(row => row.startsWith('jalsaathi_user_role='))?.split('=')[1] || '';
+    const roleCookie = document.cookie.split('; ').find(row => row.startsWith('jalsaathi_user_role='))?.split('=')[1];
     
-    if (roleCookie && (roleCookie in roles)) {
-      const roleKey = roleCookie as keyof typeof roles;
-      setUserRole(roles[roleKey].name);
-
-      switch (roleKey) {
-        case 'gp_head':
-          setUserName('Sarpanch');
-          break;
-        case 'vwsc':
-          setUserName('VWSC Member');
-          break;
-        case 'engineer':
-          setUserName('Engineer');
-          break;
-        case 'public_user':
-          setUserName('Public User');
-          break;
-        default:
-          setUserName('User');
-      }
+    if (roleCookie && roleCookie in profileData) {
+      const roleKey = roleCookie as UserRole;
+      setProfile(profileData[roleKey]);
+    } else {
+      // Fallback for an unknown role
+      setProfile({
+        name: 'User',
+        email: 'user@example.com',
+        avatarUrl: 'https://i.pravatar.cc/150',
+        roleName: 'User'
+      });
     }
   }, []);
 
@@ -66,22 +87,26 @@ export function UserNav({ translations }: UserNavProps) {
     });
   };
   
+  if (!profile) {
+      return null; // Or a loading skeleton
+  }
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-10 w-10 rounded-full">
           <Avatar className="h-10 w-10">
-            <AvatarImage src={`https://i.pravatar.cc/150?u=${userName}`} alt={userName} />
-            <AvatarFallback>{userName.charAt(0)}</AvatarFallback>
+            <AvatarImage src={profile.avatarUrl} alt={profile.name} />
+            <AvatarFallback>{profile.name.charAt(0)}</AvatarFallback>
           </Avatar>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56" align="end" forceMount>
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">{userName}</p>
+            <p className="text-sm font-medium leading-none">{profile.name}</p>
             <p className="text-xs leading-none text-muted-foreground">
-              {userRole}
+              {profile.email}
             </p>
           </div>
         </DropdownMenuLabel>
