@@ -15,7 +15,7 @@ import { useI18n } from '@/components/i18n/i18n-provider';
 export default function ProfilePage() {
     const { user, isUserLoading } = useFirebase();
     const [role, setRole] = React.useState<string | null>(null);
-    const t = useI18n();
+    const {t} = useI18n();
 
     React.useEffect(() => {
         const fetchRole = async () => {

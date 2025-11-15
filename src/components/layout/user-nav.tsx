@@ -18,7 +18,6 @@ import { LogOut, User } from 'lucide-react';
 import { useFirebase } from '@/firebase';
 import { Loader2 } from 'lucide-react';
 import Link from 'next/link';
-import { useI18n } from '@/components/i18n/i18n-provider';
 
 export type UserNavProps = {
   translations: {
@@ -31,7 +30,6 @@ export type UserNavProps = {
 export function UserNav({ translations }: UserNavProps) {
   const [isPending, startTransition] = React.useTransition();
   const { user, isUserLoading } = useFirebase();
-  const t = useI18n();
   
   const handleLogout = () => {
     startTransition(async () => {
