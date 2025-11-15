@@ -6,6 +6,8 @@ import { redirect } from 'next/navigation';
 import type { UserRole } from '@/lib/roles';
 import { getFirebaseAdmin } from './firebase-admin';
 import { FieldValue } from 'firebase-admin/firestore';
+import { getAuth } from 'firebase-admin/auth';
+import { revalidatePath } from 'next/cache';
 
 const COOKIE_NAME = 'jalsaathi_user_role';
 
@@ -55,6 +57,7 @@ export async function signUpWithEmail(email: string, password: string, role: Use
     const userRecord = await auth.createUser({
       email,
       password,
+      displayName: email.split('@')[0], // Default display name
     });
 
     await db.collection('users').doc(userRecord.uid).set({
@@ -74,4 +77,27 @@ export async function signUpWithEmail(email: string, password: string, role: Use
   await setRoleAndRedirect(role);
   // This redirect will throw an error to end execution, which is expected.
   return {};
+}
+
+export async function updateUserProfile(uid: string, data: { displayName?: string, photoURL?: string}) {
+  try {
+    const { auth, db } = getFirebaseAdmin();
+    
+    await auth.updateUser(uid, {
+      ...(data.displayName && { displayName: data.displayName }),
+      ...(data.photoURL && { photoURL: data.photoURL }),
+    });
+
+    await db.collection('users').doc(uid).set({
+      ...(data.displayName && { name: data.displayName }),
+    }, { merge: true });
+
+    revalidatePath('/(app)/profile', 'page');
+    revalidatePath('/(app)/layout', 'layout');
+
+    return { success: true };
+  } catch (error: any) {
+    console.error('Error updating user profile:', error);
+    return { success: false, error: 'Failed to update profile.' };
+  }
 }

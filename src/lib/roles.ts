@@ -17,6 +17,7 @@ import {
   Home,
   Map,
   Camera,
+  User,
 } from 'lucide-react';
 
 export type NavItem = {
@@ -46,6 +47,7 @@ export const roles: Record<
       '/maintenance',
       '/analysis',
       '/photo-locator',
+      '/profile',
     ],
   },
   gp_head: {
@@ -62,15 +64,16 @@ export const roles: Record<
       '/maintenance',
       '/analysis',
       '/photo-locator',
+      '/profile',
     ],
   },
   engineer: {
     name: 'Block/District Engineer',
-    permissions: ['/dashboard', '/atlas', '/map', '/alerts', '/analysis', '/photo-locator'],
+    permissions: ['/dashboard', '/atlas', '/map', '/alerts', '/analysis', '/photo-locator', '/profile'],
   },
   public_user: {
     name: 'Public User',
-    permissions: ['/home', '/public-alerts', '/public/quality', '/public/complaints', '/assistant'],
+    permissions: ['/home', '/public-alerts', '/public/quality', '/public/complaints', '/assistant', '/profile'],
   }
 };
 
@@ -86,6 +89,7 @@ export const allNavItems: NavItem[] = [
   { path: '/maintenance', title: 'Maintenance', icon: Wrench, translationKey: 'nav_maintenance' },
   { path: '/analysis', title: 'Weekly Analysis', icon: BarChart3, translationKey: 'nav_analysis' },
   { path: '/photo-locator', title: 'Photo Locator', icon: Camera, translationKey: 'nav_photo_locator'},
+  { path: '/profile', title: 'Profile', icon: User, translationKey: 'nav_profile' },
   // Public user specific
   { path: '/home', title: 'Home', icon: Home, translationKey: 'nav_public_home' },
   { path: '/public-alerts', title: 'Alerts', icon: Siren, translationKey: 'nav_public_alerts'},
@@ -100,6 +104,9 @@ export const getNavItemsForRole = (role: UserRole): NavItem[] => {
   return allNavItems.filter((item) => {
       // Hide the fullscreen map link from the sidebar nav itself, but keep the permission
       if (item.path === '/map') return false;
+
+      // Do not show profile link in sidebar, it is in the user dropdown
+      if (item.path === '/profile') return false;
 
       // Always show atlas nav item for roles that should have it
       if(item.path === '/atlas' && ['vwsc', 'gp_head', 'engineer'].includes(role)) {
