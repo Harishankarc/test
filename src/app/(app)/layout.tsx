@@ -8,8 +8,37 @@ import { SidebarNav } from '@/components/layout/sidebar-nav';
 import { getUserRole } from '@/lib/auth';
 import { getTranslations } from '@/lib/i18n';
 import { UserNavProps } from '@/components/layout/user-nav';
-import { FirebaseClientProvider } from '@/firebase';
+import { FirebaseClientProvider } from '@/firebase/client-provider';
 import { I18nProvider } from '@/components/i18n/i18n-provider';
+import { getFirebaseAdmin } from '@/lib/firebase-admin';
+import { cookies } from 'next/headers';
+import { getAuth } from 'firebase-admin/auth';
+import { User } from 'firebase/auth';
+
+async function getAuthenticatedUser(): Promise<User | null> {
+    try {
+        const { auth } = getFirebaseAdmin();
+        const sessionCookie = cookies().get('session')?.value;
+        if (!sessionCookie) return null;
+
+        const decodedToken = await auth.verifySessionCookie(sessionCookie, true);
+        const user = await auth.getUser(decodedToken.uid);
+        
+        // This is a simplified User object for client-side consumption
+        return {
+            uid: user.uid,
+            email: user.email,
+            displayName: user.displayName,
+            photoURL: user.photoURL,
+        } as User;
+
+    } catch (error) {
+        // Session cookie is invalid or expired.
+        // Or user not found, etc.
+        return null;
+    }
+}
+
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const userRole = await getUserRole();
@@ -21,8 +50,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   }
 
   const t = await getTranslations();
+  const user = await getAuthenticatedUser();
 
   const userNavProps: UserNavProps = {
+    user: user,
     translations: {
       profile: t['profile_button'],
       logout: t['logout_button'],
@@ -40,7 +71,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             </Sidebar>
             <div className="flex flex-col flex-1">
               <Header userNavProps={userNavProps} />
-              <main className="flex flex-1 w-full box-border">
+              <main className="flex-1 p-4 md:p-6 w-full box-border">
                 <div className="w-full h-full">
                   {children}
                 </div>
