@@ -15,6 +15,7 @@ export type State = BaseLocation;
 export type District = BaseLocation;
 export type Mandal = BaseLocation;
 export type Panchayat = BaseLocation;
+export type Habitation = BaseLocation;
 
 export interface Pipeline {
     id: string;
@@ -190,6 +191,28 @@ export const usePanchayats = (stateId: string | null, districtId: string | null,
 
     return { data, isLoading, error: fromDB.error };
 }
+
+export const useHabitations = (stateId: string | null, districtId: string | null, mandalId: string | null, panchayatId: string | null) => {
+    const fromDB = useLocationSubCollection<Habitation>(['states', stateId, 'districts', districtId, 'mandals', mandalId, 'panchayats', panchayatId, 'habitations']);
+
+    const defaultHabitations: { [key: string]: WithId<Habitation>[] } = {
+        'lepaskhi': [
+            { id: 'lepakshi_main', name: 'Lepakshi Village' },
+            { id: 'nandi_colony', name: 'Nandi Colony' },
+        ],
+        'kothapatnam': [
+            { id: 'kothapatnam_center', name: 'Kothapatnam Center' },
+            { id: 'fisherman_colony', name: 'Fisherman Colony' },
+        ],
+    };
+
+    const fallbackData = panchayatId ? defaultHabitations[panchayatId] || [] : [];
+    const data = fromDB.data && fromDB.data.length > 0 ? fromDB.data : fallbackData;
+    const isLoading = fromDB.isLoading && (!fromDB.data || fromDB.data.length === 0);
+
+    return { data, isLoading, error: fromDB.error };
+};
+
 
 export const usePipelines = (stateId: string | null, districtId: string | null, mandalId: string | null, panchayatId: string | null) => {
     const { data: fromDB, isLoading, error } = useLocationSubCollection<Pipeline>(['states', stateId, 'districts', districtId, 'mandals', mandalId, 'panchayats', panchayatId, 'pipelines'], false);
@@ -451,6 +474,7 @@ export const useMarkers = (stateId: string | null, districtId: string | null, ma
     
 
     
+
 
 
 

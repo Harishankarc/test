@@ -49,6 +49,15 @@
       },
       "required": ["name"]
     },
+    "Habitation": {
+      "title": "Habitation",
+      "type": "object",
+      "description": "Represents a habitation/settlement within a Panchayat.",
+      "properties": {
+        "name": { "type": "string", "description": "Name of the habitation." }
+      },
+      "required": ["name"]
+    },
     "Pipeline": {
       "title": "Pipeline",
       "type": "object",
@@ -184,6 +193,10 @@
     "/states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}": {
       "schema": { "$ref": "#/entities/Panchayat" },
       "description": "Sub-collection for panchayats within a mandal."
+    },
+    "/states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}/habitations/{habitationId}": {
+        "schema": { "$ref": "#/entities/Habitation" },
+        "description": "Sub-collection for habitations within a panchayat."
     },
     "/states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}/pipelines/{pipelineId}": {
       "schema": { "$ref": "#/entities/Pipeline" },
