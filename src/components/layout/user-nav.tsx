@@ -14,12 +14,13 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { logout } from '@/lib/auth';
-import { LogOut, User } from 'lucide-react';
+import { LogOut, User as UserIcon, Loader2 } from 'lucide-react';
 import { useFirebase } from '@/firebase';
-import { Loader2 } from 'lucide-react';
+import type { User } from 'firebase/auth';
 import Link from 'next/link';
 
 export type UserNavProps = {
+  user: User | null;
   translations: {
     profile: string;
     logout: string;
@@ -27,9 +28,9 @@ export type UserNavProps = {
   }
 }
 
-export function UserNav({ translations }: UserNavProps) {
+export function UserNav({ user, translations }: UserNavProps) {
   const [isPending, startTransition] = React.useTransition();
-  const { user, isUserLoading } = useFirebase();
+  const { isUserLoading: isAuthLoading } = useFirebase();
   
   const handleLogout = () => {
     startTransition(async () => {
@@ -37,7 +38,7 @@ export function UserNav({ translations }: UserNavProps) {
     });
   };
   
-  if (isUserLoading) {
+  if (isAuthLoading) {
       return <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />;
   }
 
@@ -45,7 +46,7 @@ export function UserNav({ translations }: UserNavProps) {
     return null;
   }
 
-  const userInitial = user.displayName ? user.displayName.charAt(0) : user.email ? user.email.charAt(0) : 'U';
+  const userInitial = user.displayName ? user.displayName.charAt(0).toUpperCase() : user.email ? user.email.charAt(0).toUpperCase() : 'U';
 
   return (
     <DropdownMenu>
@@ -70,7 +71,7 @@ export function UserNav({ translations }: UserNavProps) {
         <DropdownMenuGroup>
           <DropdownMenuItem asChild>
             <Link href="/profile">
-              <User className="mr-2 h-4 w-4" />
+              <UserIcon className="mr-2 h-4 w-4" />
               <span>{translations.profile}</span>
             </Link>
           </DropdownMenuItem>

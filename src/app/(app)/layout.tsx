@@ -12,8 +12,7 @@ import { FirebaseClientProvider } from '@/firebase/client-provider';
 import { I18nProvider } from '@/components/i18n/i18n-provider';
 import { getFirebaseAdmin } from '@/lib/firebase-admin';
 import { cookies } from 'next/headers';
-import { getAuth } from 'firebase-admin/auth';
-import { User } from 'firebase/auth';
+import type { User } from 'firebase/auth';
 
 async function getAuthenticatedUser(): Promise<User | null> {
     try {
@@ -53,6 +52,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const user = await getAuthenticatedUser();
 
   const userNavProps: UserNavProps = {
+    // Pass the user object to the client component
     user: user,
     translations: {
       profile: t['profile_button'],

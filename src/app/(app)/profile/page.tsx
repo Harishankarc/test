@@ -27,7 +27,7 @@ export default function ProfilePage() {
             }
         };
         fetchRole();
-    }, []);
+    }, [t]);
 
     if (isUserLoading || !role) {
         return (
