@@ -51,11 +51,11 @@ service cloud.firestore {
 
     /**
      * Alerts:
-     * - Any authenticated user can read and list alerts (for dashboards/maps).
+     * - Any authenticated user can read (get) and list alerts for dashboards/maps.
      * - Only admins can create, update, or delete alerts.
      */
     match /alerts/{alertId} {
-      allow read: if isSignedIn();
+      allow get, list: if isSignedIn();
       allow write: if hasRole('admin');
     }
 
