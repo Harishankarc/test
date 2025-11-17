@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Logo } from '@/components/icons/logo';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -10,7 +10,7 @@ import { ArrowLeft, Users, Home, HardHat, Globe } from 'lucide-react';
 import { LoginForm } from '@/components/auth/login-form';
 import { SignUpForm } from '@/components/auth/signup-form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { setLanguage, getLanguage } from '@/lib/i18n';
+import { setLanguage } from '@/lib/i18n';
 import type { Language } from '@/lib/i18n-data';
 import { translations } from '@/lib/i18n-data';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -26,14 +26,6 @@ export default function LoginPage() {
   const [selectedRole, setSelectedRole] = useState<UserRole | null>(null);
   const [language, setLanguageState] = useState<Language>('en');
   const [isPending, startTransition] = React.useTransition();
-
-  useEffect(() => {
-    async function fetchLanguage() {
-      const lang = await getLanguage();
-      setLanguageState(lang);
-    }
-    fetchLanguage();
-  }, []);
 
   const handleLanguageChange = (value: Language) => {
     setLanguageState(value);
