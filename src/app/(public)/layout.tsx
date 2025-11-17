@@ -9,6 +9,7 @@ import { getUserRole } from '@/lib/auth';
 import { getTranslations } from '@/lib/i18n';
 import { UserNavProps } from '@/components/layout/user-nav';
 import { I18nProvider } from '@/components/i18n/i18n-provider';
+import { FirebaseClientProvider } from '@/firebase/client-provider';
 
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
   const userRole = await getUserRole();
@@ -35,22 +36,24 @@ export default async function PublicLayout({ children }: { children: React.React
   }
 
   return (
-    <I18nProvider translations={t}>
-      <SidebarProvider>
-        <div className="flex min-h-screen bg-background">
-          <Sidebar>
-            <SidebarNav role={'public_user'} />
-          </Sidebar>
-          <div className="flex flex-col flex-1">
-            <Header userNavProps={userNavProps} />
-            <main className="flex flex-1 justify-center items-center w-full p-4 box-border">
-              <div className="w-full h-full">
-                {children}
-              </div>
-            </main>
+    <FirebaseClientProvider>
+      <I18nProvider translations={t}>
+        <SidebarProvider>
+          <div className="flex min-h-screen bg-background">
+            <Sidebar>
+              <SidebarNav role={'public_user'} />
+            </Sidebar>
+            <div className="flex flex-col flex-1">
+              <Header userNavProps={userNavProps} />
+              <main className="flex flex-1 justify-center items-center w-full p-4 box-border">
+                <div className="w-full h-full">
+                  {children}
+                </div>
+              </main>
+            </div>
           </div>
-        </div>
-      </SidebarProvider>
-    </I18nProvider>
+        </SidebarProvider>
+      </I18nProvider>
+    </FirebaseClientProvider>
   );
 }
