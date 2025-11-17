@@ -15,10 +15,10 @@ import {
 } from '@/components/ui/form';
 import { setRoleAndRedirect } from '@/lib/auth';
 import type { UserRole } from '@/lib/roles';
-import React from 'react';
+import React, { useState } from 'react';
 import { Input } from '../ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2 } from 'lucide-react';
+import { Eye, EyeOff, Loader2 } from 'lucide-react';
 
 const formSchema = z.object({
   username: z.string().min(1, { message: 'Username is required' }),
@@ -28,6 +28,7 @@ const formSchema = z.object({
 export function LoginForm({ role, translations }: { role: UserRole, translations: any }) {
   const [isPending, startTransition] = React.useTransition();
   const { toast } = useToast();
+  const [showPassword, setShowPassword] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -77,7 +78,19 @@ export function LoginForm({ role, translations }: { role: UserRole, translations
             <FormItem>
               <FormLabel>{translations['password_label']}</FormLabel>
               <FormControl>
-                <Input type="password" placeholder={translations['password_placeholder']} {...field} disabled={isPending} />
+                <div className="relative">
+                  <Input type={showPassword ? "text" : "password"} placeholder={translations['password_placeholder']} {...field} disabled={isPending} />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7 text-muted-foreground"
+                    onClick={() => setShowPassword(prev => !prev)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                  >
+                    {showPassword ? <EyeOff /> : <Eye />}
+                  </Button>
+                </div>
               </FormControl>
               <FormMessage />
             </FormItem>
