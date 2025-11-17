@@ -67,12 +67,29 @@ service cloud.firestore {
      *   This data should only be managed via a backend admin process.
      */
     match /states/{stateId} {
-        allow get, list: if true;
+      allow list, get: if true;
 
-        match /{path=**} {
-            allow get, list: if true;
-            allow write: if false;
+      match /districts/{districtId} {
+        allow list, get: if true;
+
+        match /mandals/{mandalId} {
+          allow list, get: if true;
+          
+          match /panchayats/{panchayatId} {
+            allow list, get: if true;
+
+            // Allow reads on all collections within a panchayat (pipelines, markers, etc.)
+            match /{collection}/{docId} {
+              allow get, list: if true;
+            }
+          }
         }
+      }
+      
+      // Deny all writes to the geographical hierarchy from the client
+      match /{path=**} {
+        allow write: if false;
+      }
     }
   }
 }
