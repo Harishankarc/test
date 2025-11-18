@@ -34,7 +34,8 @@ export async function logout() {
 }
 
 export async function getUserRole(): Promise<UserRole | null> {
-  const roleCookie = (await cookies()).get(COOKIE_NAME);
+  const cookieStore = cookies();
+  const roleCookie = cookieStore.get(COOKIE_NAME);
   const role = roleCookie?.value;
   return role ? (role as UserRole) : null;
 }
