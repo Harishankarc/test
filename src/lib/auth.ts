@@ -18,7 +18,7 @@ export async function setRoleAndRedirect(role: UserRole) {
   cookieStore.set(COOKIE_NAME, role, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
-    sameSite: 'strict', // Explicitly set SameSite attribute
+    sameSite: 'strict',
     maxAge: 60 * 60 * 24 * 7, // One week
     path: '/',
   });
@@ -33,6 +33,7 @@ export async function setRoleAndRedirect(role: UserRole) {
 export async function logout() {
   const cookieStore = await cookies();
   cookieStore.delete(COOKIE_NAME);
+  cookieStore.delete('session'); // Also clear the session cookie on logout
   redirect('/login');
 }
 
@@ -68,9 +69,21 @@ export async function signUpWithEmail(email: string, password: string, role: Use
     await db.collection('users').doc(userRecord.uid).set({
       uid: userRecord.uid,
       email: userRecord.email,
-      name: displayName, // Add name to the firestore document
+      name: displayName,
       role: role,
       createdAt: FieldValue.serverTimestamp(),
+    });
+
+    // Create session cookie after successful sign up
+    const expiresIn = 60 * 60 * 24 * 5 * 1000; // 5 days
+    const sessionCookie = await auth.createSessionCookie(await auth.createCustomToken(userRecord.uid), { expiresIn });
+    const cookieStore = await cookies();
+    cookieStore.set('session', sessionCookie, {
+      maxAge: expiresIn,
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+      path: '/'
     });
 
   } catch (error: any) {
