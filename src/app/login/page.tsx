@@ -6,7 +6,7 @@ import { Logo } from '@/components/icons/logo';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { roles, UserRole } from '@/lib/roles';
-import { ArrowLeft, Users, Home, HardHat, Globe, UserCheck } from 'lucide-react';
+import { ArrowLeft, Users, Home, HardHat, Globe } from 'lucide-react';
 import { LoginForm } from '@/components/auth/login-form';
 import { SignUpForm } from '@/components/auth/signup-form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -35,18 +35,21 @@ export default function LoginPage() {
     });
   }
 
-  const handleAnonymousSignIn = () => {
-    startTransition(async () => {
-      await setRoleAndRedirect('public_user');
-      toast({
-        title: t['login_success_title'],
-        description: `${t['login_success_desc']} ${t['public_user_name']}.`,
+  const handleRoleSelect = (role: UserRole) => {
+    if (role === 'public_user') {
+      startTransition(async () => {
+        await setRoleAndRedirect('public_user');
+        toast({
+          title: t['login_success_title'],
+          description: `${t['login_success_desc']} ${t['public_user_name']}.`,
+        });
       });
-    });
+    } else {
+      setSelectedRole(role);
+    }
   };
 
   const t = getTranslations(language);
-  const officialRoles = (Object.keys(roles) as UserRole[]).filter(r => r !== 'public_user');
 
   if (selectedRole) {
     const Icon = roleIcons[selectedRole];
@@ -90,49 +93,39 @@ export default function LoginPage() {
         <h1 className="text-3xl md:text-4xl font-bold font-headline text-blue-800">Welcome to Jala Suraksha</h1>
         <p className="text-muted-foreground mt-1 text-base">"Safe Water, Every Drop Matters"</p>
       </div>
-
-      <Card className="w-full max-w-md p-4 mb-6 shadow-md rounded-xl border border-gray-300 bg-white/50 backdrop-blur-sm">
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-             <div className="flex flex-col items-center w-full sm:w-auto">
-                <p className="text-sm text-center text-muted-foreground mb-2">Select Language</p>
-                <Select value={language} onValueChange={(value) => handleLanguageChange(value as Language)} disabled={isPending}>
-                  <SelectTrigger className="w-full max-w-[200px] bg-white h-9">
-                    <SelectValue placeholder="Select Language" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="en">English</SelectItem>
-                    <SelectItem value="hi">हिंदी (Hindi)</SelectItem>
-                    <SelectItem value="ta">தமிழ் (Tamil)</SelectItem>
-                    <SelectItem value="te">తెలుగు (Telugu)</SelectItem>
-                    <SelectItem value="ml">മലയാളം (Malayalam)</SelectItem>
-                    <SelectItem value="mr">मराठी (Marathi)</SelectItem>
-                    <SelectItem value="kn">ಕನ್ನಡ (Kannada)</SelectItem>
-                  </SelectContent>
-                </Select>
-            </div>
-            <div className="border-t sm:border-t-0 sm:border-l border-gray-300 h-full"></div>
-             <div className="flex flex-col items-center w-full sm:w-auto">
-                 <p className="text-sm text-center text-muted-foreground mb-2">For Public Users</p>
-                <Button onClick={handleAnonymousSignIn} disabled={isPending} className="w-full max-w-[200px] h-9">
-                    <UserCheck className="mr-2 h-4 w-4" />
-                    Sign In Anonymously
-                </Button>
-            </div>
+      
+       <Card className="w-full max-w-sm p-4 mb-6 shadow-md rounded-xl border border-gray-300 bg-white/50 backdrop-blur-sm">
+        <div className="flex flex-col items-center w-full">
+            <p className="text-sm text-center text-muted-foreground mb-2">Select Language</p>
+            <Select value={language} onValueChange={(value) => handleLanguageChange(value as Language)} disabled={isPending}>
+              <SelectTrigger className="w-full max-w-[200px] bg-white h-9">
+                <SelectValue placeholder="Select Language" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="en">English</SelectItem>
+                <SelectItem value="hi">हिंदी (Hindi)</SelectItem>
+                <SelectItem value="ta">தமிழ் (Tamil)</SelectItem>
+                <SelectItem value="te">తెలుగు (Telugu)</SelectItem>
+                <SelectItem value="ml">മലയാളം (Malayalam)</SelectItem>
+                <SelectItem value="mr">मराठी (Marathi)</SelectItem>
+                <SelectItem value="kn">ಕನ್ನಡ (Kannada)</SelectItem>
+              </SelectContent>
+            </Select>
         </div>
       </Card>
       
-      <div className="w-full max-w-3xl text-center mb-4">
+      <div className="w-full max-w-4xl text-center mb-4">
         <h2 className="text-xl font-semibold text-blue-800">{t['select_role_prompt']}</h2>
       </div>
       
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-3xl">
-        {officialRoles.map((role) => {
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 w-full max-w-4xl">
+        {(Object.keys(roles) as UserRole[]).map((role) => {
             const Icon = roleIcons[role];
             return (
               <Card 
                 key={role}
                 className="cursor-pointer hover:border-primary hover:scale-105 transition-all rounded-lg shadow-lg bg-white/80 backdrop-blur-sm group"
-                onClick={() => setSelectedRole(role)}
+                onClick={() => handleRoleSelect(role)}
               >
                 <CardContent className="flex flex-col items-center text-center p-6">
                     <div className="p-4 bg-primary/10 rounded-full mb-4 border border-primary/20 group-hover:bg-primary/20 transition-colors">

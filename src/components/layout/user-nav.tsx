@@ -48,14 +48,15 @@ export function UserNav({ user: serverUser, translations }: UserNavProps) {
     return null;
   }
 
-  const userInitial = user.displayName ? user.displayName.charAt(0).toUpperCase() : user.email ? user.email.charAt(0).toUpperCase() : 'U';
+  const displayName = user.displayName || user.email || 'User';
+  const userInitial = displayName.charAt(0).toUpperCase();
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-10 w-10 rounded-full">
           <Avatar className="h-10 w-10">
-            <AvatarImage src={user.photoURL || ''} alt={user.displayName || user.email || 'User'} />
+            <AvatarImage src={user.photoURL || ''} alt={displayName} />
             <AvatarFallback>{userInitial}</AvatarFallback>
           </Avatar>
         </Button>
@@ -63,10 +64,10 @@ export function UserNav({ user: serverUser, translations }: UserNavProps) {
       <DropdownMenuContent className="w-56" align="end" forceMount>
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">{user.displayName || 'User'}</p>
-            <p className="text-xs leading-none text-muted-foreground">
+            <p className="text-sm font-medium leading-none">{displayName}</p>
+            {user.displayName && <p className="text-xs leading-none text-muted-foreground">
               {user.email || 'No email provided'}
-            </p>
+            </p>}
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
