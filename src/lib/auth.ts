@@ -18,6 +18,7 @@ export async function setRoleAndRedirect(role: UserRole) {
   cookieStore.set(COOKIE_NAME, role, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
+    sameSite: 'strict', // Explicitly set SameSite attribute
     maxAge: 60 * 60 * 24 * 7, // One week
     path: '/',
   });
