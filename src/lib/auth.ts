@@ -14,7 +14,8 @@ const COOKIE_NAME = 'jala_suraksha_user_role';
 // This function now only sets the role cookie and redirects.
 // The actual Firebase sign-in is handled on the client.
 export async function setRoleAndRedirect(role: UserRole) {
-  cookies().set(COOKIE_NAME, role, {
+  const cookieStore = await cookies();
+  cookieStore.set(COOKIE_NAME, role, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     maxAge: 60 * 60 * 24 * 7, // One week
@@ -29,12 +30,13 @@ export async function setRoleAndRedirect(role: UserRole) {
 }
 
 export async function logout() {
-  cookies().delete(COOKIE_NAME);
+  const cookieStore = await cookies();
+  cookieStore.delete(COOKIE_NAME);
   redirect('/login');
 }
 
 export async function getUserRole(): Promise<UserRole | null> {
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   const roleCookie = cookieStore.get(COOKIE_NAME);
   const role = roleCookie?.value;
   return role ? (role as UserRole) : null;
@@ -55,15 +57,17 @@ export async function signUpWithEmail(email: string, password: string, role: Use
       // If user not found, continue to create user.
     }
 
+    const displayName = email.split('@')[0];
     const userRecord = await auth.createUser({
       email,
       password,
-      displayName: email.split('@')[0], // Default display name
+      displayName: displayName,
     });
 
     await db.collection('users').doc(userRecord.uid).set({
       uid: userRecord.uid,
       email: userRecord.email,
+      name: displayName, // Add name to the firestore document
       role: role,
       createdAt: FieldValue.serverTimestamp(),
     });

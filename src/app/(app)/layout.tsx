@@ -1,7 +1,6 @@
 
 import React from 'react';
 import { redirect } from 'next/navigation';
-
 import { Sidebar, SidebarProvider } from '@/components/ui/sidebar';
 import { Header } from '@/components/layout/header';
 import { SidebarNav } from '@/components/layout/sidebar-nav';
