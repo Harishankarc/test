@@ -67,20 +67,20 @@ service cloud.firestore {
      *   This data should only be managed via a backend admin process.
      */
     match /states/{stateId} {
-      allow list, get: if true;
+      allow get: if isSignedIn(); // Allow reading a single state document
 
       match /districts/{districtId} {
-        allow list, get: if true;
+        allow list, get: if isSignedIn();
 
         match /mandals/{mandalId} {
-          allow list, get: if true;
+          allow list, get: if isSignedIn();
           
           match /panchayats/{panchayatId} {
-            allow list, get: if true;
+            allow list, get: if isSignedIn();
 
             // Allow reads on all collections within a panchayat (pipelines, markers, etc.)
             match /{collection}/{docId} {
-              allow get, list: if true;
+              allow get, list: if isSignedIn();
             }
           }
         }
@@ -90,6 +90,11 @@ service cloud.firestore {
       match /{path=**} {
         allow write: if false;
       }
+    }
+    
+    // This is the new rule that allows listing all states.
+    match /states {
+        allow list: if isSignedIn();
     }
   }
 }
