@@ -32,14 +32,28 @@ export interface PumpLog {
  * @param operatorId The UID of the operator.
  */
 export const useOperatorProfile = (operatorId: string | undefined | null) => {
-    const { firestore } = useFirebase();
+    const { firestore, user } = useFirebase();
 
     const memoizedDocRef = useMemoFirebase(() => {
         if (!firestore || !operatorId) return null;
         return doc(firestore, 'operatorProfiles', operatorId);
     }, [firestore, operatorId]);
     
-    return useDoc<OperatorProfile>(memoizedDocRef);
+    const { data, isLoading, error } = useDoc<OperatorProfile>(memoizedDocRef);
+
+    // If loading is finished and no data is found, return a default profile to unlock the UI.
+    if (!isLoading && !data && user) {
+        const defaultProfile: OperatorProfile = {
+            uid: user.uid,
+            name: user.displayName || 'Default Operator',
+            dischargeRate: 500, // Default LPM
+            motorHP: 5,         // Default HP
+            plannedRunHours: 8, // Default hours
+        };
+        return { data: defaultProfile, isLoading: false, error: null };
+    }
+    
+    return { data, isLoading, error };
 }
 
 
@@ -83,5 +97,6 @@ export const useLastActivePumpLog = (operatorId: string | undefined | null) => {
 
     return { data: activeLog, isLoading, error };
 }
+
 
 
