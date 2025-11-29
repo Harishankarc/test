@@ -39,6 +39,7 @@ const locationData = {
             {
                 id: "pl-main-1",
                 name: "Main Feeder Line",
+                type: "main",
                 status: "working",
                 lastUpdated: new Date().toISOString(),
                 details: { lengthKm: 2.5, flowCapacityMLD: 1.5, pressure: 5 },
@@ -51,6 +52,7 @@ const locationData = {
             {
                 id: "pl-dist-a",
                 name: "Hamlet A Distribution",
+                type: "distribution",
                 status: "working",
                 lastUpdated: new Date().toISOString(),
                 details: { lengthKm: 1.2, flowCapacityMLD: 0.5, pressure: 4.5 },
@@ -65,6 +67,7 @@ const locationData = {
             {
                 id: "LPK-MAIN-01",
                 name: "Lepakshi Main Feeder",
+                type: "main",
                 status: "working",
                 lastUpdated: new Date().toISOString(),
                 details: { lengthKm: 3.1, flowCapacityMLD: 2.0, pressure: 5.2 },
@@ -77,6 +80,7 @@ const locationData = {
             {
                 id: "LPK-DIST-TPL",
                 name: "Temple Road Distribution",
+                type: "distribution",
                 status: "attention",
                 lastUpdated: new Date().toISOString(),
                 details: { lengthKm: 0.8, flowCapacityMLD: 0.4, pressure: 4.1 },
@@ -88,6 +92,13 @@ const locationData = {
             }
         ]
     },
+    markers: {
+        'lepaskhi': [
+            { id: 'M-OHT-01', name: 'Main Overhead Tank', type: 'Overhead Tank', location: { latitude: 13.808, longitude: 77.605 }, status: 'operational' },
+            { id: 'M-PMP-01', name: 'Main Pump House', type: 'Pump House', location: { latitude: 13.8085, longitude: 77.6045 }, status: 'operational' },
+            { id: 'M-VLV-01', name: 'Junction 1 Valve', type: 'Valve', location: { latitude: 13.805, longitude: 77.612 }, status: 'operational' },
+        ]
+    },
     alerts: [
         {
             id: 'alert-001',
@@ -95,7 +106,7 @@ const locationData = {
             type: 'Leakage',
             priority: 'High',
             location: { latitude: 13.806, longitude: 77.613 },
-            timestamp: new Date().toISOString()
+            timestamp: new Date()
         },
         {
             id: 'alert-002',
@@ -103,7 +114,7 @@ const locationData = {
             type: 'Pump Fault',
             priority: 'Medium',
             location: { latitude: 10.9335, longitude: 77.0015 },
-            timestamp: new Date().toISOString()
+            timestamp: new Date()
         }
     ]
 };
@@ -155,6 +166,14 @@ async function seedDatabase() {
                                 batch.set(pipelineRef, pipeline);
                             }
                         }
+                        
+                        // Seed markers for this panchayat
+                        if (locationData.markers[panchayatId as keyof typeof locationData.markers]) {
+                            for (const marker of locationData.markers[panchayatId as keyof typeof locationData.markers]) {
+                                const markerRef = doc(db, `states/${stateId}/districts/${districtId}/mandals/${mandalId}/panchayats/${panchayatId}/markers`, marker.id);
+                                batch.set(markerRef, marker);
+                            }
+                        }
                     }
                 }
              }
@@ -164,7 +183,7 @@ async function seedDatabase() {
     }
     
     await batch.commit();
-    console.log('Database seeded successfully with location and pipeline data!');
+    console.log('Database seeded successfully with location, pipeline, and marker data!');
     // The script will auto-terminate, no need for process.exit() in this environment
   } catch (error) {
     console.error('Error seeding database:', error);
@@ -173,3 +192,5 @@ async function seedDatabase() {
 }
 
 seedDatabase();
+
+    
