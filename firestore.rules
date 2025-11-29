@@ -32,6 +32,10 @@ service cloud.firestore {
       return isSignedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == role;
     }
 
+     function isOfficial() {
+      return hasRole('vwsc') || hasRole('gp_head') || hasRole('engineer');
+    }
+
     // =====================================================================
     // Collection-Specific Rules
     // =====================================================================
@@ -47,6 +51,28 @@ service cloud.firestore {
       allow get: if isOwner(userId);
       allow create: if isOwner(userId) && request.resource.data.uid == userId;
       allow list, update, delete: if false;
+    }
+    
+    /**
+     * Operator Profiles:
+     * - Any official can read any operator's profile for analytics.
+     * - A VWSC member (operator) can only create or update their own profile.
+     */
+    match /operatorProfiles/{operatorId} {
+      allow get: if isOfficial();
+      allow create, update: if isOwner(operatorId) && hasRole('vwsc');
+      allow delete, list: if false;
+    }
+    
+    /**
+     * Pump Logs:
+     * - GP Heads and Engineers can read logs for any operator.
+     * - VWSC members (operators) can only access their own logs.
+     */
+    match /pumpLogs/{operatorId}/logs/{logId} {
+        allow list, get: if (hasRole('gp_head') || hasRole('engineer')) || isOwner(operatorId);
+        allow create, update: if isOwner(operatorId) && hasRole('vwsc');
+        allow delete: if false;
     }
 
     /**
