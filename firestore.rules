@@ -59,7 +59,7 @@ service cloud.firestore {
      * - A VWSC member (operator) can only create or update their own profile.
      */
     match /operatorProfiles/{operatorId} {
-      allow get: if isOfficial();
+      allow get: if isOfficial() || isOwner(operatorId);
       allow create, update: if isOwner(operatorId) && hasRole('vwsc');
       allow delete, list: if false;
     }
