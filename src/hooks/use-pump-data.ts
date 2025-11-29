@@ -2,7 +2,8 @@
 'use client';
 
 import { useFirebase, useMemoFirebase } from "@/firebase";
-import { useDoc, useCollection, WithId } from "@/firebase/firestore";
+import { useDoc } from "@/firebase/firestore/use-doc";
+import { useCollection, WithId } from "@/firebase/firestore/use-collection";
 import { doc, collection, query, orderBy, limit } from "firebase/firestore";
 
 // --- Type Definitions ---
@@ -82,4 +83,5 @@ export const useLastActivePumpLog = (operatorId: string | undefined | null) => {
 
     return { data: activeLog, isLoading, error };
 }
+
 
