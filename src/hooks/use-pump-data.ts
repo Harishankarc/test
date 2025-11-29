@@ -5,6 +5,8 @@ import { useFirebase, useMemoFirebase } from "@/firebase";
 import { useDoc } from "@/firebase/firestore/use-doc";
 import { useCollection, WithId } from "@/firebase/firestore/use-collection";
 import { doc, collection, query, orderBy, limit } from "firebase/firestore";
+import { useState, useEffect } from "react";
+import { FAKE_PUMP_LOGS_KEY } from "./use-pump-session";
 
 // --- Type Definitions ---
 
@@ -17,6 +19,7 @@ export interface OperatorProfile {
 }
 
 export interface PumpLog {
+    id: string;
     onTime: string; // ISO string
     offTime?: string; // ISO string
     durationHours?: number;
@@ -59,10 +62,12 @@ export const useOperatorProfile = (operatorId: string | undefined | null) => {
 
 /**
  * Fetches the pump logs for a specific operator, ordered by most recent.
+ * FALLS BACK TO FAKE DATA from local storage if no real data is found.
  * @param operatorId The UID of the operator.
  */
 export const usePumpLogs = (operatorId: string | undefined | null) => {
     const { firestore } = useFirebase();
+    const [fakeLogs, setFakeLogs] = useState<WithId<PumpLog>[]>([]);
 
     const memoizedQuery = useMemoFirebase(() => {
         if (!firestore || !operatorId) return null;
@@ -70,7 +75,33 @@ export const usePumpLogs = (operatorId: string | undefined | null) => {
         return query(logsRef, orderBy('onTime', 'desc'));
     }, [firestore, operatorId]);
 
-    return useCollection<PumpLog>(memoizedQuery);
+    const { data: realLogs, isLoading: isLoadingReal, error: realError } = useCollection<PumpLog>(memoizedQuery);
+
+    // Effect to load fake logs from local storage
+    useEffect(() => {
+        const loadFakeLogs = () => {
+            const logsRaw = localStorage.getItem(FAKE_PUMP_LOGS_KEY);
+            if (logsRaw) {
+                try {
+                    setFakeLogs(JSON.parse(logsRaw));
+                } catch (e) {
+                    console.error("Failed to parse fake logs from storage", e);
+                }
+            }
+        };
+
+        loadFakeLogs();
+
+        // Listen for storage changes to update logs in real-time across components
+        window.addEventListener('storage', loadFakeLogs);
+        return () => window.removeEventListener('storage', loadFakeLogs);
+    }, []);
+
+    // Determine which data to return
+    const dataToReturn = realLogs && realLogs.length > 0 ? realLogs : fakeLogs;
+    const isLoading = isLoadingReal && (!dataToReturn || dataToReturn.length === 0);
+
+    return { data: dataToReturn, isLoading, error: realError };
 }
 
 
@@ -97,6 +128,3 @@ export const useLastActivePumpLog = (operatorId: string | undefined | null) => {
 
     return { data: activeLog, isLoading, error };
 }
-
-
-

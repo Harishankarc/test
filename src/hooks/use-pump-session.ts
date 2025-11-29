@@ -5,7 +5,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useFirebase } from '@/firebase';
 import { collection, addDoc, doc, updateDoc, serverTimestamp } from 'firebase/firestore';
 import { useToast } from './use-toast';
-import { useLastActivePumpLog, OperatorProfile } from './use-pump-data';
+import { useLastActivePumpLog, OperatorProfile, PumpLog } from './use-pump-data';
 
 interface ActiveSession {
   status: 'ON' | 'OFF';
@@ -14,6 +14,8 @@ interface ActiveSession {
 }
 
 const PUMP_SESSION_KEY = 'jalsaathi_pump_session';
+export const FAKE_PUMP_LOGS_KEY = 'jalsaathi_fake_pump_logs';
+
 
 export function usePumpSession(operatorId: string | null | undefined, operatorProfile: OperatorProfile | null) {
   const { firestore } = useFirebase();
@@ -93,24 +95,56 @@ export function usePumpSession(operatorId: string | null | undefined, operatorPr
 
   // 4. PUMP OFF action (FAKE)
   const stopPump = useCallback(async () => {
-    if (!activeSession.logId) {
-      toast({ variant: 'destructive', title: 'Cannot stop pump', description: 'No active session found.' });
+    if (!activeSession.logId || !activeSession.lastOnTime || !operatorProfile) {
+      toast({ variant: 'destructive', title: 'Cannot stop pump', description: 'No active session or profile found.' });
       return;
     }
-
     setIsLoading(true);
-
-    // Simulate network delay
     await new Promise(resolve => setTimeout(resolve, 300));
+
+    const onTime = new Date(activeSession.lastOnTime);
+    const offTime = new Date();
+    const durationSeconds = (offTime.getTime() - onTime.getTime()) / 1000;
+    const durationHours = durationSeconds / 3600;
+    const durationMinutes = durationSeconds / 60;
+    
+    const waterProducedLiters = operatorProfile.dischargeRate * durationMinutes;
+    const energyUsedKWh = operatorProfile.motorHP * 0.746 * durationHours;
+
+    const newLog: PumpLog = {
+        id: activeSession.logId,
+        onTime: onTime.toISOString(),
+        offTime: offTime.toISOString(),
+        durationHours,
+        waterProducedLiters,
+        energyUsedKWh,
+        operatorId: operatorProfile.uid
+    };
+
+    try {
+        const existingLogsRaw = localStorage.getItem(FAKE_PUMP_LOGS_KEY);
+        const existingLogs = existingLogsRaw ? JSON.parse(existingLogsRaw) : [];
+        const updatedLogs = [newLog, ...existingLogs];
+        localStorage.setItem(FAKE_PUMP_LOGS_KEY, JSON.stringify(updatedLogs));
+
+        // Manually trigger a storage event to notify other hooks/tabs
+        window.dispatchEvent(new StorageEvent('storage', {
+            key: FAKE_PUMP_LOGS_KEY,
+            newValue: JSON.stringify(updatedLogs)
+        }));
+
+    } catch (e) {
+        console.error("Failed to save fake log to local storage", e);
+    }
     
     localStorage.removeItem(PUMP_SESSION_KEY);
     setActiveSession({ status: 'OFF', logId: null, lastOnTime: null });
     setElapsedSeconds(0);
 
-    toast({ title: 'Pump OFF (Simulated)', description: 'Session ended.' });
+    toast({ title: 'Pump OFF (Simulated)', description: 'Session ended and fake log created.' });
     
     setIsLoading(false);
-  }, [activeSession, toast]);
+  }, [activeSession, operatorProfile, toast]);
 
   return { 
     activeSession, 
