@@ -29,12 +29,24 @@ export default function OperatorProfilePage() {
 
     const form = useForm<z.infer<typeof profileSchema>>({
         resolver: zodResolver(profileSchema),
-        values: { // Use values to dynamically update form from Firestore data
-            dischargeRate: operatorProfile?.dischargeRate || 0,
-            motorHP: operatorProfile?.motorHP || 0,
-            plannedRunHours: operatorProfile?.plannedRunHours || 0,
+        defaultValues: {
+            dischargeRate: 0,
+            motorHP: 0,
+            plannedRunHours: 0,
         }
     });
+
+    // Effect to update the form once the operator profile data is loaded from Firestore.
+    React.useEffect(() => {
+        if (operatorProfile) {
+            form.reset({
+                dischargeRate: operatorProfile.dischargeRate || 0,
+                motorHP: operatorProfile.motorHP || 0,
+                plannedRunHours: operatorProfile.plannedRunHours || 0,
+            });
+        }
+    }, [operatorProfile, form]);
+
 
      if (isLoading) {
         return (
@@ -127,7 +139,7 @@ export default function OperatorProfilePage() {
                                 </FormItem>
                             )}
                         />
-                        <Button type="submit" className="w-full" disabled={isSubmitting}>
+                        <Button type="submit" className="w-full" disabled={isSubmitting || isLoading}>
                             {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                             Save Profile
                         </Button>
@@ -137,4 +149,3 @@ export default function OperatorProfilePage() {
         </Card>
     );
 }
-
