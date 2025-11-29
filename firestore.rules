@@ -60,7 +60,7 @@ service cloud.firestore {
      */
     match /operatorProfiles/{operatorId} {
       allow get: if isOfficial() || isOwner(operatorId);
-      allow create, update: if isOwner(operatorId) && hasRole('vwsc');
+      allow create, update: if isOwner(operatorId) && isOfficial();
       allow delete, list: if false;
     }
     
@@ -71,7 +71,7 @@ service cloud.firestore {
      */
     match /pumpLogs/{operatorId}/logs/{logId} {
         allow list, get: if (hasRole('gp_head') || hasRole('engineer')) || isOwner(operatorId);
-        allow create, update: if isOwner(operatorId) && hasRole('vwsc');
+        allow create, update: if isOwner(operatorId) && isOfficial();
         allow delete: if false;
     }
 
