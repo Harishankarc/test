@@ -50,6 +50,7 @@ export function UserNav({ user: serverUser, translations }: UserNavProps) {
 
   const displayName = user.displayName || user.email || 'User';
   const userInitial = displayName.charAt(0).toUpperCase();
+  const displayEmail = user.displayName ? user.email : null;
 
   return (
     <DropdownMenu>
@@ -65,8 +66,8 @@ export function UserNav({ user: serverUser, translations }: UserNavProps) {
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
             <p className="text-sm font-medium leading-none">{displayName}</p>
-            {user.displayName && <p className="text-xs leading-none text-muted-foreground">
-              {user.email || 'No email provided'}
+            {displayEmail && <p className="text-xs leading-none text-muted-foreground">
+              {displayEmail}
             </p>}
           </div>
         </DropdownMenuLabel>
