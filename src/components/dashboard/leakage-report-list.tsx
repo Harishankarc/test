@@ -78,6 +78,14 @@ const LeakCard = ({ report, onUpdateReport }: { report: LeakageReport; onUpdateR
     const handleReject = () => {
         onUpdateReport({ ...report, status: 'Rejected', rejectionReason: rejectionReason || 'No reason provided.', rejectedAt: new Date().toISOString() });
     };
+    
+    const handleClose = () => {
+        onUpdateReport({ ...report, status: 'Closed' });
+    }
+
+    const handleRework = () => {
+        onUpdateReport({ ...report, status: 'Rework' });
+    }
 
     // Operator Actions
     const handleStartTask = () => {
@@ -116,38 +124,46 @@ const LeakCard = ({ report, onUpdateReport }: { report: LeakageReport; onUpdateR
             </CardContent>
             <CardFooter className="p-0 flex flex-col items-stretch">
                 {/* Operator Actions section - Conditionally rendered based on status */}
-                {['Approved', 'In Progress'].includes(report.status) && (
+                {['Approved', 'In Progress', 'Rework'].includes(report.status) && (
                     <div className="p-4 bg-blue-500/10 flex justify-end items-center">
-                        {report.status === 'Approved' && <Button size="sm" onClick={handleStartTask}><Play className="mr-2 h-4 w-4"/>Start Task</Button>}
+                        {(report.status === 'Approved' || report.status === 'Rework') && <Button size="sm" onClick={handleStartTask}><Play className="mr-2 h-4 w-4"/>Start Task</Button>}
                         {report.status === 'In Progress' && <Button size="sm" onClick={handleEndTask}><Check className="mr-2 h-4 w-4"/>End Task</Button>}
                     </div>
                 )}
                 
                 {/* Gram Panchayat Actions section - Conditionally rendered based on status */}
-                {report.status === 'Pending Approval' && (
+                {['Pending Approval', 'Resolved'].includes(report.status) && (
                     <>
                         <Separator />
                         <div className="p-4 flex flex-col sm:flex-row gap-2 justify-between items-center">
                             <p className="text-xs font-semibold text-gray-500">GRAM PANCHAYAT ACTION</p>
-                            <div className="flex gap-2">
-                                <Button size="sm" variant="outline" onClick={handleApprove}>Approve</Button>
-                                <AlertDialog>
-                                    <AlertDialogTrigger asChild>
-                                        <Button size="sm" variant="destructive">Reject</Button>
-                                    </AlertDialogTrigger>
-                                    <AlertDialogContent>
-                                        <AlertDialogHeader><AlertDialogTitle>Reject Leak Report?</AlertDialogTitle><AlertDialogDescription>Please provide a reason for rejection. This will be sent to the operator.</AlertDialogDescription></AlertDialogHeader>
-                                        <div className="space-y-2">
-                                            <Label htmlFor="rejection-reason">Reason</Label>
-                                            <Input id="rejection-reason" value={rejectionReason} onChange={(e) => setRejectionReason(e.target.value)} placeholder="e.g., Duplicate report" />
-                                        </div>
-                                        <AlertDialogFooter>
-                                            <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                            <AlertDialogAction onClick={handleReject}>Confirm Rejection</AlertDialogAction>
-                                        </AlertDialogFooter>
-                                    </AlertDialogContent>
-                                </AlertDialog>
-                            </div>
+                            {report.status === 'Pending Approval' && (
+                                <div className="flex gap-2">
+                                    <Button size="sm" variant="outline" onClick={handleApprove}>Approve</Button>
+                                    <AlertDialog>
+                                        <AlertDialogTrigger asChild>
+                                            <Button size="sm" variant="destructive">Reject</Button>
+                                        </AlertDialogTrigger>
+                                        <AlertDialogContent>
+                                            <AlertDialogHeader><AlertDialogTitle>Reject Leak Report?</AlertDialogTitle><AlertDialogDescription>Please provide a reason for rejection. This will be sent to the operator.</AlertDialogDescription></AlertDialogHeader>
+                                            <div className="space-y-2">
+                                                <Label htmlFor="rejection-reason">Reason</Label>
+                                                <Input id="rejection-reason" value={rejectionReason} onChange={(e) => setRejectionReason(e.target.value)} placeholder="e.g., Duplicate report" />
+                                            </div>
+                                            <AlertDialogFooter>
+                                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                <AlertDialogAction onClick={handleReject}>Confirm Rejection</AlertDialogAction>
+                                            </AlertDialogFooter>
+                                        </AlertDialogContent>
+                                    </AlertDialog>
+                                </div>
+                            )}
+                            {report.status === 'Resolved' && (
+                                 <div className="flex gap-2">
+                                    <Button size="sm" variant="outline" onClick={handleClose}>Mark as Closed</Button>
+                                    <Button size="sm" variant="destructive" onClick={handleRework}>Request Rework</Button>
+                                 </div>
+                            )}
                         </div>
                     </>
                 )}
@@ -173,3 +189,5 @@ export function LeakageReportList({ reports, onUpdateReport }: { reports: Leakag
         </div>
     )
 }
+
+    
