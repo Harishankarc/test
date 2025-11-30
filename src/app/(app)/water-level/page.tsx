@@ -10,13 +10,9 @@ import { useWaterLevel } from "@/hooks/use-water-level";
 
 export default function WaterLevelPage() {
     const { level: mainOHTLevel, lastUpdated } = useWaterLevel('TNK-01', 75);
-    const { level: hamlet1Level } = useWaterLevel('TNK-02', 90);
-    const { level: schoolLevel } = useWaterLevel('TNK-03', 40);
 
     const waterLevelData = [
         { id: 'TNK-01', location: 'Main OHT', level: mainOHTLevel, capacity: 50000, lastUpdated: lastUpdated },
-        { id: 'TNK-02', location: 'Hamlet 1 OHT', level: hamlet1Level, capacity: 20000, lastUpdated: '5 mins ago' },
-        { id: 'TNK-03', location: 'School Reservoir', level: schoolLevel, capacity: 10000, lastUpdated: '1 hour ago' },
     ];
     
     // In a real app, this would trigger a re-fetch or recalculation.
