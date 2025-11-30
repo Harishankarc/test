@@ -5,12 +5,19 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Hand } from 'lucide-react';
 import { useWaterLevel } from '@/hooks/use-water-level';
+import { cn } from '@/lib/utils';
 
-export function ManualLevelUpdate() {
+interface ManualLevelUpdateProps {
+  isEnabled: boolean;
+  onUpdate: () => void;
+}
+
+export function ManualLevelUpdate({ isEnabled, onUpdate }: ManualLevelUpdateProps) {
   const { updateLevel, isUpdating } = useWaterLevel('TNK-01'); // Target the Main OHT
 
   const handleUpdate = (level: number) => {
     updateLevel(level);
+    onUpdate(); // Notify parent that an update has been made
   };
 
   const levels = [
@@ -22,13 +29,15 @@ export function ManualLevelUpdate() {
   ];
 
   return (
-    <Card>
+    <Card className={cn("transition-opacity", !isEnabled && "opacity-50 pointer-events-none")}>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Hand className="h-5 w-5 text-primary" />
           Manual Tank Level
         </CardTitle>
-        <CardDescription>Override calculated level for the Main OHT based on visual check.</CardDescription>
+        <CardDescription>
+            {isEnabled ? 'Select the current level based on your visual check.' : 'This will be enabled after a pump session ends.'}
+        </CardDescription>
       </CardHeader>
       <CardContent className="grid grid-cols-3 sm:grid-cols-5 gap-2">
         {levels.map(({ label, value }) => (
@@ -36,7 +45,7 @@ export function ManualLevelUpdate() {
             key={value}
             variant="outline"
             onClick={() => handleUpdate(value)}
-            disabled={isUpdating}
+            disabled={isUpdating || !isEnabled}
           >
             {label}
           </Button>

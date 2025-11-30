@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
@@ -24,6 +23,7 @@ export function usePumpSession(operatorId: string | null | undefined, operatorPr
   const [activeSession, setActiveSession] = useState<ActiveSession>({ status: 'OFF', logId: null, lastOnTime: null });
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
+  const [isManualUpdateEnabled, setManualUpdateEnabled] = useState(false);
 
   // This hook is no longer strictly needed for fake mode, but we keep it to not break dependencies.
   // In a real scenario, it finds the last *unfinished* log from Firestore on initial load
@@ -87,6 +87,7 @@ export function usePumpSession(operatorId: string | null | undefined, operatorPr
     localStorage.setItem(PUMP_SESSION_KEY, JSON.stringify({ logId: newSession.logId, lastOnTime: newSession.lastOnTime }));
     setActiveSession(newSession);
     setElapsedSeconds(0);
+    setManualUpdateEnabled(false); // Disable manual update when pump starts
 
     toast({ title: 'Pump ON (Simulated)', description: 'A new pump session has started.' });
     
@@ -140,8 +141,9 @@ export function usePumpSession(operatorId: string | null | undefined, operatorPr
     localStorage.removeItem(PUMP_SESSION_KEY);
     setActiveSession({ status: 'OFF', logId: null, lastOnTime: null });
     setElapsedSeconds(0);
+    setManualUpdateEnabled(true); // Enable manual update after pump stops
 
-    toast({ title: 'Pump OFF (Simulated)', description: 'Session ended and fake log created.' });
+    toast({ title: 'Pump OFF (Simulated)', description: 'Session ended. Ready for manual tank level update.' });
     
     setIsLoading(false);
   }, [activeSession, operatorProfile, toast]);
@@ -152,6 +154,8 @@ export function usePumpSession(operatorId: string | null | undefined, operatorPr
     stopPump, 
     elapsedSeconds, 
     isReady: !isLoading,
-    isLoading
+    isLoading,
+    isManualUpdateEnabled,
+    setManualUpdateEnabled,
   };
 }

@@ -24,7 +24,7 @@ function formatDuration(seconds: number) {
 export default function PumpStatusPage() {
     const { user } = useFirebase();
     const { data: operatorProfile, isLoading: isLoadingProfile } = useOperatorProfile(user?.uid);
-    const { activeSession, startPump, stopPump, elapsedSeconds, isReady, isLoading: isSessionLoading } = usePumpSession(user?.uid, operatorProfile);
+    const { activeSession, startPump, stopPump, elapsedSeconds, isReady, isLoading: isSessionLoading, isManualUpdateEnabled, setManualUpdateEnabled } = usePumpSession(user?.uid, operatorProfile);
     const { data: logs, isLoading: isLoadingLogs } = usePumpLogs(user?.uid);
 
     const today = new Date();
@@ -96,7 +96,7 @@ export default function PumpStatusPage() {
                         </Card>
                     </CardContent>
                 </Card>
-                <ManualLevelUpdate />
+                <ManualLevelUpdate isEnabled={isManualUpdateEnabled} onUpdate={() => setManualUpdateEnabled(false)} />
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
