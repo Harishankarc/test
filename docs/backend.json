@@ -20,11 +20,14 @@
       "properties": {
         "uid": { "type": "string", "description": "The operator's user ID, matching the one in Auth." },
         "name": { "type": "string", "description": "The operator's name." },
+        "pumpType": { "type": "string", "description": "The model or type of the pump." },
         "dischargeRate": { "type": "number", "description": "The pump's discharge rate in Liters per Minute." },
         "motorHP": { "type": "number", "description": "The pump motor's horsepower." },
-        "plannedRunHours": { "type": "number", "description": "The daily planned run hours for the pump." }
+        "tankHeight": { "type": "number", "description": "The total height of the main water tank in meters." },
+        "tankBaseArea": { "type": "number", "description": "The base area of the main water tank in square meters." },
+        "distributionNetworkDetails": { "type": "string", "description": "A brief description of the distribution network." }
       },
-      "required": ["uid", "name", "dischargeRate", "motorHP", "plannedRunHours"]
+      "required": ["uid", "name", "pumpType", "dischargeRate", "motorHP", "tankHeight", "tankBaseArea"]
     },
     "PumpLog": {
       "title": "Pump Log",

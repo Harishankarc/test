@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -14,11 +13,15 @@ import { useFirebase } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
 import { doc, setDoc } from 'firebase/firestore';
 import { useOperatorProfile, OperatorProfile } from '@/hooks/use-pump-data';
+import { Textarea } from '@/components/ui/textarea';
 
 const profileSchema = z.object({
+  pumpType: z.string().min(1, { message: "Pump type is required." }),
   dischargeRate: z.coerce.number().positive({ message: "Must be a positive number." }),
   motorHP: z.coerce.number().positive({ message: "Must be a positive number." }),
-  plannedRunHours: z.coerce.number().min(0, { message: "Cannot be negative." }),
+  tankHeight: z.coerce.number().positive({ message: "Must be a positive number." }),
+  tankBaseArea: z.coerce.number().positive({ message: "Must be a positive number." }),
+  distributionNetworkDetails: z.string().optional(),
 });
 
 export default function OperatorProfilePage() {
@@ -30,9 +33,12 @@ export default function OperatorProfilePage() {
     const form = useForm<z.infer<typeof profileSchema>>({
         resolver: zodResolver(profileSchema),
         defaultValues: {
+            pumpType: '',
             dischargeRate: 0,
             motorHP: 0,
-            plannedRunHours: 0,
+            tankHeight: 0,
+            tankBaseArea: 0,
+            distributionNetworkDetails: '',
         }
     });
 
@@ -40,9 +46,12 @@ export default function OperatorProfilePage() {
     React.useEffect(() => {
         if (operatorProfile) {
             form.reset({
+                pumpType: operatorProfile.pumpType || '',
                 dischargeRate: operatorProfile.dischargeRate || 0,
                 motorHP: operatorProfile.motorHP || 0,
-                plannedRunHours: operatorProfile.plannedRunHours || 0,
+                tankHeight: operatorProfile.tankHeight || 0,
+                tankBaseArea: operatorProfile.tankBaseArea || 0,
+                distributionNetworkDetails: operatorProfile.distributionNetworkDetails || '',
             });
         }
     }, [operatorProfile, form]);
@@ -64,7 +73,7 @@ export default function OperatorProfilePage() {
 
         toast({
             title: 'Profile Updated (Simulated)',
-            description: 'Your pump parameters have been saved.',
+            description: 'Your pump and tank parameters have been saved.',
         });
 
         setIsSubmitting(false);
@@ -75,16 +84,30 @@ export default function OperatorProfilePage() {
             <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                     <Settings />
-                    Operator Pump Profile
+                    Operator Infrastructure Profile
                 </CardTitle>
                 <CardDescription>
-                    Set the parameters for your pump. These values are crucial for automatic calculation of water production and energy usage.
+                    Set pump and tank parameters. These values are crucial for automatic calculation of water production, energy usage, and tank levels.
                 </CardDescription>
             </CardHeader>
             <CardContent>
                 <Form {...form}>
                     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
                         <FormField
+                            control={form.control}
+                            name="pumpType"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Pump Type</FormLabel>
+                                    <FormControl>
+                                        <Input placeholder="e.g., Submersible 5HP" {...field} />
+                                    </FormControl>
+                                    <FormDescription>The model or type of the pump.</FormDescription>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                         <FormField
                             control={form.control}
                             name="dischargeRate"
                             render={({ field }) => (
@@ -112,16 +135,46 @@ export default function OperatorProfilePage() {
                                 </FormItem>
                             )}
                         />
-                        <FormField
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <FormField
+                                control={form.control}
+                                name="tankHeight"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Tank Height</FormLabel>
+                                        <FormControl>
+                                            <Input type="number" {...field} />
+                                        </FormControl>
+                                        <FormDescription>Total height of the main tank, in meters.</FormDescription>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                            <FormField
+                                control={form.control}
+                                name="tankBaseArea"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Tank Base Area</FormLabel>
+                                        <FormControl>
+                                            <Input type="number" {...field} />
+                                        </FormControl>
+                                        <FormDescription>Surface area of the tank's base, in sq. meters.</FormDescription>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                        </div>
+                         <FormField
                             control={form.control}
-                            name="plannedRunHours"
+                            name="distributionNetworkDetails"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Daily Planned Run Hours</FormLabel>
+                                    <FormLabel>Distribution Network Details</FormLabel>
                                     <FormControl>
-                                        <Input type="number" {...field} />
+                                        <Textarea placeholder="e.g., 3 main distribution lines, 150 household connections..." {...field} />
                                     </FormControl>
-                                    <FormDescription>The target number of hours the pump should run each day.</FormDescription>
+                                    <FormDescription>Briefly describe the distribution network.</FormDescription>
                                     <FormMessage />
                                 </FormItem>
                             )}

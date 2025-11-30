@@ -15,7 +15,11 @@ export interface OperatorProfile {
     name: string;
     dischargeRate: number; // Liters per Minute
     motorHP: number; // Horsepower
-    plannedRunHours: number; // Daily planned hours
+    plannedRunHours: number; // Daily planned hours - This is deprecated but kept for compatibility
+    pumpType: string;
+    tankHeight: number; // in meters
+    tankBaseArea: number; // in square meters
+    distributionNetworkDetails?: string;
 }
 
 export interface PumpLog {
@@ -52,6 +56,9 @@ export const useOperatorProfile = (operatorId: string | undefined | null) => {
             dischargeRate: 500, // Default LPM
             motorHP: 5,         // Default HP
             plannedRunHours: 8, // Default hours
+            pumpType: '5HP Submersible',
+            tankHeight: 10,     // 10 meters
+            tankBaseArea: 20,   // 20 sq. meters
         };
         return { data: defaultProfile, isLoading: false, error: null };
     }
