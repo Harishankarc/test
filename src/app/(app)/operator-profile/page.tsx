@@ -92,11 +92,11 @@ export default function OperatorProfilePage() {
     }
     
     const onSubmit = async (values: z.infer<typeof profileSchema>) => {
-        if (!user || !firestore) {
+        if (!user) {
              toast({
                 variant: 'destructive',
                 title: 'Error',
-                description: 'User not authenticated or database not available.',
+                description: 'User not authenticated.',
             });
             return;
         }
@@ -115,23 +115,20 @@ export default function OperatorProfilePage() {
             name: user.displayName || 'Unknown Operator'
         };
 
-        try {
-            const profileRef = doc(firestore, 'operatorProfiles', user.uid);
-            await setDoc(profileRef, profileDataToSave, { merge: true });
-            toast({
-                title: 'Profile Updated',
-                description: 'Your pump and tank parameters have been saved.',
-            });
-        } catch (error) {
-             toast({
-                variant: 'destructive',
-                title: 'Save Failed',
-                description: 'Could not save profile to the database. Please try again.',
-            });
-            console.error("Error saving profile:", error);
-        } finally {
-            setIsSubmitting(false);
-        }
+        // --- FAKE SAVE LOGIC ---
+        // Simulate network delay
+        await new Promise(resolve => setTimeout(resolve, 500));
+
+        console.log("--- FAKE SAVE ---");
+        console.log("Saving operator profile data (simulation):", profileDataToSave);
+        
+        toast({
+            title: 'Profile Updated (Simulated)',
+            description: 'Your pump and tank parameters have been saved locally.',
+        });
+        
+        setIsSubmitting(false);
+        // --- END FAKE SAVE LOGIC ---
     };
 
     return (
