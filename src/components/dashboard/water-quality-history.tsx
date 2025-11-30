@@ -26,11 +26,11 @@ const standards = {
     alkalinity: { acceptable: (v: number) => v <= 200, permissible: (v: number) => v <= 600 },
     chloride: { acceptable: (v: number) => v <= 250, permissible: (v: number) => v <= 1000 },
     residualChlorine: { acceptable: (v: number) => v >= 0.2 && v <= 1.0, permissible: (v: number) => v >= 0.2 },
-    iron: { acceptable: (v: number) => v <= 0.3, permissible: (v: number) => v <= 0.3 },
-    nitrate: { acceptable: (v: number) => v <= 45, permissible: (v: number) => v <= 45 },
-    fluoride: { acceptable: (v: number) => v >= 0.6 && v <= 1.5, permissible: (v: number) => v >= 0.6 && v <= 1.5 },
+    iron: { acceptable: (v: number) => v <= 0.3, permissible: (v: number) => true },
+    nitrate: { acceptable: (v: number) => v <= 45, permissible: (v: number) => true },
+    fluoride: { acceptable: (v: number) => v >= 0.6 && v <= 1.5, permissible: (v: number) => true },
     tds: { acceptable: (v: number) => v <= 500, permissible: (v: number) => v <= 2000 },
-    arsenic: { acceptable: (v: number) => v <= 0.01, permissible: (v: number) => v <= 0.01 },
+    arsenic: { acceptable: (v: number) => v <= 0.01, permissible: (v: number) => true },
 };
 
 const evaluateWaterQuality = (data: WaterQualityFormData): 'Safe' | 'Warning' | 'Unsafe' => {

@@ -9,7 +9,7 @@ import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, For
 import { Input } from '@/components/ui/input';
 import React, { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
-import { Check, ChevronsRight, Loader2, Thermometer, TestTube, FlaskConical, Droplets, Microscope, Wind } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { Badge } from '../ui/badge';
@@ -76,11 +76,11 @@ export function WaterQualityLogForm({ onFormSubmit }: WaterQualityLogFormProps) 
     alkalinity: { acceptable: (v: number) => v <= 200, permissible: (v: number) => v <= 600, unit: 'mg/L' },
     chloride: { acceptable: (v: number) => v <= 250, permissible: (v: number) => v <= 1000, unit: 'mg/L' },
     residualChlorine: { acceptable: (v: number) => v >= 0.2 && v <= 1.0, permissible: (v: number) => v >= 0.2, unit: 'mg/L' },
-    iron: { acceptable: (v: number) => v <= 0.3, permissible: (v: number) => v <= 0.3, unit: 'mg/L' },
-    nitrate: { acceptable: (v: number) => v <= 45, permissible: (v: number) => v <= 45, unit: 'mg/L' },
-    fluoride: { acceptable: (v: number) => v >= 0.6 && v <= 1.5, permissible: (v: number) => v >= 0.6 && v <= 1.5, unit: 'mg/L' },
+    iron: { acceptable: (v: number) => v <= 0.3, permissible: (v: number) => true, unit: 'mg/L' },
+    nitrate: { acceptable: (v: number) => v <= 45, permissible: (v: number) => true, unit: 'mg/L' },
+    fluoride: { acceptable: (v: number) => v >= 0.6 && v <= 1.5, permissible: (v: number) => true, unit: 'mg/L' },
     tds: { acceptable: (v: number) => v <= 500, permissible: (v: number) => v <= 2000, unit: 'mg/L' },
-    arsenic: { acceptable: (v: number) => v <= 0.01, permissible: (v: number) => v <= 0.01, unit: 'mg/L' },
+    arsenic: { acceptable: (v: number) => v <= 0.01, permissible: (v: number) => true, unit: 'mg/L' },
   };
 
   const evaluateWaterQuality = (data: WaterQualityFormData): EvaluationResult => {
@@ -94,7 +94,7 @@ export function WaterQualityLogForm({ onFormSubmit }: WaterQualityLogFormProps) 
 
       if (data.h2s === 'positive') {
           status = "Unsafe";
-          issues.push("Bacteriological contamination detected (H2S Vial Test).");
+          issues.push("Bacteriological contamination detected (H₂S Vial Test).");
       }
 
       for (const key in standards) {
