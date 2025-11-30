@@ -79,7 +79,7 @@ export function WaterQualityLogForm({ onFormSubmit }: WaterQualityLogFormProps) 
     iron: { acceptable: (v: number) => v <= 0.3, permissible: (v: number) => true, unit: 'mg/L' },
     nitrate: { acceptable: (v: number) => v <= 45, permissible: (v: number) => true, unit: 'mg/L' },
     fluoride: { acceptable: (v: number) => v >= 0.6 && v <= 1.5, permissible: (v: number) => true, unit: 'mg/L' },
-    tds: { acceptable: (v: number) => v <= 500, permissible: (v: number) => v <= 2000, unit: 'mg/L' },
+    tds: { acceptable: (v: number) => v <= 500, permissible: (v: number) => v <= 2000, unit: 'ppm' },
     arsenic: { acceptable: (v: number) => v <= 0.01, permissible: (v: number) => true, unit: 'mg/L' },
   };
 
