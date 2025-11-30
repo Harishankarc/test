@@ -41,7 +41,7 @@ export default function MaintenancePage() {
     return (
         <div className="space-y-6">
             <div className="flex justify-between items-center">
-                <h1 className="text-2xl font-bold font-headline">Repairs & Maintenance</h1>
+                <h1 className="text-2xl font-bold font-headline">Citizen Complaints</h1>
                 <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                     <DialogTrigger asChild>
                         <Button>
