@@ -8,6 +8,9 @@ import { doc, collection, query, orderBy, limit } from "firebase/firestore";
 import { useState, useEffect } from "react";
 import { FAKE_PUMP_LOGS_KEY } from "./use-pump-session";
 
+// --- Constants ---
+export const FAKE_OPERATOR_PROFILE_KEY = 'jalsaathi_fake_operator_profile';
+
 // --- Type Definitions ---
 
 export interface OperatorProfile {
@@ -35,19 +38,55 @@ export interface PumpLog {
 
 /**
  * Fetches the operator-specific pump profile.
+ * Falls back to FAKE DATA from local storage if no real data is found.
  * @param operatorId The UID of the operator.
  */
 export const useOperatorProfile = (operatorId: string | undefined | null) => {
     const { firestore } = useFirebase();
+    const [fakeProfile, setFakeProfile] = useState<WithId<OperatorProfile> | null>(null);
 
     const memoizedDocRef = useMemoFirebase(() => {
         if (!firestore || !operatorId) return null;
         return doc(firestore, 'operatorProfiles', operatorId);
     }, [firestore, operatorId]);
     
-    const { data, isLoading, error } = useDoc<OperatorProfile>(memoizedDocRef);
-    
-    return { data, isLoading, error };
+    const { data: realProfile, isLoading: isLoadingReal, error: realError } = useDoc<OperatorProfile>(memoizedDocRef);
+
+    // Effect to load fake profile from local storage
+    useEffect(() => {
+        const loadFakeProfile = () => {
+             const profileRaw = localStorage.getItem(FAKE_OPERATOR_PROFILE_KEY);
+             if (profileRaw) {
+                 try {
+                     const parsed = JSON.parse(profileRaw);
+                     // Add an 'id' to match the WithId type, using the UID.
+                     setFakeProfile({ ...parsed, id: parsed.uid });
+                 } catch(e) {
+                     console.error("Failed to parse fake profile from storage", e);
+                 }
+             }
+        };
+        
+        loadFakeProfile();
+
+        // Listen for storage changes to update profile in real-time across components
+        window.addEventListener('storage', (event) => {
+            if (event.key === FAKE_OPERATOR_PROFILE_KEY) {
+                loadFakeProfile();
+            }
+        });
+        return () => window.removeEventListener('storage', (event) => {
+            if (event.key === FAKE_OPERATOR_PROFILE_KEY) {
+                loadFakeProfile();
+            }
+        });
+    }, []);
+
+    // Determine which data to return
+    const dataToReturn = realProfile || fakeProfile;
+    const isLoading = isLoadingReal && !dataToReturn;
+
+    return { data: dataToReturn, isLoading, error: realError };
 }
 
 
@@ -84,8 +123,13 @@ export const usePumpLogs = (operatorId: string | undefined | null) => {
         loadFakeLogs();
 
         // Listen for storage changes to update logs in real-time across components
-        window.addEventListener('storage', loadFakeLogs);
-        return () => window.removeEventListener('storage', loadFakeLogs);
+        const handleStorageChange = (event: StorageEvent) => {
+            if (event.key === FAKE_PUMP_LOGS_KEY) {
+                loadFakeLogs();
+            }
+        };
+        window.addEventListener('storage', handleStorageChange);
+        return () => window.removeEventListener('storage', handleStorageChange);
     }, []);
 
     // Determine which data to return
