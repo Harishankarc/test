@@ -1,4 +1,6 @@
 
+import type { LeakageReport } from "@/components/dashboard/leakage-report-list";
+
 export type PumpStatus = {
   id: string;
   location: string;
@@ -57,36 +59,62 @@ export const weeklySupplyData = [
     { day: 'Sun', hours: 8.5 },
 ];
 
-export const leakageReports = [
+export const leakageReports: LeakageReport[] = [
   {
-    location: "Near village school",
-    affectedPopulation: 200,
-    waterLossRate: "50 liters/hour",
-    potentialWaterQualityImpact: "Low risk of contamination, but may cause localized water logging.",
-    gpsCoordinates: "26.8467° N, 80.9462° E"
+    id: 'LEAK-001',
+    operatorId: 'OP-01',
+    operatorName: 'Ram Singh',
+    location: { latitude: 13.8065, longitude: 77.6085 },
+    manualLocationDescription: "Near village school",
+    leakType: 'Major',
+    description: 'Main pipeline to Hamlet B seems to be leaking heavily.',
+    mediaUrls: [],
+    status: 'Pending Approval',
+    reportedAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(), // 2 hours ago
   },
   {
-    location: "Main pipeline to Hamlet B",
-    affectedPopulation: 500,
-    waterLossRate: "200 liters/hour",
-    potentialWaterQualityImpact: "High risk of contamination due to proximity to drainage line. Potential for significant service disruption.",
-    gpsCoordinates: "26.8500° N, 80.9500° E"
+    id: 'LEAK-002',
+    operatorId: 'OP-02',
+    operatorName: 'Sita Devi',
+    location: { latitude: 13.8015, longitude: 77.616 },
+    manualLocationDescription: 'Distribution line, Ward 3',
+    leakType: 'Minor',
+    description: 'Small but steady drip from the distribution line joint.',
+    mediaUrls: [],
+    status: 'Approved',
+    reportedAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(), // 1 day ago
+    approvedAt: new Date(Date.now() - 22 * 60 * 60 * 1000).toISOString(),
   },
   {
-    location: "Distribution line, Ward 3",
-    affectedPopulation: 150,
-    waterLossRate: "30 liters/hour",
-    potentialWaterQualityImpact: "Minimal, but causing inconvenience to residents.",
-    gpsCoordinates: "26.8400° N, 80.9400° E"
+    id: 'LEAK-003',
+    operatorId: 'OP-01',
+    operatorName: 'Ram Singh',
+    location: { latitude: 13.7975, longitude: 77.6125 },
+    manualLocationDescription: 'South Colony Tap Stand',
+    leakType: 'Burst',
+    description: 'Pipe has burst at the public tap stand. Water gushing out.',
+    mediaUrls: [],
+    status: 'In Progress',
+    reportedAt: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString(), // 4 hours ago
+    approvedAt: new Date(Date.now() - 3.5 * 60 * 60 * 1000).toISOString(),
+    repairStartedAt: new Date(Date.now() - 1 * 60 * 60 * 1000).toISOString(), // 1 hour ago
   },
   {
-    location: "Kunuthuru, East Colony",
-    affectedPopulation: 120,
-    waterLossRate: "40 liters/hour",
-    potentialWaterQualityImpact: "Low risk, but water pressure is low for the colony.",
-    gpsCoordinates: "14.4175° N, 77.7115° E"
-  }
+    id: 'LEAK-004',
+    operatorId: 'OP-02',
+    operatorName: 'Sita Devi',
+    location: { latitude: 13.8085, longitude: 77.6045 },
+    manualLocationDescription: 'Near Main Pump House',
+    leakType: 'Minor',
+    description: 'Initial report was a false alarm. No leak found.',
+    mediaUrls: [],
+    status: 'Rejected',
+    reportedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
+    rejectionReason: 'No leak found upon inspection by GP member.',
+    rejectedAt: new Date(Date.now() - 1.9 * 24 * 60 * 60 * 1000).toISOString(),
+  },
 ];
+
 
 export type Alert = {
   id: string;

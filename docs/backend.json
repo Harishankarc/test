@@ -191,6 +191,37 @@
         }
       },
       "required": ["title", "type", "priority", "location", "timestamp"]
+    },
+     "LeakageReport": {
+      "title": "Leakage Report",
+      "description": "A detailed report of a water leakage incident.",
+      "type": "object",
+      "properties": {
+        "operatorId": { "type": "string" },
+        "operatorName": { "type": "string" },
+        "location": {
+          "type": "object",
+          "properties": {
+            "latitude": { "type": "number" },
+            "longitude": { "type": "number" }
+          }
+        },
+        "manualLocationDescription": { "type": "string" },
+        "leakType": { "type": "string", "enum": ["Minor", "Major", "Burst"] },
+        "description": { "type": "string" },
+        "mediaUrls": { "type": "array", "items": { "type": "string", "format": "uri" } },
+        "status": {
+          "type": "string",
+          "enum": ["Pending Approval", "Approved", "Rejected", "In Progress", "Resolved", "Closed", "Rework"]
+        },
+        "reportedAt": { "type": "string", "format": "date-time" },
+        "approvedAt": { "type": "string", "format": "date-time" },
+        "rejectedAt": { "type": "string", "format": "date-time" },
+        "rejectionReason": { "type": "string" },
+        "repairStartedAt": { "type": "string", "format": "date-time" },
+        "repairEndedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["operatorId", "location", "leakType", "description", "status", "reportedAt"]
     }
   },
   "auth": {
@@ -215,6 +246,10 @@
     "/alerts/{alertId}": {
       "schema": { "$ref": "#/entities/Alert" },
       "description": "Top-level collection for live system alerts."
+    },
+     "/leakageReports/{reportId}": {
+      "schema": { "$ref": "#/entities/LeakageReport" },
+      "description": "Collection of all leakage reports from all panchayats."
     },
     "/states/{stateId}": {
       "schema": { "$ref": "#/entities/State" },
