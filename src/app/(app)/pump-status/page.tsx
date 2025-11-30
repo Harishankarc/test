@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -13,6 +12,7 @@ import { PumpLogTable } from '@/components/pump-status/pump-log-table';
 import { format, formatDistanceToNow, differenceInMinutes, differenceInHours } from 'date-fns';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import Link from 'next/link';
+import { ManualLevelUpdate } from '@/components/pump-status/manual-level-update';
 
 function formatDuration(seconds: number) {
     const h = Math.floor(seconds / 3600).toString().padStart(2, '0');
@@ -57,44 +57,47 @@ export default function PumpStatusPage() {
 
     return (
         <div className="space-y-6">
-            <Card>
-                <CardHeader>
-                    <CardTitle>Pump Control</CardTitle>
-                    <CardDescription>Start or stop the pump to log a new session.</CardDescription>
-                </CardHeader>
-                <CardContent className="flex flex-col sm:flex-row items-center justify-between gap-4">
-                    <div className="flex items-center gap-4">
-                        <Button
-                            size="lg"
-                            className="h-20 w-40 text-lg bg-green-600 hover:bg-green-700"
-                            onClick={startPump}
-                            disabled={!isReady || activeSession.status === 'ON'}
-                        >
-                            <Play className="mr-2" /> PUMP ON
-                        </Button>
-                        <Button
-                            size="lg"
-                            className="h-20 w-40 text-lg bg-red-600 hover:bg-red-700"
-                            onClick={stopPump}
-                            disabled={!isReady || activeSession.status === 'OFF'}
-                        >
-                            <Square className="mr-2" /> PUMP OFF
-                        </Button>
-                    </div>
-                     <Card className="p-4 bg-muted/50 w-full sm:w-auto text-center sm:text-left">
-                        <p className="text-sm text-muted-foreground">Current Status</p>
-                        {activeSession.status === 'ON' ? (
-                             <div className="flex items-baseline justify-center sm:justify-start gap-2">
-                                <p className="text-2xl font-bold text-green-600">ON</p>
-                                <p className="text-muted-foreground">for {formatDuration(elapsedSeconds)}</p>
-                            </div>
-                        ) : (
-                            <p className="text-2xl font-bold text-red-600">OFF</p>
-                        )}
-                        {activeSession.lastOnTime && <p className="text-xs text-muted-foreground">Last ON: {formatDistanceToNow(new Date(activeSession.lastOnTime), { addSuffix: true })}</p>}
-                    </Card>
-                </CardContent>
-            </Card>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Pump Control</CardTitle>
+                        <CardDescription>Start or stop the pump to log a new session.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div className="flex items-center gap-4">
+                            <Button
+                                size="lg"
+                                className="h-20 w-40 text-lg bg-green-600 hover:bg-green-700"
+                                onClick={startPump}
+                                disabled={!isReady || activeSession.status === 'ON'}
+                            >
+                                <Play className="mr-2" /> PUMP ON
+                            </Button>
+                            <Button
+                                size="lg"
+                                className="h-20 w-40 text-lg bg-red-600 hover:bg-red-700"
+                                onClick={stopPump}
+                                disabled={!isReady || activeSession.status === 'OFF'}
+                            >
+                                <Square className="mr-2" /> PUMP OFF
+                            </Button>
+                        </div>
+                         <Card className="p-4 bg-muted/50 w-full sm:w-auto text-center sm:text-left">
+                            <p className="text-sm text-muted-foreground">Current Status</p>
+                            {activeSession.status === 'ON' ? (
+                                 <div className="flex items-baseline justify-center sm:justify-start gap-2">
+                                    <p className="text-2xl font-bold text-green-600">ON</p>
+                                    <p className="text-muted-foreground">for {formatDuration(elapsedSeconds)}</p>
+                                </div>
+                            ) : (
+                                <p className="text-2xl font-bold text-red-600">OFF</p>
+                            )}
+                            {activeSession.lastOnTime && <p className="text-xs text-muted-foreground">Last ON: {formatDistanceToNow(new Date(activeSession.lastOnTime), { addSuffix: true })}</p>}
+                        </Card>
+                    </CardContent>
+                </Card>
+                <ManualLevelUpdate />
+            </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <Card>
