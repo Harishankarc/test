@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '../ui/alert-dialog';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
+import { Separator } from '../ui/separator';
 
 export interface LeakageReport {
   id: string;
@@ -35,7 +36,7 @@ export interface LeakageReport {
 
 const statusConfig = {
     'Pending Approval': { variant: 'default', icon: Clock, label: 'Pending Approval' },
-    'Approved': { variant: 'secondary', icon: CheckCircle, label: 'Approved - Start Repair' },
+    'Approved': { variant: 'secondary', icon: CheckCircle, label: 'Approved' },
     'Rejected': { variant: 'destructive', icon: XCircle, label: 'Rejected' },
     'In Progress': { variant: 'default', icon: Play, label: 'Repair In Progress' },
     'Resolved': { variant: 'secondary', icon: Check, label: 'Resolved - Pending Verification' },
@@ -87,7 +88,7 @@ const LeakCard = ({ report, onUpdateReport }: { report: LeakageReport; onUpdateR
     }
 
     return (
-        <Card className={cn("overflow-hidden", isDelayed && "border-yellow-500")}>
+        <Card className={cn("overflow-hidden flex flex-col", isDelayed && "border-yellow-500")}>
             <CardHeader className="p-4 bg-muted/50">
                 <div className="flex justify-between items-start">
                     <div>
@@ -100,7 +101,7 @@ const LeakCard = ({ report, onUpdateReport }: { report: LeakageReport; onUpdateR
                     </Badge>
                 </div>
             </CardHeader>
-            <CardContent className="p-4 space-y-3">
+            <CardContent className="p-4 space-y-3 flex-1">
                 <div className="text-sm space-y-1">
                     <p><span className="font-semibold">Type:</span> {report.leakType}</p>
                     <p><span className="font-semibold">Description:</span> {report.description}</p>
@@ -113,39 +114,41 @@ const LeakCard = ({ report, onUpdateReport }: { report: LeakageReport; onUpdateR
                     </div>
                 )}
             </CardContent>
-            <CardFooter className="p-4 bg-muted/50 flex justify-between items-center">
-                 {/* This section simulates the Gram Panchayat's dashboard actions */}
-                <div className="flex gap-2 items-center">
-                     <p className="text-xs font-bold text-gray-500 mr-2">[GP VIEW]</p>
-                    {report.status === 'Pending Approval' && (
-                        <>
-                            <Button size="sm" variant="outline" onClick={handleApprove}>Approve</Button>
-                             <AlertDialog>
-                                <AlertDialogTrigger asChild>
-                                    <Button size="sm" variant="destructive">Reject</Button>
-                                </AlertDialogTrigger>
-                                <AlertDialogContent>
-                                    <AlertDialogHeader><AlertDialogTitle>Reject Leak Report?</AlertDialogTitle><AlertDialogDescription>Please provide a reason for rejection. This will be sent to the operator.</AlertDialogDescription></AlertDialogHeader>
-                                    <div className="space-y-2">
-                                        <Label htmlFor="rejection-reason">Reason</Label>
-                                        <Input id="rejection-reason" value={rejectionReason} onChange={(e) => setRejectionReason(e.target.value)} placeholder="e.g., Duplicate report" />
-                                    </div>
-                                    <AlertDialogFooter>
-                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                        <AlertDialogAction onClick={handleReject}>Confirm Rejection</AlertDialogAction>
-                                    </AlertDialogFooter>
-                                </AlertDialogContent>
-                            </AlertDialog>
-                        </>
-                    )}
+            <CardFooter className="p-0 flex flex-col items-stretch">
+                {/* Operator Actions section */}
+                <div className="p-4 bg-muted/50 flex justify-end items-center">
+                     {report.status === 'Approved' && <Button size="sm" onClick={handleStartTask}><Play className="mr-2 h-4 w-4"/>Start Task</Button>}
+                     {report.status === 'In Progress' && <Button size="sm" onClick={handleEndTask}><Check className="mr-2 h-4 w-4"/>End Task</Button>}
                 </div>
-
-                {/* This section is the Operator's actions */}
-                <div className="flex gap-2">
-                    {report.status === 'Approved' && <Button size="sm" onClick={handleStartTask}><Play className="mr-2 h-4 w-4"/>Start Task</Button>}
-                    {report.status === 'In Progress' && <Button size="sm" onClick={handleEndTask}><Check className="mr-2 h-4 w-4"/>End Task</Button>}
-                </div>
-
+                
+                {/* Gram Panchayat Actions section */}
+                {report.status === 'Pending Approval' && (
+                    <>
+                        <Separator />
+                        <div className="p-4 flex flex-col sm:flex-row gap-2 justify-between items-center">
+                            <p className="text-xs font-semibold text-gray-500">GRAM PANCHAYAT ACTION</p>
+                            <div className="flex gap-2">
+                                <Button size="sm" variant="outline" onClick={handleApprove}>Approve</Button>
+                                <AlertDialog>
+                                    <AlertDialogTrigger asChild>
+                                        <Button size="sm" variant="destructive">Reject</Button>
+                                    </AlertDialogTrigger>
+                                    <AlertDialogContent>
+                                        <AlertDialogHeader><AlertDialogTitle>Reject Leak Report?</AlertDialogTitle><AlertDialogDescription>Please provide a reason for rejection. This will be sent to the operator.</AlertDialogDescription></AlertDialogHeader>
+                                        <div className="space-y-2">
+                                            <Label htmlFor="rejection-reason">Reason</Label>
+                                            <Input id="rejection-reason" value={rejectionReason} onChange={(e) => setRejectionReason(e.target.value)} placeholder="e.g., Duplicate report" />
+                                        </div>
+                                        <AlertDialogFooter>
+                                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                            <AlertDialogAction onClick={handleReject}>Confirm Rejection</AlertDialogAction>
+                                        </AlertDialogFooter>
+                                    </AlertDialogContent>
+                                </AlertDialog>
+                            </div>
+                        </div>
+                    </>
+                )}
             </CardFooter>
         </Card>
     );
