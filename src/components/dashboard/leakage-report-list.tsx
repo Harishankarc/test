@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from '@/components/ui/button';
@@ -46,9 +46,9 @@ const statusConfig = {
 
 
 function Timer({ startTime }: { startTime: string }) {
-    const [duration, setDuration] = useState('');
+    const [duration, setDuration] = React.useState('');
 
-    useEffect(() => {
+    React.useEffect(() => {
         const interval = setInterval(() => {
             const now = new Date();
             const start = new Date(startTime);
@@ -66,7 +66,7 @@ function Timer({ startTime }: { startTime: string }) {
 
 
 const LeakCard = ({ report, onUpdateReport }: { report: LeakageReport; onUpdateReport: (report: LeakageReport) => void; }) => {
-    const [rejectionReason, setRejectionReason] = useState('');
+    const [rejectionReason, setRejectionReason] = React.useState('');
     const config = statusConfig[report.status];
     const isDelayed = report.status === 'Pending Approval' && (new Date().getTime() - new Date(report.reportedAt).getTime()) > 30 * 60 * 1000;
     
@@ -123,15 +123,6 @@ const LeakCard = ({ report, onUpdateReport }: { report: LeakageReport; onUpdateR
                 )}
             </CardContent>
             <CardFooter className="p-0 flex flex-col items-stretch">
-                {/* Operator Actions section - Conditionally rendered based on status */}
-                <div className="p-4 bg-blue-500/10 flex flex-col sm:flex-row gap-2 justify-between items-center">
-                   <p className="text-xs font-semibold text-blue-700">OPERATOR ACTIONS</p>
-                    <div className="flex gap-2">
-                         <Button size="sm" onClick={handleStartTask} disabled={!['Approved', 'Rework'].includes(report.status)}><Play className="mr-2 h-4 w-4"/>Start Task</Button>
-                         <Button size="sm" onClick={handleEndTask} disabled={report.status !== 'In Progress'}><Check className="mr-2 h-4 w-4"/>End Task</Button>
-                    </div>
-                </div>
-                
                 {/* Gram Panchayat Actions section - Conditionally rendered based on status */}
                 
                 <Separator />
