@@ -115,13 +115,15 @@ const LeakCard = ({ report, onUpdateReport }: { report: LeakageReport; onUpdateR
                 )}
             </CardContent>
             <CardFooter className="p-0 flex flex-col items-stretch">
-                {/* Operator Actions section */}
-                <div className="p-4 bg-muted/50 flex justify-end items-center">
-                     {report.status === 'Approved' && <Button size="sm" onClick={handleStartTask}><Play className="mr-2 h-4 w-4"/>Start Task</Button>}
-                     {report.status === 'In Progress' && <Button size="sm" onClick={handleEndTask}><Check className="mr-2 h-4 w-4"/>End Task</Button>}
-                </div>
+                {/* Operator Actions section - Conditionally rendered based on status */}
+                {['Approved', 'In Progress'].includes(report.status) && (
+                    <div className="p-4 bg-blue-500/10 flex justify-end items-center">
+                        {report.status === 'Approved' && <Button size="sm" onClick={handleStartTask}><Play className="mr-2 h-4 w-4"/>Start Task</Button>}
+                        {report.status === 'In Progress' && <Button size="sm" onClick={handleEndTask}><Check className="mr-2 h-4 w-4"/>End Task</Button>}
+                    </div>
+                )}
                 
-                {/* Gram Panchayat Actions section */}
+                {/* Gram Panchayat Actions section - Conditionally rendered based on status */}
                 {report.status === 'Pending Approval' && (
                     <>
                         <Separator />
