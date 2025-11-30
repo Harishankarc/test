@@ -2,11 +2,18 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+    CardFooter,
+} from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { format, formatDistanceToNow } from 'date-fns';
-import { Clock, CheckCircle, XCircle, Play, AlertTriangle, MessageSquare, Repeat, Check, Tool } from 'lucide-react';
+import { Clock, CheckCircle, XCircle, Play, AlertTriangle, MessageSquare, Repeat, Check, Wrench } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '../ui/alert-dialog';
 import { Input } from '../ui/input';
@@ -108,7 +115,7 @@ const LeakCard = ({ report, onUpdateReport }: { report: LeakageReport; onUpdateR
             <CardFooter className="p-0 flex flex-col items-stretch">
                 <Separator />
                 <div className="p-4 bg-blue-500/10 flex flex-col sm:flex-row gap-2 justify-between items-center">
-                    <p className="text-xs font-semibold text-blue-700 flex items-center gap-1"><Tool className="h-3 w-3"/> OPERATOR ACTIONS</p>
+                    <p className="text-xs font-semibold text-blue-700 flex items-center gap-1"><Wrench className="h-3 w-3"/> OPERATOR ACTIONS</p>
                     {report.status === 'Approved' && (
                         <Button size="sm" onClick={handleStartTask}>Start Task</Button>
                     )}
