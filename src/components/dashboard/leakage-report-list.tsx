@@ -106,8 +106,8 @@ const LeakCard = ({ report, onUpdateReport }: { report: LeakageReport; onUpdateR
                 )}
             </CardContent>
             <CardFooter className="p-0 flex flex-col items-stretch">
-                 <Separator />
-                <div className="p-4 bg-blue-500/5 flex flex-col sm:flex-row gap-2 justify-between items-center">
+                <Separator />
+                <div className="p-4 bg-blue-500/10 flex flex-col sm:flex-row gap-2 justify-between items-center">
                     <p className="text-xs font-semibold text-blue-700 flex items-center gap-1"><Tool className="h-3 w-3"/> OPERATOR ACTIONS</p>
                     {report.status === 'Approved' && (
                         <Button size="sm" onClick={handleStartTask}>Start Task</Button>
@@ -129,7 +129,7 @@ const LeakCard = ({ report, onUpdateReport }: { report: LeakageReport; onUpdateR
     );
 }
 
-export function LeakageReportList({ reports, onUpdateReport }: { reports: LeakageReport[]; onUpdateReport: (report: LeakageReport) => void; }) => {
+export function LeakageReportList({ reports, onUpdateReport }: { reports: LeakageReport[]; onUpdateReport: (report: LeakageReport) => void; }) {
     if (reports.length === 0) {
         return (
             <div className="h-48 flex flex-col items-center justify-center rounded-lg border border-dashed p-8 text-center">
