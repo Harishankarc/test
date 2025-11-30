@@ -20,6 +20,7 @@ import {
   User,
   Settings,
   ClipboardList,
+  CheckSquare,
 } from 'lucide-react';
 
 export type NavItem = {
@@ -59,7 +60,7 @@ export const roles: Record<
       '/pump-status',
       '/water-level',
       '/water-quality',
-      '/leakage-reporting',
+      '/leakage-approvals',
       '/maintenance',
       '/atlas',
       '/map',
@@ -85,6 +86,7 @@ export const allNavItems: NavItem[] = [
   { path: '/water-level', title: 'Water Level', icon: Waves, translationKey: 'nav_water_level' },
   { path: '/water-quality', title: 'Water Quality', icon: Droplets, translationKey: 'nav_water_quality' },
   { path: '/leakage-reporting', title: 'Leakage Reporting', icon: ShieldAlert, translationKey: 'nav_leakage_reporting' },
+  { path: '/leakage-approvals', title: 'Leakage Approvals', icon: CheckSquare, translationKey: 'nav_leakage_approvals' },
   { path: '/maintenance', title: 'Citizen Complaints', icon: Wrench, translationKey: 'nav_maintenance' },
   { path: '/atlas', title: 'Atlas (GIS)', icon: Map, translationKey: 'nav_atlas' },
   { path: '/map', title: 'Fullscreen Map', icon: Map, translationKey: 'nav_map' },
