@@ -5,6 +5,8 @@ import { useFirebase } from '@/firebase';
 import { collection, addDoc, doc, updateDoc, serverTimestamp } from 'firebase/firestore';
 import { useToast } from './use-toast';
 import { useLastActivePumpLog, OperatorProfile, PumpLog } from './use-pump-data';
+import { predictWaterLevel } from '@/ai/flows/predict-water-level';
+import { useWaterLevel } from './use-water-level';
 
 interface ActiveSession {
   status: 'ON' | 'OFF';
@@ -19,6 +21,7 @@ export const FAKE_PUMP_LOGS_KEY = 'jalsaathi_fake_pump_logs';
 export function usePumpSession(operatorId: string | null | undefined, operatorProfile: OperatorProfile | null) {
   const { firestore } = useFirebase();
   const { toast } = useToast();
+  const { level: currentWaterLevel, updateLevel } = useWaterLevel('TNK-01');
 
   const [activeSession, setActiveSession] = useState<ActiveSession>({ status: 'OFF', logId: null, lastOnTime: null });
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
@@ -106,10 +109,42 @@ export function usePumpSession(operatorId: string | null | undefined, operatorPr
     const onTime = new Date(activeSession.lastOnTime);
     const offTime = new Date();
     const durationSeconds = (offTime.getTime() - onTime.getTime()) / 1000;
-    const durationHours = durationSeconds / 3600;
-    const durationMinutes = durationSeconds / 60;
     
-    const waterProducedLiters = operatorProfile.dischargeRate * durationMinutes;
+    // --- ML Prediction Step ---
+    let waterAddedLiters = 0;
+    try {
+        toast({ title: 'AI Prediction Running', description: 'Estimating new water level...' });
+        const prediction = await predictWaterLevel({
+            currentLevelPercentage: currentWaterLevel,
+            pumpRuntimeSeconds: durationSeconds,
+            pumpDischargeRateLPM: operatorProfile.dischargeRate,
+            tankBaseAreaSqM: operatorProfile.tankBaseArea,
+            tankHeightM: operatorProfile.tankHeight,
+        });
+
+        // Use the AI's prediction to update the water level
+        updateLevel(prediction.predictedLevelPercentage, false); // false = don't show separate toast
+        waterAddedLiters = prediction.waterAddedLiters;
+        
+        const timeToFill = prediction.timeToFillMinutes ? `${Math.round(prediction.timeToFillMinutes)} mins to full` : 'Tank is full';
+        toast({
+            title: 'AI Prediction Complete',
+            description: `New level is ${prediction.predictedLevelPercentage}%. (${timeToFill})`,
+        });
+
+    } catch (e) {
+        console.error("AI Prediction failed:", e);
+        toast({
+            variant: 'destructive',
+            title: 'AI Prediction Failed',
+            description: 'Could not predict water level. Manual update is required.',
+        });
+        // Fallback calculation if AI fails
+        waterAddedLiters = (durationSeconds / 60) * operatorProfile.dischargeRate;
+    }
+    // --- End ML Prediction ---
+    
+    const durationHours = durationSeconds / 3600;
     const energyUsedKWh = operatorProfile.motorHP * 0.746 * durationHours;
 
     const newLog: PumpLog = {
@@ -117,7 +152,7 @@ export function usePumpSession(operatorId: string | null | undefined, operatorPr
         onTime: onTime.toISOString(),
         offTime: offTime.toISOString(),
         durationHours,
-        waterProducedLiters,
+        waterProducedLiters: waterAddedLiters, // Use value from prediction
         energyUsedKWh,
         operatorId: operatorProfile.uid
     };
@@ -143,10 +178,9 @@ export function usePumpSession(operatorId: string | null | undefined, operatorPr
     setElapsedSeconds(0);
     setManualUpdateEnabled(true); // Enable manual update after pump stops
 
-    toast({ title: 'Pump OFF (Simulated)', description: 'Session ended. Ready for manual tank level update.' });
     
     setIsLoading(false);
-  }, [activeSession, operatorProfile, toast]);
+  }, [activeSession, operatorProfile, toast, currentWaterLevel, updateLevel]);
 
   return { 
     activeSession, 

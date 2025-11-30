@@ -38,7 +38,7 @@ export function useWaterLevel(tankId: string, defaultLevel = 50) {
   }, [storageKey, defaultLevel]);
 
   // Function to update the level
-  const updateLevel = useCallback((newLevel: number) => {
+  const updateLevel = useCallback((newLevel: number, showToast = true) => {
     setIsUpdating(true);
     try {
       const newState: WaterLevelState = {
@@ -49,10 +49,12 @@ export function useWaterLevel(tankId: string, defaultLevel = 50) {
       setLevel(newLevel);
       setLastUpdated(formatDistanceToNow(new Date(newState.timestamp), { addSuffix: true }));
       
-      toast({
-        title: 'Water Level Updated',
-        description: `Main OHT level manually set to ${newLevel}%.`,
-      });
+      if (showToast) {
+        toast({
+          title: 'Water Level Updated',
+          description: `Main OHT level manually set to ${newLevel}%.`,
+        });
+      }
 
     } catch (error) {
       console.error(`Failed to save water level for ${tankId}:`, error);

@@ -3,9 +3,10 @@
 import React from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Hand } from 'lucide-react';
+import { Hand, Bot } from 'lucide-react';
 import { useWaterLevel } from '@/hooks/use-water-level';
 import { cn } from '@/lib/utils';
+import { Progress } from '../ui/progress';
 
 interface ManualLevelUpdateProps {
   isEnabled: boolean;
@@ -13,7 +14,7 @@ interface ManualLevelUpdateProps {
 }
 
 export function ManualLevelUpdate({ isEnabled, onUpdate }: ManualLevelUpdateProps) {
-  const { updateLevel, isUpdating } = useWaterLevel('TNK-01'); // Target the Main OHT
+  const { level: currentLevel, updateLevel, isUpdating } = useWaterLevel('TNK-01'); // Target the Main OHT
 
   const handleUpdate = (level: number) => {
     updateLevel(level);
@@ -33,23 +34,37 @@ export function ManualLevelUpdate({ isEnabled, onUpdate }: ManualLevelUpdateProp
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Hand className="h-5 w-5 text-primary" />
-          Manual Tank Level
+          Confirm or Override Level
         </CardTitle>
         <CardDescription>
-            {isEnabled ? 'Select the current level based on your visual check.' : 'This will be enabled after a pump session ends.'}
+            {isEnabled ? 'The AI predicted the level below. Accept it or select a manual override.' : 'This will be enabled after a pump session ends.'}
         </CardDescription>
       </CardHeader>
-      <CardContent className="grid grid-cols-3 sm:grid-cols-5 gap-2">
-        {levels.map(({ label, value }) => (
-          <Button
-            key={value}
-            variant="outline"
-            onClick={() => handleUpdate(value)}
-            disabled={isUpdating || !isEnabled}
-          >
-            {label}
-          </Button>
-        ))}
+      <CardContent className="space-y-4">
+        <div className="space-y-2">
+            <div className="flex items-center gap-2 text-sm font-semibold text-primary">
+                <Bot />
+                <span>AI Prediction</span>
+            </div>
+            <div className="flex justify-between mb-1">
+                <span className="text-sm font-medium">Predicted Level</span>
+                <span className="text-sm font-bold">{currentLevel.toFixed(0)}%</span>
+            </div>
+            <Progress value={currentLevel} aria-label={`AI predicted water level at ${currentLevel}%`}/>
+        </div>
+        <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 pt-2">
+            {levels.map(({ label, value }) => (
+            <Button
+                key={value}
+                variant="outline"
+                onClick={() => handleUpdate(value)}
+                disabled={isUpdating || !isEnabled}
+                title={`Manually set level to ${value}%`}
+            >
+                {label}
+            </Button>
+            ))}
+        </div>
       </CardContent>
     </Card>
   );

@@ -122,3 +122,24 @@ export const LocateImageOutputSchema = z.object({
   longitude: z.number().describe('The longitude of the identified location.'),
 });
 export type LocateImageOutput = z.infer<typeof LocateImageOutputSchema>;
+
+// Schemas for predictWaterLevel flow
+export const PredictWaterLevelInputSchema = z.object({
+  currentLevelPercentage: z.number().describe('The current water level in the tank as a percentage (0-100).'),
+  pumpRuntimeSeconds: z.number().describe('The duration of the pump session in seconds.'),
+  pumpDischargeRateLPM: z.number().describe('The discharge rate of the pump in Liters Per Minute.'),
+  tankBaseAreaSqM: z.number().describe('The base area of the tank in square meters.'),
+  tankHeightM: z.number().describe('The total height of the tank in meters.'),
+});
+export type PredictWaterLevelInput = z.infer<
+  typeof PredictWaterLevelInputSchema
+>;
+
+export const PredictWaterLevelOutputSchema = z.object({
+    predictedLevelPercentage: z.number().describe('The predicted new water level in the tank as a percentage (0-100), rounded to the nearest integer.'),
+    waterAddedLiters: z.number().describe('The total volume of water added during the pump session in liters.'),
+    timeToFillMinutes: z.number().optional().describe('The estimated time in minutes to fill the tank to 100% from the new predicted level. Not present if the tank is full.'),
+});
+export type PredictWaterLevelOutput = z.infer<
+  typeof PredictWaterLevelOutputSchema
+>;
