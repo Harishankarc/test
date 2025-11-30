@@ -16,6 +16,7 @@ import { doc, setDoc } from 'firebase/firestore';
 import { useOperatorProfile, OperatorProfile } from '@/hooks/use-pump-data';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useRouter } from 'next/navigation';
 
 const profileSchema = z.object({
   pumpType: z.string().min(1, { message: "Pump type is required." }),
@@ -49,6 +50,7 @@ const pumpCategories = [
 export default function OperatorProfilePage() {
     const { user, firestore } = useFirebase();
     const { toast } = useToast();
+    const router = useRouter();
     const { data: operatorProfile, isLoading } = useOperatorProfile(user?.uid);
     const [isSubmitting, setIsSubmitting] = React.useState(false);
 
@@ -129,6 +131,8 @@ export default function OperatorProfilePage() {
         
         setIsSubmitting(false);
         // --- END FAKE SAVE LOGIC ---
+
+        router.push('/pump-status');
     };
 
     return (
