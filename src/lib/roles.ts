@@ -95,11 +95,12 @@ export const allNavItems: NavItem[] = [
   { path: '/water-quality-inspection', title: 'Water Quality Inspection', icon: Droplets, translationKey: 'nav_water_quality_inspection' },
   { path: '/leakage-reporting', title: 'Leakage Reporting', icon: ShieldAlert, translationKey: 'nav_leakage_reporting' },
   { path: '/leakage-approvals', title: 'Work Verification', icon: CheckSquare, translationKey: 'nav_work_verification' },
-  { path: '/reports', title: 'Reports & Documents', icon: FileText, translationKey: 'nav_reports'},
   { path: '/maintenance', title: 'Citizen Complaints', icon: Wrench, translationKey: 'nav_maintenance' },
   { path: '/atlas', title: 'Atlas (GIS)', icon: Map, translationKey: 'nav_atlas' },
+  { path: '/reports', title: 'Reports & Documents', icon: FileText, translationKey: 'nav_reports'},
   { path: '/map', title: 'Fullscreen Map', icon: Map, translationKey: 'nav_map' },
   { path: '/analysis', title: 'Weekly Analysis', icon: BarChart3, translationKey: 'nav_analysis' },
+  { path: '/alerts', title: 'Alerts', icon: AlertTriangle, translationKey: 'nav_alerts'},
   { path: '/photo-locator', title: 'Photo Locator', icon: Camera, translationKey: 'nav_photo_locator'},
   { path: '/profile', title: 'Profile', icon: User, translationKey: 'nav_profile' },
   // Public user specific
@@ -143,7 +144,12 @@ export const getNavItemsForRole = (role: UserRole): NavItem[] => {
             return false;
         }
       }
+      
+      if (item.path === '/alerts' && role !== 'engineer') {
+        return false;
+      }
 
       return allowedPaths.includes(item.path)
   });
 };
+
