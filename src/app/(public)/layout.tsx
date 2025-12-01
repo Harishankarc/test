@@ -14,12 +14,12 @@ import { FirebaseClientProvider } from '@/firebase/client-provider';
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
   const userRole = await getUserRole();
 
-  // This layout is for public users. If the user has a different role,
-  // they should be redirected away. The login page handles the initial routing.
+  // This layout is for public users. If the user has a role OTHER THAN public_user,
+  // they should be redirected to the internal dashboard.
   if (userRole && userRole !== 'public_user') {
     redirect('/dashboard');
   } else if (!userRole) {
-    // If no role is set, they should be sent to login.
+    // If no role is set at all, they must go to login to select one.
     redirect('/login');
   }
 
