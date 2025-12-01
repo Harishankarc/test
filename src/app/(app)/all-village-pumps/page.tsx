@@ -52,7 +52,6 @@ export default function AllVillagePumpsPage() {
               <TableHead>Village Name</TableHead>
               <TableHead>Pump ID</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead>Voltage (V)</TableHead>
               <TableHead>Current (A)</TableHead>
             </TableRow>
           </TableHeader>
@@ -64,7 +63,6 @@ export default function AllVillagePumpsPage() {
                 <TableCell>
                   <Badge variant={getStatusVariant(pump.status)}>{pump.status}</Badge>
                 </TableCell>
-                <TableCell>{pump.voltage}</TableCell>
                 <TableCell>{pump.current}</TableCell>
               </TableRow>
             ))}
