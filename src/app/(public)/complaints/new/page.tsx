@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -6,9 +5,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
-import { NewComplaintForm } from '@/components/public/new-complaint-form';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
+import { NewComplaintForm } from '@/components/public/new-complaint-form';
 
 export default function NewPublicComplaintPage() {
     const { toast } = useToast();
