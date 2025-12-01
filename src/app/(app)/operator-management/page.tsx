@@ -45,7 +45,7 @@ export default function OperatorManagementPage() {
                 </CardContent>
             </Card>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-6">
                 {filteredOperators.map(operator => (
                     <OperatorCard key={operator.id} operator={operator} />
                 ))}
