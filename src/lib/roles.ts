@@ -1,4 +1,3 @@
-
 import type { LucideIcon } from 'lucide-react';
 import {
   LayoutDashboard,
@@ -61,6 +60,7 @@ export const roles: Record<
     name: 'Gram Panchayat Head',
     permissions: [
       '/dashboard',
+      '/operator-management',
       '/all-village-pumps',
       '/all-village-water-levels',
       '/water-quality-inspection',
@@ -85,6 +85,7 @@ export const roles: Record<
 
 export const allNavItems: NavItem[] = [
   { path: '/dashboard', title: 'Dashboard', icon: LayoutDashboard, translationKey: 'nav_dashboard' },
+  { path: '/operator-management', title: 'Operator Management', icon: Users, translationKey: 'nav_operator_management' },
   { path: '/operator-profile', title: 'Operator Profile', icon: Settings, translationKey: 'nav_operator_profile' },
   { path: '/pump-status', title: 'Pump Status', icon: Power, translationKey: 'nav_pump_status' },
   { path: '/water-level', title: 'Water Level', icon: Waves, translationKey: 'nav_water_level' },
@@ -121,7 +122,7 @@ export const getNavItemsForRole = (role: UserRole): NavItem[] => {
       if (item.path === '/profile') return false;
       
       // Do not show the 'new issue' or 'report' pages in the nav, they are accessed from other pages
-      if (item.path.endsWith('/new') || item.path.endsWith('/report')) return false;
+      if (item.path.endsWith('/new') || item.path.endsWith('/report') || item.path.includes('/edit/')) return false;
       
       if (item.path.startsWith('/support/')) return false;
 

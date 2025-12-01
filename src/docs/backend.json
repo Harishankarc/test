@@ -13,6 +13,21 @@
       },
       "required": ["uid", "email", "role", "createdAt"]
     },
+    "Operator": {
+      "title": "Operator",
+      "description": "An operator or VWSC member responsible for on-ground tasks.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "contactNumber": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "assignedVillage": { "type": "string" },
+        "status": { "type": "string", "enum": ["Active", "Inactive"] },
+        "completedTasks": { "type": "number" },
+        "pendingTasks": { "type": "number" }
+      },
+      "required": ["name", "contactNumber", "assignedVillage", "status"]
+    },
     "OperatorProfile": {
       "title": "Operator Profile",
       "type": "object",
@@ -305,7 +320,7 @@
   "firestore": {
     "/users/{userId}": {
       "schema": { "$ref": "#/entities/UserProfile" },
-      "description": "Collection of user profiles."
+      "description": "Collection of user profiles, including operators."
     },
     "/operatorProfiles/{operatorId}": {
       "schema": { "$ref": "#/entities/OperatorProfile" },
