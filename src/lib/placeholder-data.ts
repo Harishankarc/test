@@ -173,9 +173,10 @@ export type Alert = {
   id: string;
   type: 'Leakage' | 'Water Quality' | 'Pump Fault';
   priority: 'High' | 'Medium' | 'Low';
+  status: 'Open' | 'Assigned' | 'In Progress' | 'Resolved';
   title: string;
   description: string;
-  timestamp: string;
+  timestamp: string; // ISO String
   details: Record<string, string | number>;
 }
 
@@ -184,9 +185,10 @@ export const alertData: Alert[] = [
       id: 'A-009',
       type: 'Leakage',
       priority: 'High',
+      status: 'Open',
       title: 'Major Leakage in Ramapuram',
       description: 'Significant water loss reported on Mount Poonamallee Road.',
-      timestamp: 'Just now',
+      timestamp: new Date(Date.now() - 5 * 60 * 1000).toISOString(),
       details: {
         "State": "Tamil Nadu",
         "District": "Chennai",
@@ -201,9 +203,10 @@ export const alertData: Alert[] = [
       id: 'A-010',
       type: 'Pump Fault',
       priority: 'Medium',
+      status: 'Assigned',
       title: 'T. Nagar Pump Overheating',
       description: 'The main pump at Panagal Park is showing high temperature warnings.',
-      timestamp: '15 mins ago',
+      timestamp: new Date(Date.now() - 15 * 60 * 1000).toISOString(),
       details: {
         "State": "Tamil Nadu",
         "District": "Chennai",
@@ -218,9 +221,10 @@ export const alertData: Alert[] = [
       id: 'A-011',
       type: 'Water Quality',
       priority: 'High',
+      status: 'Resolved',
       title: 'High Chlorine in Alwarpet',
       description: 'Chlorine levels at TTK Road are higher than the safe limit.',
-      timestamp: '30 mins ago',
+      timestamp: new Date(Date.now() - 30 * 60 * 1000).toISOString(),
       details: {
         "State": "Tamil Nadu",
         "District": "Chennai",
@@ -232,10 +236,10 @@ export const alertData: Alert[] = [
       }
     },
     { 
-      id: 'A-007', type: 'Leakage', priority: 'High', 
+      id: 'A-007', type: 'Leakage', priority: 'High', status: 'Open',
       title: 'Leak on Kunuthuru East Line', 
       description: 'Leak reported on the East Colony distribution line in Kunuthuru.', 
-      timestamp: '5 mins ago',
+      timestamp: new Date(Date.now() - 1 * 60 * 60 * 1000).toISOString(),
       details: {
         "Panchayat": "Kunuthuru",
         "Pipeline ID": "KNT-LAT-E-01",
@@ -245,10 +249,10 @@ export const alertData: Alert[] = [
       }
     },
     { 
-      id: 'A-008', type: 'Pump Fault', priority: 'Medium', 
+      id: 'A-008', type: 'Pump Fault', priority: 'Medium', status: 'Open',
       title: 'Kunuthuru Pump Fault', 
       description: 'Borewell Pump 3 in Kunuthuru is reporting intermittent faults.', 
-      timestamp: '45 mins ago',
+      timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
       details: {
         "Panchayat": "Kunuthuru",
         "Pump ID": "KNT-PMP-01",
@@ -257,10 +261,10 @@ export const alertData: Alert[] = [
       }
     },
     { 
-      id: 'A-005', type: 'Leakage', priority: 'High', 
+      id: 'A-005', type: 'Leakage', priority: 'High', status: 'Assigned',
       title: 'Leak on Main Feeder', 
       description: 'Leak on main feeder line near Adinarayanappa house.', 
-      timestamp: '1 hour ago',
+      timestamp: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString(),
       details: {
         "Panchayat": "Lepakshi",
         "Pipeline ID": "LPK-MAIN-01",
@@ -270,10 +274,10 @@ export const alertData: Alert[] = [
       }
     },
     { 
-      id: 'A-006', type: 'Leakage', priority: 'Medium', 
+      id: 'A-006', type: 'Leakage', priority: 'Medium', status: 'Resolved',
       title: 'Leak on Temple Line', 
       description: 'Minor leak on Temple Distribution Line near the community hall.', 
-      timestamp: '1 hour 15 mins ago',
+      timestamp: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString(),
       details: {
         "Panchayat": "Lepakshi",
         "Pipeline ID": "LPK-DIST-TPL",
@@ -283,10 +287,10 @@ export const alertData: Alert[] = [
       }
     },
     { 
-      id: 'A-001', type: 'Leakage', priority: 'High', 
+      id: 'A-001', type: 'Leakage', priority: 'High', status: 'Resolved',
       title: 'Major Leakage Detected', 
       description: 'Significant water loss from main pipeline to Hamlet B.', 
-      timestamp: '2 hours ago',
+      timestamp: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
       details: {
         "Panchayat": "XYZ Panchayat",
         "Pipeline ID": "pl-dist-a",
@@ -296,10 +300,10 @@ export const alertData: Alert[] = [
       }
     },
     { 
-      id: 'A-002', type: 'Pump Fault', priority: 'Medium', 
+      id: 'A-002', type: 'Pump Fault', priority: 'Medium', status: 'Resolved',
       title: 'Pump 4 showing fault', 
       description: 'Pump at Borewell 2 is not operational. Voltage is low.', 
-      timestamp: '3 hours ago',
+      timestamp: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
       details: {
         "Pump ID": "PMP-004",
         "Location": "Borewell 2",
@@ -308,10 +312,10 @@ export const alertData: Alert[] = [
       }
     },
     { 
-      id: 'A-003', type: 'Water Quality', priority: 'High', 
+      id: 'A-003', type: 'Water Quality', priority: 'High', status: 'Resolved',
       title: 'High Turbidity at River Intake', 
       description: 'Turbidity at 2.5 NTU, which is above the safe limit.', 
-      timestamp: '1 day ago',
+      timestamp: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
       details: {
         "Location": "River Intake",
         "Parameter": "Turbidity",
@@ -321,10 +325,10 @@ export const alertData: Alert[] = [
       }
     },
     { 
-      id: 'A-004', type: 'Leakage', priority: 'Low', 
+      id: 'A-004', type: 'Leakage', priority: 'Low', status: 'Resolved',
       title: 'Minor Leakage Reported', 
       description: 'Small leak reported in distribution line, Ward 3.', 
-      timestamp: '1 day ago',
+      timestamp: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000).toISOString(),
       details: {
         "Panchayat": "XYZ Panchayat",
         "Location": "Ward 3, near community tap",
