@@ -18,10 +18,9 @@ export default async function PublicLayout({ children }: { children: React.React
   // they should be redirected away. The login page handles the initial routing.
   if (userRole && userRole !== 'public_user') {
     redirect('/dashboard');
-  }
-  
-  if (!userRole) {
-      redirect('/login');
+  } else if (!userRole) {
+    // If no role is set, they should be sent to login.
+    redirect('/login');
   }
 
   const t = await getTranslations();
