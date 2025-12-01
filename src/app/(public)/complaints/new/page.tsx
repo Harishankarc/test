@@ -24,7 +24,7 @@ export default function NewComplaintPage() {
   return (
     <div className="space-y-6">
       <Card>
-        <CardHeader className="flex-row items-center gap-4">
+        <CardHeader className="flex-row items-center gap-4 border-b pb-4">
           <Button asChild variant="outline" size="icon">
             <Link href="/public/complaints">
               <ArrowLeft className="h-4 w-4" />
@@ -38,7 +38,7 @@ export default function NewComplaintPage() {
             </CardDescription>
           </div>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-4 md:p-6">
           <NewComplaintForm onSubmit={handleSubmit} />
         </CardContent>
       </Card>

@@ -1,236 +1,154 @@
 'use client';
 
-import React from 'react';
-import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-  FormDescription,
-} from '@/components/ui/form';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import React, { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
-import {
-  AlertTriangle,
-  Droplet,
-  PowerOff,
-  Gauge,
-  Clock,
-  Camera,
-  MapPin,
-  Trash2,
-  Loader2,
-  Send,
-  Pipeline,
-  Waves,
-} from 'lucide-react';
+import { Loader2, LocateFixed, Camera, Upload, Check } from 'lucide-react';
+import { Textarea } from '../ui/textarea';
 import { publicComplaintCategories, PublicComplaintCategory } from '@/lib/placeholder-data';
-import Image from 'next/image';
-import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
-import { useRouter } from 'next/navigation';
+import { cn } from '@/lib/utils';
+import { Card, CardContent } from '../ui/card';
 
-const complaintSchema = z.object({
+const formSchema = z.object({
   category: z.string().min(1, 'Please select a complaint category.'),
-  description: z.string().min(10, 'Please provide a more detailed description.'),
-  location: z.object({
-    auto: z.string().optional(),
-    manual: z.string().min(5, 'Please specify a landmark for the location.'),
-  }),
-  media: z.array(z.string()).optional(),
+  description: z.string().min(10, 'Please describe the issue in at least 10 characters.'),
+  manualLocation: z.string().min(3, 'Please provide a landmark or address.'),
+  media: z.any().optional(),
 });
 
 type NewComplaintFormProps = {
-  onSubmit: (data: z.infer<typeof complaintSchema>) => void;
+  onSubmit: (data: z.infer<typeof formSchema>) => void;
 };
 
 export function NewComplaintForm({ onSubmit }: NewComplaintFormProps) {
+  const [isPending, startTransition] = React.useTransition();
   const { toast } = useToast();
-  const router = useRouter();
-  const [isSubmitting, setIsSubmitting] = React.useState(false);
-  const [imagePreviews, setImagePreviews] = React.useState<string[]>([]);
-  const fileInputRef = React.useRef<HTMLInputElement>(null);
 
-  const form = useForm<z.infer<typeof complaintSchema>>({
-    resolver: zodResolver(complaintSchema),
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
     defaultValues: {
       category: '',
       description: '',
-      location: {
-        auto: 'Kothapatnam, Prakasam', // This would be fetched from user profile in a real app
-        manual: '',
-      },
-      media: [],
+      manualLocation: '',
     },
   });
-
-  const getCategoryIcon = (value: string) => {
-    const category = publicComplaintCategories.find((c) => c.value === value);
-    return category ? <category.icon className="mr-2 h-5 w-5 text-muted-foreground" /> : null;
-  };
-
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(event.target.files || []);
-    if (files.length + imagePreviews.length > 3) {
-      toast({
-        variant: 'destructive',
-        title: 'Maximum 3 images allowed.',
-      });
-      return;
-    }
-    const newPreviews = files.map((file) => URL.createObjectURL(file));
-    setImagePreviews((prev) => [...prev, ...newPreviews]);
-  };
   
-  const removeImage = (index: number) => {
-      setImagePreviews(prev => prev.filter((_, i) => i !== index));
-  }
+  const selectedCategory = form.watch('category');
 
-  const handleFormSubmit = (values: z.infer<typeof complaintSchema>) => {
-    setIsSubmitting(true);
-    // Simulate API call
-    setTimeout(() => {
-        onSubmit({ ...values, media: imagePreviews });
-        toast({
-            title: "Complaint Submitted!",
-            description: "Your complaint has been sent for approval.",
-        });
-        router.push('/public/complaints');
-        setIsSubmitting(false);
-    }, 1500);
-  };
+  function handleFormSubmit(values: z.infer<typeof formSchema>) {
+    startTransition(async () => {
+      toast({
+        title: "Submitting complaint...",
+        description: "Please wait while we send your report.",
+      });
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      onSubmit(values);
+      toast({
+        title: "Complaint Submitted!",
+        description: "Your complaint has been sent to the Gram Panchayat. You can track its status on the previous page.",
+      });
+      // Here you would typically redirect or show a success screen
+    });
+  }
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-6">
+      <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-8">
+        
         <FormField
           control={form.control}
           name="category"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Complaint Category</FormLabel>
-              <Select onValueChange={field.onChange} value={field.value}>
-                <FormControl>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select the type of issue..." />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  {publicComplaintCategories.map((cat) => (
-                    <SelectItem key={cat.value} value={cat.value}>
-                      <div className="flex items-center">
-                        <cat.icon className="mr-2 h-5 w-5" />
-                        <span>{cat.label}</span>
-                      </div>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <FormLabel className="text-base font-semibold">1. What is the problem?</FormLabel>
+              <FormDescription>Select the category that best describes the issue.</FormDescription>
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-4 pt-2">
+                {publicComplaintCategories.map((cat: PublicComplaintCategory) => (
+                  <Card
+                    key={cat.value}
+                    onClick={() => field.onChange(cat.value)}
+                    className={cn(
+                      "cursor-pointer hover:border-primary transition-all text-center p-4 flex flex-col items-center justify-center gap-2",
+                      field.value === cat.value && "border-primary ring-2 ring-primary"
+                    )}
+                  >
+                    <cat.icon className="h-8 w-8 text-primary" />
+                    <span className="text-sm font-medium">{cat.label}</span>
+                    {field.value === cat.value && <Check className="h-5 w-5 text-green-500 absolute top-2 right-2"/>}
+                  </Card>
+                ))}
+              </div>
               <FormMessage />
             </FormItem>
           )}
         />
-
+        
         <FormField
           control={form.control}
           name="description"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Describe the Issue</FormLabel>
+              <FormLabel className="text-base font-semibold">2. Describe the issue</FormLabel>
               <FormControl>
                 <Textarea
-                  placeholder="Tell us more about the problem..."
+                  placeholder="Tell us more about the problem. For example, 'The pipe has been leaking slowly for two days' or 'The water is brown and smells bad'."
                   rows={4}
-                  maxLength={500}
                   {...field}
                 />
               </FormControl>
-              <FormDescription className="flex justify-between">
-                <span>Provide as much detail as possible.</span>
-                <span>{field.value.length} / 500</span>
-              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        
+        <FormField
+          control={form.control}
+          name="manualLocation"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel className="text-base font-semibold">3. Where is the problem?</FormLabel>
+               <FormDescription>
+                  Your village is automatically noted. Please provide a specific landmark.
+                </FormDescription>
+              <FormControl>
+                 <Input placeholder="e.g., Near the school, in front of the temple" {...field} />
+              </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
 
-        <div className="space-y-2">
-            <FormLabel>Location</FormLabel>
-            <FormField
-            control={form.control}
-            name="location.auto"
-            render={({ field }) => (
-                <FormItem className="flex-1">
-                    <FormControl>
-                        <Input {...field} disabled />
-                    </FormControl>
-                </FormItem>
-            )}
-            />
-            <FormField
-            control={form.control}
-            name="location.manual"
-            render={({ field }) => (
-                <FormItem>
-                    <FormControl>
-                        <Input placeholder="Add a landmark (e.g., near school, behind bus stop)" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                </FormItem>
-            )}
-            />
-        </div>
-        
-        <div className="space-y-2">
-            <FormLabel>Upload Photo/Video</FormLabel>
-            <Input type="file" accept="image/*,video/*" multiple onChange={handleFileChange} className="hidden" ref={fileInputRef} />
-            <Button type="button" variant="outline" className="w-full" onClick={() => fileInputRef.current?.click()}>
-                <Camera className="mr-2 h-4 w-4" /> Select from Gallery or Take Photo
-            </Button>
-            {imagePreviews.length > 0 && (
-                <div className="grid grid-cols-3 gap-2 mt-2">
-                    {imagePreviews.map((src, index) => (
-                        <div key={index} className="relative group">
-                            <Image src={src} alt={`preview ${index}`} width={100} height={100} className="rounded-md object-cover w-full aspect-square" />
-                            <Button type="button" variant="destructive" size="icon" className="absolute top-1 right-1 h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => removeImage(index)}>
-                                <Trash2 className="h-4 w-4" />
-                            </Button>
-                        </div>
-                    ))}
-                </div>
-            )}
-        </div>
+        <FormItem>
+            <FormLabel className="text-base font-semibold">4. Add a photo (optional)</FormLabel>
+            <FormDescription>
+                A photo helps us understand the problem better.
+            </FormDescription>
+             <Card className="mt-2 p-4 flex flex-col sm:flex-row items-center gap-4 bg-muted/50">
+                <Button type="button" variant="outline" className="w-full sm:w-auto">
+                    <Camera className="mr-2 h-4 w-4" /> Take Photo
+                </Button>
+                 <Button type="button" variant="outline" className="w-full sm:w-auto">
+                    <Upload className="mr-2 h-4 w-4" /> Upload from Gallery
+                </Button>
+                <p className="text-xs text-muted-foreground text-center sm:text-left sm:ml-4">
+                    This feature is for demonstration purposes. Photo uploads are not functional yet.
+                </p>
+             </Card>
+        </FormItem>
 
-        {form.formState.isValid && (
-            <Card className="bg-muted/50">
-                <CardHeader><CardTitle className="text-base">Confirm Complaint</CardTitle></CardHeader>
-                <CardContent className="text-sm space-y-2">
-                    <p><strong>Category:</strong> {form.watch('category')}</p>
-                    <p><strong>Description:</strong> {form.watch('description')}</p>
-                    <p><strong>Location:</strong> {form.watch('location.auto')}, {form.watch('location.manual')}</p>
-                    <p><strong>Media:</strong> {imagePreviews.length} file(s) attached</p>
-                </CardContent>
-            </Card>
-        )}
-
-        <Button type="submit" className="w-full" disabled={!form.formState.isValid || isSubmitting}>
-          {isSubmitting ? (
-            <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Submitting...</>
+        <Button type="submit" className="w-full h-12 text-lg" disabled={isPending || !form.formState.isValid}>
+          {isPending ? (
+            <>
+              <Loader2 className="mr-2 h-5 w-5 animate-spin" /> Submitting...
+            </>
           ) : (
-            <><Send className="mr-2 h-4 w-4" />Submit Complaint</>
+            'Submit Complaint'
           )}
         </Button>
       </form>
