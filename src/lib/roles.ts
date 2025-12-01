@@ -1,3 +1,4 @@
+
 import type { LucideIcon } from 'lucide-react';
 import {
   LayoutDashboard,
@@ -46,7 +47,7 @@ export const roles: Record<
       '/operator-profile',
       '/pump-status',
       '/water-level',
-      '/water-quality',
+      '/water-quality-inspection',
       '/leakage-reporting',
       '/maintenance',
       '/atlas',
@@ -89,7 +90,6 @@ export const allNavItems: NavItem[] = [
   { path: '/all-village-pumps', title: 'All Village Pumps', icon: Power, translationKey: 'nav_all_village_pumps'},
   { path: '/all-village-water-levels', title: 'All Village Water Levels', icon: Waves, translationKey: 'nav_all_village_water_levels'},
   { path: '/water-quality-inspection', title: 'Water Quality Inspection', icon: Droplets, translationKey: 'nav_water_quality_inspection' },
-  { path: '/water-quality', title: 'Log Water Quality Test', icon: Droplets, translationKey: 'nav_water_quality' },
   { path: '/leakage-reporting', title: 'Leakage Reporting', icon: ShieldAlert, translationKey: 'nav_leakage_reporting' },
   { path: '/maintenance', title: 'Citizen Complaints', icon: Wrench, translationKey: 'nav_maintenance' },
   { path: '/atlas', title: 'Atlas (GIS)', icon: Map, translationKey: 'nav_atlas' },
@@ -134,7 +134,8 @@ export const getNavItemsForRole = (role: UserRole): NavItem[] => {
         if(role === 'public_user') {
           return item.translationKey === 'nav_public_water_quality';
         } else {
-            return item.translationKey === 'nav_water_quality';
+            // This case should not be hit anymore since the internal page is now /water-quality-inspection
+            return false;
         }
       }
 

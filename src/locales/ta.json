@@ -1,3 +1,4 @@
+
 {
     "welcome_title": "ஜல சுரக்ஷாவுக்கு வரவேற்கிறோம்",
     "app_subtitle": "கிராமப்புற நீர் வழங்கல்",
@@ -34,7 +35,6 @@
     "nav_all_village_pumps": "அனைத்து கிராம பம்புகள்",
     "nav_all_village_water_levels": "அனைத்து கிராம நீர் மட்டங்கள்",
     "nav_water_quality_inspection": "நீர் தர ஆய்வு",
-    "nav_water_quality": "நீர் தர சோதனையை பதிவு செய்யவும்",
     "nav_leakage_reporting": "கசிவு புகாரளித்தல்",
     "nav_maintenance": "குடிமக்கள் புகார்கள்",
     "nav_analysis": "வாராந்திர பகுப்பாய்வு",

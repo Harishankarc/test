@@ -1,3 +1,4 @@
+
 {
     "welcome_title": "ജല സുരക്ഷയിലേക്ക് സ്വാഗതം",
     "app_subtitle": "ഗ്രാമീണ ജലവിതരണം",
@@ -34,7 +35,6 @@
     "nav_all_village_pumps": "എല്ലാ ഗ്രാമ പമ്പുകളും",
     "nav_all_village_water_levels": "എല്ലാ ഗ്രാമ ജലനിരപ്പുകളും",
     "nav_water_quality_inspection": "ജല ഗുണനിലവാര പരിശോധന",
-    "nav_water_quality": "ജല ഗുണനിലവാര പരിശോധന ലോഗ് ചെയ്യുക",
     "nav_leakage_reporting": "ചോർച്ച റിപ്പോർട്ടിംഗ്",
     "nav_maintenance": "പൗരന്മാരുടെ പരാതികൾ",
     "nav_analysis": "പ്രതിവാര വിശകലനം",

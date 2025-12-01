@@ -1,3 +1,4 @@
+
 {
     "welcome_title": "Welcome to Jala Suraksha",
     "app_subtitle": "Rural Water Supply",
@@ -35,7 +36,6 @@
     "nav_all_village_pumps": "All Village Pumps",
     "nav_all_village_water_levels": "All Village Water Levels",
     "nav_water_quality_inspection": "Water Quality Inspection",
-    "nav_water_quality": "Log Water Quality Test",
     "nav_leakage_reporting": "Leakage Reporting",
     "nav_maintenance": "Citizen Complaints",
     "nav_analysis": "Weekly Analysis",
