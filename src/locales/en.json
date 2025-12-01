@@ -44,7 +44,9 @@
     "nav_photo_locator": "Photo Locator",
     "nav_profile": "Profile",
     "nav_public_home": "Home",
-    "nav_public_quality": "Water Quality",
+    "nav_updates": "Community Updates",
     "nav_public_assistant": "Assistant",
-    "nav_issues": "Issues"
+    "nav_complaints": "Complaints"
 }
+
+    

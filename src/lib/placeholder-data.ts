@@ -12,6 +12,12 @@ import {
   ShieldQuestion,
   type LucideProps,
   MessageSquare,
+  Wrench,
+  Lightbulb,
+  Trash2,
+  CircleSlash,
+  Power,
+  CircleAlert,
 } from 'lucide-react';
 
 export type PumpStatus = {
@@ -337,59 +343,86 @@ export const supplyTimingsData: SupplyTiming[] = [
     { area: 'Village Center', time: '5:00 PM - 7:00 PM', status: 'Upcoming' },
 ];
 
-
-export interface PublicIssue {
+export interface CommunityUpdate {
   id: string;
-  userId: string;
   title: string;
-  category: 'Leakage' | 'Pipe Burst' | 'Water Quality' | 'Pump Noise' | 'No Water Supply' | 'Streetlight Out' | 'Garbage Overflow' | 'Blocked Drain' | 'Road Damage' | 'Other';
   description: string;
-  urgency: 'Low' | 'Medium' | 'High';
-  status: 'Pending Review' | 'Approved' | 'Rejected' | 'Assigned' | 'In-Progress' | 'Resolved';
-  submittedAt: string;
-  location: {
-    latitude: number;
-    longitude: number;
-  };
-  manualLocation?: string;
-  mediaUrls?: string[];
+  type: 'Emergency' | 'Supply Timings' | 'Maintenance' | 'Completed Works' | 'General';
+  status: 'Scheduled' | 'In Progress' | 'Completed' | 'Cancelled';
+  isHighPriority: boolean;
+  postedAt: string;
+  imageUrl?: string;
+  authority: string;
+  timeline?: string;
 }
 
-export const initialPublicIssues: PublicIssue[] = [
-    {
-        id: 'ISSUE-001',
-        userId: 'user-123',
-        title: 'Streetlight near temple not working',
-        category: 'Streetlight Out',
-        description: 'The streetlight on the main road near the old temple has been out for 3 days.',
-        urgency: 'Medium',
-        status: 'Pending Review',
-        submittedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
-        location: { latitude: 13.804, longitude: 77.609 },
-        manualLocation: 'Near old temple',
-    },
-    {
-        id: 'ISSUE-002',
-        userId: 'user-123',
-        title: 'Water leakage from main pipe',
-        category: 'Leakage',
-        description: 'There is a constant drip from the large blue pipe running along the canal.',
-        urgency: 'High',
-        status: 'Assigned',
-        submittedAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
-        location: { latitude: 13.805, longitude: 77.612 },
-        manualLocation: 'Along the canal',
-    },
-    {
-        id: 'ISSUE-003',
-        userId: 'user-123',
-        title: 'Garbage not collected',
-        category: 'Garbage Overflow',
-        description: 'The community bin at the market square is overflowing.',
-        urgency: 'Medium',
-        status: 'Resolved',
-        submittedAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(),
-        location: { latitude: 13.802, longitude: 77.615 },
-        manualLocation: 'Market Square',
-    },
+export const communityUpdatesData: CommunityUpdate[] = [
+  {
+    id: 'UPDATE-001',
+    title: 'Emergency Shutdown: Main Pipeline Burst',
+    description: 'A major burst has occurred on the main supply line near the highway. Water supply will be suspended for all areas until further notice. Repair work is underway.',
+    type: 'Emergency',
+    status: 'In Progress',
+    isHighPriority: true,
+    postedAt: new Date(Date.now() - 1 * 60 * 60 * 1000).toISOString(),
+    authority: 'Gram Panchayat Head',
+    timeline: 'Estimated repair time: 8-10 hours'
+  },
+  {
+    id: 'UPDATE-002',
+    title: 'Scheduled Pump Maintenance',
+    description: 'The main pump at the river intake will be offline for scheduled maintenance. Low water pressure may be experienced during this time.',
+    type: 'Maintenance',
+    status: 'Scheduled',
+    isHighPriority: false,
+    postedAt: new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString(),
+    authority: 'VWSC Operator',
+    timeline: 'Today, 2:00 PM - 4:00 PM'
+  },
+  {
+    id: 'UPDATE-003',
+    title: 'Water Tanker Supply for Hamlet 4',
+    description: 'Due to ongoing repairs, a water tanker will be available at the Hamlet 4 community hall to provide drinking water.',
+    type: 'Supply Timings',
+    status: 'In Progress',
+    isHighPriority: false,
+    postedAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
+    authority: 'Gram Panchayat',
+    timeline: 'Available from 11:00 AM onwards'
+  },
+  {
+    id: 'UPDATE-004',
+    title: 'Leak Repair Completed at Temple Street',
+    description: 'The leakage reported on the Temple Street distribution line has been successfully repaired. Normal supply is restored.',
+    type: 'Completed Works',
+    status: 'Completed',
+    isHighPriority: false,
+    postedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
+    authority: 'VWSC Operator',
+    imageUrl: 'https://picsum.photos/seed/repair/600/400'
+  },
+  {
+    id: 'UPDATE-005',
+    title: 'Annual Overhead Tank Cleaning',
+    description: 'All main overhead tanks (OHTs) will be cleaned tomorrow. Please store sufficient water as there will be no supply in the morning.',
+    type: 'Maintenance',
+    status: 'Scheduled',
+    isHighPriority: false,
+    postedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
+    authority: 'Gram Panchayat Head',
+    timeline: 'Tomorrow, 8:00 AM - 12:00 PM'
+  },
+  {
+    id: 'UPDATE-006',
+    title: 'Rainwater Harvesting Drive',
+    description: 'Join us this Sunday for a community drive on setting up rainwater harvesting systems. Experts will be present to guide.',
+    type: 'General',
+    status: 'Scheduled',
+    isHighPriority: false,
+    postedAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
+    authority: 'Gram Panchayat',
+    timeline: 'This Sunday, 10:00 AM at the Panchayat Office'
+  }
 ];
+
+    

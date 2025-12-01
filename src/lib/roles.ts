@@ -21,6 +21,7 @@ import {
   ClipboardList,
   CheckSquare,
   AlertTriangle,
+  Megaphone,
 } from 'lucide-react';
 
 export type NavItem = {
@@ -74,7 +75,7 @@ export const roles: Record<
   },
   public_user: {
     name: 'Public User',
-    permissions: ['/home', '/assistant', '/profile', '/issues', '/issues/new'],
+    permissions: ['/home', '/updates', '/assistant', '/profile', '/complaints', '/complaints/new'],
   }
 };
 
@@ -96,8 +97,9 @@ export const allNavItems: NavItem[] = [
   { path: '/profile', title: 'Profile', icon: User, translationKey: 'nav_profile' },
   // Public user specific
   { path: '/home', title: 'Home', icon: Home, translationKey: 'nav_public_home' },
+  { path: '/updates', title: 'Community Updates', icon: Megaphone, translationKey: 'nav_updates' },
   { path: '/assistant', title: 'Assistant', icon: Bot, translationKey: 'nav_public_assistant' },
-  { path: '/issues', title: 'Issues', icon: MessageSquare, translationKey: 'nav_issues' },
+  { path: '/complaints', title: 'Complaints', icon: MessageSquare, translationKey: 'nav_complaints' },
 ];
 
 // Updated to filter out the now-removed atlas page for relevant roles
@@ -112,7 +114,7 @@ export const getNavItemsForRole = (role: UserRole): NavItem[] => {
       if (item.path === '/profile') return false;
       
       // Do not show the 'new issue' page in the nav, it's accessed from the issues page
-      if (item.path === '/issues/new') return false;
+      if (item.path === '/complaints/new') return false;
 
       // Always show atlas nav item for roles that should have it
       if(item.path === '/atlas' && ['vwsc', 'gp_head', 'engineer'].includes(role)) {
@@ -121,3 +123,5 @@ export const getNavItemsForRole = (role: UserRole): NavItem[] => {
       return allowedPaths.includes(item.path)
   });
 };
+
+    
