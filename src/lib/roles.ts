@@ -57,7 +57,6 @@ export const roles: Record<
     name: 'Gram Panchayat Head',
     permissions: [
       '/dashboard',
-      '/water-level',
       '/all-village-pumps',
       '/water-quality',
       '/maintenance',
@@ -81,7 +80,7 @@ export const roles: Record<
 export const allNavItems: NavItem[] = [
   { path: '/dashboard', title: 'Dashboard', icon: LayoutDashboard, translationKey: 'nav_dashboard' },
   { path: '/operator-profile', title: 'Operator Profile', icon: Settings, translationKey: 'nav_operator_profile' },
-  { path: '/pump-status', title: 'Pump Status', icon: Power, translationKey: 'nav_pump_status' },
+  { path: '/pump-status', title: 'All Pump Status', icon: Power, translationKey: 'nav_pump_status' },
   { path: '/water-level', title: 'Water Level', icon: Waves, translationKey: 'nav_water_level' },
   { path: '/all-village-pumps', title: 'All Village Pumps', icon: Power, translationKey: 'nav_all_village_pumps'},
   { path: '/water-quality', title: 'Water Quality', icon: Droplets, translationKey: 'nav_water_quality' },
