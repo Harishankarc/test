@@ -57,7 +57,6 @@ export const roles: Record<
     name: 'Gram Panchayat Head',
     permissions: [
       '/dashboard',
-      '/pump-status',
       '/water-level',
       '/water-quality',
       '/maintenance',
