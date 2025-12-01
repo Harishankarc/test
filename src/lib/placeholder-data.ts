@@ -22,17 +22,15 @@ export type AllVillagePumpStatus = {
   villageName: string;
   pumpId: string;
   status: 'Running' | 'Off' | 'Fault';
-  voltage: number;
-  current: number;
 };
 
 export const allVillagePumpsData: AllVillagePumpStatus[] = [
-    { villageName: 'Lepakshi', pumpId: 'PMP-LPK-01', status: 'Running', voltage: 418, current: 22 },
-    { villageName: 'Lepakshi', pumpId: 'PMP-LPK-02', status: 'Off', voltage: 0, current: 0 },
-    { villageName: 'Kothapatnam', pumpId: 'PMP-KTP-01', status: 'Running', voltage: 412, current: 19 },
-    { villageName: 'Kothapatnam', pumpId: 'PMP-KTP-02', status: 'Fault', voltage: 375, current: 14 },
-    { villageName: 'Chettipalayam', pumpId: 'PMP-CTP-01', status: 'Off', voltage: 0, current: 0 },
-    { villageName: 'Melur', pumpId: 'PMP-MEL-01', status: 'Running', voltage: 420, current: 23 },
+    { villageName: 'Lepakshi', pumpId: 'PMP-LPK-01', status: 'Running' },
+    { villageName: 'Lepakshi', pumpId: 'PMP-LPK-02', status: 'Off' },
+    { villageName: 'Kothapatnam', pumpId: 'PMP-KTP-01', status: 'Running' },
+    { villageName: 'Kothapatnam', pumpId: 'PMP-KTP-02', status: 'Fault' },
+    { villageName: 'Chettipalayam', pumpId: 'PMP-CTP-01', status: 'Off' },
+    { villageName: 'Melur', pumpId: 'PMP-MEL-01', status: 'Running' },
 ];
 
 export type WaterLevel = {
@@ -47,6 +45,20 @@ export const waterLevelData: WaterLevel[] = [
     { id: 'TNK-01', location: 'Main OHT', level: 75, capacity: 50000, lastUpdated: '10 mins ago' },
     { id: 'TNK-02', location: 'Hamlet 1 OHT', level: 90, capacity: 20000, lastUpdated: '5 mins ago' },
     { id: 'TNK-03', location: 'School Reservoir', level: 40, capacity: 10000, lastUpdated: '1 hour ago' },
+];
+
+export type AllVillageWaterLevel = {
+    villageName: string;
+    tankId: string;
+    level: number; // percentage
+};
+
+export const allVillageWaterLevelsData: AllVillageWaterLevel[] = [
+    { villageName: 'Lepakshi', tankId: 'OHT-LPK-01', level: 85 },
+    { villageName: 'Kothapatnam', tankId: 'OHT-KTP-01', level: 60 },
+    { villageName: 'Chettipalayam', tankId: 'OHT-CTP-01', level: 95 },
+    { villageName: 'Melur', tankId: 'OHT-MEL-01', level: 70 },
+    { villageName: 'Kunuthuru', tankId: 'OHT-KNT-01', level: 50 },
 ];
 
 export type MaintenanceTask = {
