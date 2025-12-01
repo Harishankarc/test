@@ -1,7 +1,7 @@
 
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Card,
   CardContent,
@@ -10,7 +10,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Download, FileText } from 'lucide-react';
+import { Download, FileText, FilePlus, Loader2 } from 'lucide-react';
 import {
   Table,
   TableBody,
@@ -19,6 +19,11 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { getUserRole } from '@/lib/auth';
+import type { UserRole } from '@/lib/roles';
+import { Textarea } from '@/components/ui/textarea';
+import { Input } from '@/components/ui/input';
+import { useToast } from '@/hooks/use-toast';
 
 const monthlyReports = [
   {
@@ -42,8 +47,64 @@ const monthlyReports = [
 ];
 
 export default function ReportsPage() {
+  const [userRole, setUserRole] = useState<UserRole | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const { toast } = useToast();
+
+  useEffect(() => {
+    const fetchRole = async () => {
+      const role = await getUserRole();
+      setUserRole(role);
+    };
+    fetchRole();
+  }, []);
+
+  const handleSaveDocument = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setIsSaving(true);
+    // Simulate saving document
+    setTimeout(() => {
+        setIsSaving(false);
+        toast({
+            title: 'Document Saved',
+            description: 'Your report has been saved successfully.',
+        });
+        // Here you would typically clear the form
+    }, 1500);
+  }
+
   return (
     <div className="space-y-6">
+      {userRole === 'vwsc' && (
+        <Card>
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                    <FilePlus className="h-6 w-6 text-primary" />
+                    Create New Report/Document
+                </CardTitle>
+                <CardDescription>
+                    Use this section to write and save official documents or daily reports.
+                </CardDescription>
+            </CardHeader>
+            <CardContent>
+                <form onSubmit={handleSaveDocument} className="space-y-4">
+                    <Input placeholder="Document Title" required />
+                    <Textarea placeholder="Start writing your report here..." rows={10} required />
+                    <Button type="submit" disabled={isSaving}>
+                        {isSaving ? (
+                            <>
+                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                Saving...
+                            </>
+                        ) : (
+                            'Save Document'
+                        )}
+                    </Button>
+                </form>
+            </CardContent>
+        </Card>
+      )}
+
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
