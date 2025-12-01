@@ -74,7 +74,7 @@ export const roles: Record<
   },
   public_user: {
     name: 'Public User',
-    permissions: ['/home', '/assistant', '/profile'],
+    permissions: ['/home', '/assistant', '/profile', '/issues'],
   }
 };
 
@@ -97,6 +97,7 @@ export const allNavItems: NavItem[] = [
   // Public user specific
   { path: '/home', title: 'Home', icon: Home, translationKey: 'nav_public_home' },
   { path: '/assistant', title: 'Assistant', icon: Bot, translationKey: 'nav_public_assistant' },
+  { path: '/issues', title: 'Issues', icon: MessageSquare, translationKey: 'nav_issues' },
 ];
 
 // Updated to filter out the now-removed atlas page for relevant roles

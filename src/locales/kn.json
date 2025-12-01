@@ -10,7 +10,7 @@
     "engineer_name": "ಬ್ಲಾಕ್/ಜಿಲ್ಲಾ ఇంజనీర్",
     "engineer_desc": "ಬ್ಲಾಕ್/ಜಿಲ್ಲಾ ఇంజనీర్ ಆಗಿ ಸೈನ್ ಇನ್ ಮಾಡಲು ಕ್ಲಿಕ್ ಮಾಡಿ.",
     "public_user_name": "ಸಾರ್ವಜನಿಕ ಬಳಕೆದಾರ",
-    "public_user_desc": "ಸಾರ್vಜನಿಕ ಬಳಕೆದಾರರಾಗಿ ಸೈನ್ ಇన్ ಮಾಡಲು ಕ್ಲಿಕ್ ಮಾಡಿ.",
+    "public_user_desc": "ಸಾರ್vಜನಿಕ ಬಳಕೆದಾರರಾಗಿ ಸೈನ್ ಇನ್ ಮಾಡಲು ಕ್ಲಿಕ್ ಮಾಡಿ.",
     "back_button": "ಹಿಂದಕ್ಕೆ",
     "sign_in_as": "ಆಗಿ సైన్ ఇన్ చేయండి",
     "username_label": "ಬಳಕೆದಾರಹೆಸರು",
@@ -43,5 +43,6 @@
     "nav_photo_locator": "ಫೋಟೋ ಲൊಕೇಟರ್",
     "nav_public_home": "ಮುಖ್ಯ පිටුව",
     "nav_public_quality": "ನೀರಿನ গুণಮಟ್ಟ",
-    "nav_public_assistant": "ಸಹಾಯಕ"
+    "nav_public_assistant": "ಸಹಾಯಕ",
+    "nav_issues": "ಸಮಸ್ಯೆಗಳು"
 }

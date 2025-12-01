@@ -45,5 +45,6 @@
     "nav_profile": "Profile",
     "nav_public_home": "Home",
     "nav_public_quality": "Water Quality",
-    "nav_public_assistant": "Assistant"
+    "nav_public_assistant": "Assistant",
+    "nav_issues": "Issues"
 }
