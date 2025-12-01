@@ -12,6 +12,7 @@ import {
   HelpCircle,
   ShieldQuestion,
   type LucideProps,
+  MessageSquare,
 } from 'lucide-react';
 
 export type PumpStatus = {
@@ -335,4 +336,32 @@ export const supplyTimingsData: SupplyTiming[] = [
     { area: 'Hamlet 1, 2', time: '6:00 AM - 8:00 AM', status: 'Completed' },
     { area: 'Hamlet 3, 4', time: '8:30 AM - 10:30 AM', status: 'Ongoing' },
     { area: 'Village Center', time: '5:00 PM - 7:00 PM', status: 'Upcoming' },
+];
+
+export type PublicComplaint = {
+    id: string;
+    category: 'No Water Supply' | 'Water Leakage' | 'Pipeline Burst' | 'Low Pressure' | 'Contaminated/Muddy Water' | 'Pump Not Working' | 'Overflow from Tank' | 'Irregular Water Timing' | 'Other';
+    description: string;
+    location: string;
+    status: 'Submitted' | 'Under Review' | 'Assigned' | 'Work In Progress' | 'Completed' | 'Rejected' | 'Delayed';
+    submittedAt: string;
+};
+
+export const publicComplaintData: PublicComplaint[] = [
+    {
+        id: 'C-12345',
+        category: 'Water Leakage',
+        description: 'Water has been leaking from the pipe near the main road for two days.',
+        location: 'Near the bus stop',
+        status: 'Submitted',
+        submittedAt: '2024-08-15T10:00:00Z',
+    },
+    {
+        id: 'C-12344',
+        category: 'No Water Supply',
+        description: 'We have not had any water since yesterday morning.',
+        location: 'Hamlet 2',
+        status: 'Completed',
+        submittedAt: '2024-08-12T08:00:00Z',
+    },
 ];
