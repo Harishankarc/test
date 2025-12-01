@@ -1,4 +1,3 @@
-
 {
     "welcome_title": "జల సురక్షకు స్వాగతం",
     "app_subtitle": "గ్రామీణ నీటి సరఫరా",
@@ -30,7 +29,7 @@
     "logging_out_button": "లాగ్ అవుట్ చేస్తున్నారు...",
     "nav_dashboard": "డాష్‌బోర్డ్",
     "nav_alerts": "హెచ్చరికలు",
-    "nav_pump_status": "పంపు స్థితి",
+    "nav_pump_status": "అన్ని పంపుల స్థితి",
     "nav_water_level": "నీటి మట్టం",
     "nav_water_quality": "నీటి నాణ్యత",
     "nav_leakage_reporting": "లీకేజ్ రిపోర్టింగ్",
