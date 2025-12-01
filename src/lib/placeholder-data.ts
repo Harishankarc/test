@@ -18,6 +18,23 @@ export const pumpStatusData: PumpStatus[] = [
   { id: 'PMP-004', location: 'Borewell 2', status: 'Fault', runningSince: 'N/A', lastLog: '3 hours ago', voltage: 380, current: 15 },
 ];
 
+export type AllVillagePumpStatus = {
+  villageName: string;
+  pumpId: string;
+  status: 'Running' | 'Off' | 'Fault';
+  voltage: number;
+  current: number;
+};
+
+export const allVillagePumpsData: AllVillagePumpStatus[] = [
+    { villageName: 'Lepakshi', pumpId: 'PMP-LPK-01', status: 'Running', voltage: 418, current: 22 },
+    { villageName: 'Lepakshi', pumpId: 'PMP-LPK-02', status: 'Off', voltage: 0, current: 0 },
+    { villageName: 'Kothapatnam', pumpId: 'PMP-KTP-01', status: 'Running', voltage: 412, current: 19 },
+    { villageName: 'Kothapatnam', pumpId: 'PMP-KTP-02', status: 'Fault', voltage: 375, current: 14 },
+    { villageName: 'Chettipalayam', pumpId: 'PMP-CTP-01', status: 'Off', voltage: 0, current: 0 },
+    { villageName: 'Melur', pumpId: 'PMP-MEL-01', status: 'Running', voltage: 420, current: 23 },
+];
+
 export type WaterLevel = {
     id: string;
     location: string;

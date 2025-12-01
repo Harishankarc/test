@@ -1,3 +1,4 @@
+
 {
     "welcome_title": "जल सुरक्षा में आपका स्वागत है",
     "app_subtitle": "ग्रामीण जल आपूर्ति",
@@ -31,6 +32,7 @@
     "nav_alerts": "अलर्ट",
     "nav_pump_status": "सभी पंप स्थिति",
     "nav_water_level": "जल स्तर",
+    "nav_all_village_pumps": "सभी गांव पंप",
     "nav_water_quality": "पानी की गुणवत्ता",
     "nav_leakage_reporting": "रिसाव रिपोर्टिंग",
     "nav_maintenance": "नागरिक शिकायतें",

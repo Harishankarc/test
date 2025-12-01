@@ -58,6 +58,7 @@ export const roles: Record<
     permissions: [
       '/dashboard',
       '/water-level',
+      '/all-village-pumps',
       '/water-quality',
       '/maintenance',
       '/atlas',
@@ -82,6 +83,7 @@ export const allNavItems: NavItem[] = [
   { path: '/operator-profile', title: 'Operator Profile', icon: Settings, translationKey: 'nav_operator_profile' },
   { path: '/pump-status', title: 'Pump Status', icon: Power, translationKey: 'nav_pump_status' },
   { path: '/water-level', title: 'Water Level', icon: Waves, translationKey: 'nav_water_level' },
+  { path: '/all-village-pumps', title: 'All Village Pumps', icon: Power, translationKey: 'nav_all_village_pumps'},
   { path: '/water-quality', title: 'Water Quality', icon: Droplets, translationKey: 'nav_water_quality' },
   { path: '/leakage-reporting', title: 'Leakage Reporting', icon: ShieldAlert, translationKey: 'nav_leakage_reporting' },
   { path: '/maintenance', title: 'Citizen Complaints', icon: Wrench, translationKey: 'nav_maintenance' },

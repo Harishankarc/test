@@ -1,3 +1,4 @@
+
 {
     "welcome_title": "ಜಲ ಸುರಕ್ಷಾಗೆ ಸ್ವಾಗತ",
     "app_subtitle": "ಗ್ರಾమీಣ ನೀರು ಸರಬರಾಜು",
@@ -31,6 +32,7 @@
     "nav_alerts": "ಎಚ್ಚರಿಕೆಗಳು",
     "nav_pump_status": "ಎಲ್ಲಾ ಪಂಪ್ ಸ್ಥಿತಿ",
     "nav_water_level": "ನೀರಿನ ಮಟ್ಟ",
+    "nav_all_village_pumps": "ಎಲ್ಲಾ ಗ್ರಾಮ ಪಂಪ್‌ಗಳು",
     "nav_water_quality": "నీటి నాణ్యత",
     "nav_leakage_reporting": "ಸೋರಿಕೆ ವರದಿ",
     "nav_maintenance": "ನಾಗರಿಕರ ದೂರುಗಳು",
