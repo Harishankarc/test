@@ -1,0 +1,313 @@
+
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "type": "object",
+      "description": "Represents a user's profile in the system.",
+      "properties": {
+        "uid": { "type": "string", "description": "The user's unique ID from Firebase Auth." },
+        "email": { "type": "string", "format": "email", "description": "The user's email address." },
+        "role": { "type": "string", "description": "The user's role.", "enum": ["vwsc", "gp_head", "engineer", "public_user"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Timestamp of when the user was created." }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "OperatorProfile": {
+      "title": "Operator Profile",
+      "type": "object",
+      "description": "Stores pump-specific parameters for an operator.",
+      "properties": {
+        "uid": { "type": "string", "description": "The operator's user ID, matching the one in Auth." },
+        "name": { "type": "string", "description": "The operator's name." },
+        "pumpType": { "type": "string", "description": "The model or type of the pump." },
+        "dischargeRate": { "type": "number", "description": "The pump's discharge rate in Liters per Minute." },
+        "motorHP": { "type": "number", "description": "The pump motor's horsepower." },
+        "tankHeight": { "type": "number", "description": "The total height of the main water tank in meters." },
+        "tankBaseArea": { "type": "number", "description": "The base area of the main water tank in square meters." },
+        "distributionNetworkDetails": { "type": "string", "description": "A brief description of the distribution network." }
+      },
+      "required": ["uid", "name", "pumpType", "dischargeRate", "motorHP", "tankHeight", "tankBaseArea"]
+    },
+    "PumpLog": {
+      "title": "Pump Log",
+      "type": "object",
+      "description": "A record for a single pump ON/OFF session.",
+      "properties": {
+        "onTime": { "type": "string", "format": "date-time" },
+        "offTime": { "type": "string", "format": "date-time" },
+        "durationHours": { "type": "number" },
+        "waterProducedLiters": { "type": "number" },
+        "energyUsedKWh": { "type": "number" },
+        "operatorId": { "type": "string" }
+      },
+      "required": ["onTime", "operatorId"]
+    },
+    "State": {
+      "title": "State",
+      "type": "object",
+      "description": "Represents a state in India.",
+      "properties": {
+        "name": { "type": "string", "description": "Name of the state." }
+      },
+      "required": ["name"]
+    },
+    "District": {
+      "title": "District",
+      "type": "object",
+      "description": "Represents a district within a state.",
+      "properties": {
+        "name": { "type": "string", "description": "Name of the district." }
+      },
+      "required": ["name"]
+    },
+    "Mandal": {
+      "title": "Mandal",
+      "type": "object",
+      "description": "Represents a Mandal/Block within a district.",
+      "properties": {
+        "name": { "type": "string", "description": "Name of the mandal." }
+      },
+      "required": ["name"]
+    },
+    "Panchayat": {
+      "title": "Panchayat",
+      "type": "object",
+      "description": "Represents a Panchayat within a mandal.",
+      "properties": {
+        "name": { "type": "string", "description": "Name of the panchayat." }
+      },
+      "required": ["name"]
+    },
+    "Habitation": {
+      "title": "Habitation",
+      "type": "object",
+      "description": "Represents a habitation/settlement within a Panchayat.",
+      "properties": {
+        "name": { "type": "string", "description": "Name of the habitation." }
+      },
+      "required": ["name"]
+    },
+    "Pipeline": {
+      "title": "Pipeline",
+      "type": "object",
+      "description": "Represents a single water pipeline segment.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "A human-readable name for the pipeline."
+        },
+        "status": {
+          "type": "string",
+          "description": "The current operational status of the pipeline.",
+          "enum": ["working", "attention", "faulty"]
+        },
+        "type": {
+          "type": "string",
+          "description": "The type of pipeline.",
+          "enum": ["main", "distribution", "lateral"]
+        },
+        "lastUpdated": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "details": {
+          "type": "object",
+          "properties": {
+            "lengthKm": { "type": "number" },
+            "flowCapacityMLD": { "type": "number" },
+            "pressure": { "type": "number" }
+          }
+        },
+        "nodes": {
+          "type": "array",
+          "description": "An array of lat/lng coordinates defining the pipeline path.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "latitude": { "type": "number" },
+              "longitude": { "type": "number" }
+            },
+            "required": ["latitude", "longitude"]
+          }
+        }
+      },
+      "required": ["name", "status", "type", "nodes"]
+    },
+    "Marker": {
+      "title": "Marker",
+      "description": "Represents a point of interest on the map, like a pump or valve.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "type": {
+          "type": "string",
+          "enum": ["Overhead Tank", "Pump House", "Valve", "Public Tap", "Leakage", "Alert"]
+        },
+        "location": {
+          "type": "object",
+          "properties": {
+            "latitude": { "type": "number" },
+            "longitude": { "type": "number" }
+          },
+          "required": ["latitude", "longitude"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["operational", "faulty", "maintenance", "reported"]
+        }
+      },
+      "required": ["name", "type", "location"]
+    },
+    "Alert": {
+      "title": "Alert",
+      "description": "Represents a system alert that can be displayed on the map.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "type": {
+          "type": "string",
+          "enum": ["Leakage", "Water Quality", "Pump Fault"]
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["High", "Medium", "Low"]
+        },
+        "location": {
+          "type": "object",
+          "properties": {
+            "latitude": { "type": "number" },
+            "longitude": { "type": "number" }
+          },
+          "required": ["latitude", "longitude"]
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "details": {
+          "type": "object",
+          "description": "A flexible object to store additional details specific to the alert type."
+        }
+      },
+      "required": ["title", "type", "priority", "location", "timestamp"]
+    },
+     "LeakageReport": {
+      "title": "Leakage Report",
+      "description": "A detailed report of a water leakage incident.",
+      "type": "object",
+      "properties": {
+        "operatorId": { "type": "string" },
+        "operatorName": { "type": "string" },
+        "location": {
+          "type": "object",
+          "properties": {
+            "latitude": { "type": "number" },
+            "longitude": { "type": "number" }
+          }
+        },
+        "manualLocationDescription": { "type": "string" },
+        "leakType": { "type": "string", "enum": ["Minor", "Major", "Burst"] },
+        "description": { "type": "string" },
+        "mediaUrls": { "type": "array", "items": { "type": "string", "format": "uri" } },
+        "status": {
+          "type": "string",
+          "enum": ["Pending Approval", "Approved", "Rejected", "In Progress", "Resolved", "Closed", "Rework"]
+        },
+        "reportedAt": { "type": "string", "format": "date-time" },
+        "approvedAt": { "type": "string", "format": "date-time" },
+        "rejectedAt": { "type": "string", "format": "date-time" },
+        "rejectionReason": { "type": "string" },
+        "repairStartedAt": { "type": "string", "format": "date-time" },
+        "repairEndedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["operatorId", "location", "leakType", "description", "status", "reportedAt"]
+    },
+    "PublicComplaint": {
+        "title": "Public Complaint",
+        "description": "A complaint or issue reported by a public user.",
+        "type": "object",
+        "properties": {
+            "userId": { "type": "string", "description": "The anonymous UID of the user who reported the complaint." },
+            "category": { "type": "string", "description": "The category of the complaint." },
+            "description": { "type": "string" },
+            "location": {
+                "type": "object",
+                "properties": {
+                    "auto": { "type": "string", "description": "Automatically detected location (e.g., Village, Mandal)." },
+                    "manual": { "type": "string", "description": "User-provided landmark." }
+                }
+            },
+            "mediaUrls": { "type": "array", "items": { "type": "string", "format": "uri" } },
+            "status": {
+                "type": "string",
+                "enum": ["Submitted", "Under Review", "Assigned", "Work In Progress", "Completed", "Rejected", "Delayed"]
+            },
+            "submittedAt": { "type": "string", "format": "date-time" },
+            "assignedTo": { "type": "string", "description": "UID of the operator/engineer assigned." },
+            "assignedAt": { "type": "string", "format": "date-time" }
+        },
+        "required": ["userId", "category", "description", "location", "status", "submittedAt"]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Collection of user profiles."
+    },
+    "/operatorProfiles/{operatorId}": {
+      "schema": { "$ref": "#/entities/OperatorProfile" },
+      "description": "Collection of operator-specific pump profiles."
+    },
+    "/pumpLogs/{operatorId}/logs/{logId}": {
+      "schema": { "$ref": "#/entities/PumpLog" },
+      "description": "Sub-collection of pump logs for a specific operator."
+    },
+    "/alerts/{alertId}": {
+      "schema": { "$ref": "#/entities/Alert" },
+      "description": "Top-level collection for live system alerts."
+    },
+     "/leakageReports/{reportId}": {
+      "schema": { "$ref": "#/entities/LeakageReport" },
+      "description": "Collection of all leakage reports from all panchayats."
+    },
+     "/publicComplaints/{complaintId}": {
+      "schema": { "$ref": "#/entities/PublicComplaint" },
+      "description": "Collection of complaints submitted by public users."
+    },
+    "/states/{stateId}": {
+      "schema": { "$ref": "#/entities/State" },
+      "description": "Top-level collection for states."
+    },
+    "/states/{stateId}/districts/{districtId}": {
+      "schema": { "$ref": "#/entities/District" },
+      "description": "Sub-collection for districts within a state."
+    },
+    "/states/{stateId}/districts/{districtId}/mandals/{mandalId}": {
+      "schema": { "$ref": "#/entities/Mandal" },
+      "description": "Sub-collection for mandals within a district."
+    },
+    "/states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}": {
+      "schema": { "$ref": "#/entities/Panchayat" },
+      "description": "Sub-collection for panchayats within a mandal."
+    },
+    "/states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}/habitations/{habitationId}": {
+        "schema": { "$ref": "#/entities/Habitation" },
+        "description": "Sub-collection for habitations within a panchayat."
+    },
+    "/states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}/pipelines/{pipelineId}": {
+      "schema": { "$ref": "#/entities/Pipeline" },
+      "description": "Sub-collection for pipelines within a panchayat."
+    },
+    "/states/{stateId}/districts/{districtId}/mandals/{mandalId}/panchayats/{panchayatId}/markers/{markerId}": {
+      "schema": { "$ref": "#/entities/Marker" },
+      "description": "Sub-collection for map markers within a panchayat."
+    }
+  }
+}

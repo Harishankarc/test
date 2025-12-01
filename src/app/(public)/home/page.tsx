@@ -2,7 +2,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { Bot, MessageSquare, Siren, Clock } from "lucide-react";
+import { Bot, MessageSquare, Siren, Clock, AlertTriangle } from "lucide-react";
 import { supplyTimingsData } from "@/lib/placeholder-data";
 import { Badge } from "@/components/ui/badge";
 
@@ -32,9 +32,9 @@ export default function PublicDashboardPage() {
                                 <span>View Alerts</span>
                             </Link>
                         </Button>
-                        <Button asChild variant="outline" className="h-20 flex-col gap-1">
+                        <Button asChild variant="outline" className="h-20 flex-col gap-1 border-primary text-primary hover:bg-primary/5 hover:text-primary">
                             <Link href="/public/complaints">
-                                <MessageSquare className="h-6 w-6" />
+                                <AlertTriangle className="h-6 w-6" />
                                 <span>Report Issue</span>
                             </Link>
                         </Button>

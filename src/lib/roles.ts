@@ -21,6 +21,7 @@ import {
   Settings,
   ClipboardList,
   CheckSquare,
+  AlertTriangle,
 } from 'lucide-react';
 
 export type NavItem = {
@@ -74,7 +75,7 @@ export const roles: Record<
   },
   public_user: {
     name: 'Public User',
-    permissions: ['/home', '/public-alerts', '/public/quality', '/public/complaints', '/assistant', '/profile'],
+    permissions: ['/home', '/public-alerts', '/public/complaints', '/public/complaints/new', '/assistant', '/profile'],
   }
 };
 
@@ -97,8 +98,7 @@ export const allNavItems: NavItem[] = [
   // Public user specific
   { path: '/home', title: 'Home', icon: Home, translationKey: 'nav_public_home' },
   { path: '/public-alerts', title: 'Alerts', icon: Siren, translationKey: 'nav_public_alerts'},
-  { path: '/public/quality', title: 'Water Quality', icon: Droplets, translationKey: 'nav_public_quality' },
-  { path: '/public/complaints', title: 'Complaints', icon: MessageSquare, translationKey: 'nav_public_complaints' },
+  { path: '/public/complaints', title: 'Report Issue', icon: AlertTriangle, translationKey: 'nav_public_complaints' },
   { path: '/assistant', title: 'Assistant', icon: Bot, translationKey: 'nav_public_assistant' },
 ];
 
@@ -111,6 +111,9 @@ export const getNavItemsForRole = (role: UserRole): NavItem[] => {
 
       // Do not show profile link in sidebar, it is in the user dropdown
       if (item.path === '/profile') return false;
+
+      // Do not show the 'new complaint' form in the nav
+      if (item.path === '/public/complaints/new') return false;
 
       // Always show atlas nav item for roles that should have it
       if(item.path === '/atlas' && ['vwsc', 'gp_head', 'engineer'].includes(role)) {

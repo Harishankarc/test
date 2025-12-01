@@ -1,5 +1,18 @@
 
 import type { LeakageReport } from "@/components/dashboard/leakage-report-list";
+import {
+  AlertTriangle,
+  Droplet,
+  PowerOff,
+  Gauge,
+  Clock,
+  Pipeline,
+  Waves,
+  LucideIcon,
+  HelpCircle,
+  ShieldQuestion,
+  type LucideProps,
+} from 'lucide-react';
 
 export type PumpStatus = {
   id: string;
@@ -322,4 +335,62 @@ export const supplyTimingsData: SupplyTiming[] = [
     { area: 'Hamlet 1, 2', time: '6:00 AM - 8:00 AM', status: 'Completed' },
     { area: 'Hamlet 3, 4', time: '8:30 AM - 10:30 AM', status: 'Ongoing' },
     { area: 'Village Center', time: '5:00 PM - 7:00 PM', status: 'Upcoming' },
+];
+
+export type PublicComplaintCategory = {
+  value: string;
+  label: string;
+  icon: React.ForwardRefExoticComponent<Omit<LucideProps, "ref"> & React.RefAttributes<SVGSVGElement>>;
+};
+
+export const publicComplaintCategories: PublicComplaintCategory[] = [
+  { value: 'no-water', label: 'No Water Supply', icon: PowerOff },
+  { value: 'leakage', label: 'Water Leakage', icon: Droplet },
+  { value: 'burst', label: 'Pipeline Burst', icon: Pipeline },
+  { value: 'pressure', label: 'Low Pressure', icon: Gauge },
+  { value: 'contaminated', label: 'Contaminated/Muddy Water', icon: Droplet },
+  { value: 'pump-fault', label: 'Pump Not Working', icon: PowerOff },
+  { value: 'overflow', label: 'Overflow from Tank', icon: Waves },
+  { value: 'timing', label: 'Irregular Water Timing', icon: Clock },
+  { value: 'other', label: 'Other', icon: HelpCircle },
+];
+
+export type PublicComplaint = {
+  id: string;
+  category: PublicComplaintCategory;
+  description: string;
+  location: { auto?: string; manual: string; };
+  media: string[];
+  status: 'Submitted' | 'Under Review' | 'Assigned' | 'Work In Progress' | 'Completed' | 'Rejected' | 'Delayed';
+  submittedAt: string;
+};
+
+export const publicComplaintsData: PublicComplaint[] = [
+  {
+    id: 'COMP-001',
+    category: publicComplaintCategories[1],
+    description: 'There is a small leak near the main road junction. Water is pooling on the road.',
+    location: { auto: 'Kothapatnam, Prakasam', manual: 'Near the banyan tree' },
+    media: [],
+    status: 'Submitted',
+    submittedAt: '2024-08-15T10:00:00Z',
+  },
+  {
+    id: 'COMP-002',
+    category: publicComplaintCategories[4],
+    description: 'The water from the public tap is very muddy and has a bad smell.',
+    location: { auto: 'Kothapatnam, Prakasam', manual: 'Fisherman Colony Public Tap' },
+    media: [],
+    status: 'Assigned',
+    submittedAt: '2024-08-14T14:30:00Z',
+  },
+  {
+    id: 'COMP-003',
+    category: publicComplaintCategories[0],
+    description: 'We have not received any water for the last 2 days.',
+    location: { auto: 'Lepakshi, Anathapuram', manual: 'South Colony, last street' },
+    media: [],
+    status: 'Completed',
+    submittedAt: '2024-08-12T08:00:00Z',
+  },
 ];
