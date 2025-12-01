@@ -19,7 +19,7 @@ export default function LeakageApprovalsPage() {
     // This page now only needs to display the list. The detail page will handle updates.
     
     // For the engineer, we only show reports that need verification or have been sent for rework.
-    const reportsForVerification = reports.filter(r => r.status === 'Resolved' || r_status === 'Rework');
+    const reportsForVerification = reports.filter(r => r.status === 'Resolved' || r.status === 'Rework');
 
     return (
         <div className="space-y-6">
