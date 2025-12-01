@@ -23,6 +23,7 @@ import {
   AlertTriangle,
   Megaphone,
   LifeBuoy,
+  BookOpen,
 } from 'lucide-react';
 
 export type NavItem = {
@@ -76,7 +77,7 @@ export const roles: Record<
   },
   public_user: {
     name: 'Public User',
-    permissions: ['/home', '/updates', '/issues', '/issues/new', '/assistant', '/support', '/support/contact', '/support/faq', '/support/how-to-use', '/support/issue-process', '/profile'],
+    permissions: ['/home', '/updates', '/issues', '/issues/new', '/assistant', '/support', '/support/contact', '/support/faq', '/support/how-to-use', '/support/issue-process', '/profile', '/education'],
   }
 };
 
@@ -102,6 +103,7 @@ export const allNavItems: NavItem[] = [
   { path: '/issues', title: 'Issues', icon: MessageSquare, translationKey: 'nav_issues' },
   { path: '/assistant', title: 'Assistant', icon: Bot, translationKey: 'nav_public_assistant' },
   { path: '/support', title: 'Support & Help', icon: LifeBuoy, translationKey: 'nav_support' },
+  { path: '/education', title: 'Education', icon: BookOpen, translationKey: 'nav_education' },
 ];
 
 // Updated to filter out the now-removed atlas page for relevant roles

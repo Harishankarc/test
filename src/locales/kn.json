@@ -21,7 +21,7 @@
     "signing_in_button": "ಸೈನ್ ಇನ್ ಆಗುತ್ತಿದೆ...",
     "login_success_title": "ಯಶಸ್വി",
     "login_success_desc": "ಆಗಿ ಲಾಗಿನ್ ಮಾಡಲಾಗಿದೆ",
-    "login_failed_title": "ಲಾಗಿನ್ ವಿಫಲವಾಗಿದೆ",
+    "login_failed_title": "ಲಾಗಿన్ ವಿಫಲವಾಗಿದೆ",
     "login_failed_desc": "ಒಂದು ಅപ്രതീക്ഷിത ದೋಷ ಸಂಭವಿಸಿದೆ.",
     "notifications_button": "ಸೂಚನೆಗಳು",
     "profile_button": "ಪ್ರೊಫైల్",
@@ -45,5 +45,6 @@
     "nav_updates": "ಸಮುದಾಯ ನವೀಕರಣಗಳು",
     "nav_issues": "ಸಮಸ್ಯೆಗಳು",
     "nav_public_assistant": "ಸಹಾಯಕ",
-    "nav_support": "ಬೆಂಬಲ"
+    "nav_support": "ಬೆಂಬಲ",
+    "nav_education": "ಶಿಕ್ಷಣ"
 }
