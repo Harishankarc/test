@@ -65,6 +65,7 @@ export type MaintenanceTask = {
     id: string;
     title: string;
     area: string;
+    village: string;
     status: 'Todo' | 'In Progress' | 'Done';
     assignedTo: string;
     reportedOn: string;
@@ -72,10 +73,11 @@ export type MaintenanceTask = {
 }
 
 export const maintenanceTaskData: MaintenanceTask[] = [
-    { id: 'MNT-101', title: 'Leakage near school', area: 'Pipeline D4', status: 'In Progress', assignedTo: 'Ram Singh', reportedOn: '2024-07-28', priority: 'High' },
-    { id: 'MNT-102', title: 'Valve 7 not opening', area: 'Valve Cluster 2', status: 'Todo', assignedTo: 'Unassigned', reportedOn: '2024-07-29', priority: 'Medium' },
-    { id: 'MNT-103', title: 'Pump 2 abnormal noise', area: 'River Intake', status: 'Todo', assignedTo: 'Sita Devi', reportedOn: '2024-07-29', priority: 'High' },
-    { id: 'MNT-104', title: 'Chlorine dosing unit cleaning', area: 'Main OHT', status: 'Done', assignedTo: 'Ram Singh', reportedOn: '2024-07-25', priority: 'Low' },
+    { id: 'MNT-101', title: 'Leakage near school', area: 'Pipeline D4', village: 'Lepakshi', status: 'In Progress', assignedTo: 'Ram Singh', reportedOn: '2024-07-28', priority: 'High' },
+    { id: 'MNT-102', title: 'Valve 7 not opening', area: 'Valve Cluster 2', village: 'Lepakshi', status: 'Todo', assignedTo: 'Unassigned', reportedOn: '2024-07-29', priority: 'Medium' },
+    { id: 'MNT-103', title: 'Pump 2 abnormal noise', area: 'River Intake', village: 'Kothapatnam', status: 'Todo', assignedTo: 'Sita Devi', reportedOn: '2024-07-29', priority: 'High' },
+    { id: 'MNT-104', title: 'Chlorine dosing unit cleaning', area: 'Main OHT', village: 'Kothapatnam', status: 'Done', assignedTo: 'Ram Singh', reportedOn: '2024-07-25', priority: 'Low' },
+    { id: 'MNT-105', title: 'Low pressure at public tap', area: 'Chettipalayam Center', village: 'Chettipalayam', status: 'Todo', assignedTo: 'Unassigned', reportedOn: '2024-07-30', priority: 'Medium' },
 ];
 
 export const weeklySupplyData = [

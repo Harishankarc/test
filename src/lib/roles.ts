@@ -60,6 +60,7 @@ export const roles: Record<
       '/all-village-pumps',
       '/all-village-water-levels',
       '/water-quality',
+      '/maintenance',
       '/atlas',
       '/map',
       '/analysis',
