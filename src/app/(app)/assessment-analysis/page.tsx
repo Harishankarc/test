@@ -58,10 +58,7 @@ export default function AssessmentAnalysisPage() {
                 <CardContent>
                     <form onSubmit={handleSaveDocument} className="space-y-4">
                         <Input placeholder="Document Title" required />
-                        <div className="grid grid-cols-2 gap-4">
-                            <Input placeholder="Assessment Date (e.g., 2024-08-15)" type="date" required />
-                            <Input placeholder="Assessment Month (e.g., August)" required />
-                        </div>
+                        <Input placeholder="Assessment Date (e.g., 2024-08-15)" type="date" required />
                         <Textarea placeholder="Start writing your assessment report here..." rows={10} required />
                         <Button type="submit" disabled={isSaving}>
                             {isSaving ? (
