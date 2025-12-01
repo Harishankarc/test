@@ -1,89 +1,68 @@
+
 'use client';
 
 import React from 'react';
-import { initialPublicIssues, PublicIssue } from '@/lib/placeholder-data';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { formatDistanceToNow } from 'date-fns';
 import {
-  AlertTriangle,
-  Droplet,
-  Power,
-  Wrench,
-  Lightbulb,
-  Trash2,
-  Waves,
-  CircleAlert,
-  CircleSlash,
-  LucideIcon,
-  PowerOff
-} from 'lucide-react';
-import { cn } from '@/lib/utils';
+    Card,
+    CardContent,
+    CardHeader,
+    CardTitle,
+    CardDescription
+} from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { publicIssuesData, PublicIssue } from '@/lib/placeholder-data';
+import { formatDistanceToNow } from 'date-fns';
+import { Clock, CheckCircle, CircleAlert, Wrench, MessageSquare, Repeat } from 'lucide-react';
 
-const categoryIcons: Record<PublicIssue['category'], LucideIcon> = {
-    'Leakage': Waves,
-    'Pipe Burst': AlertTriangle,
-    'Water Quality': Droplet,
-    'Pump Noise': Power,
-    'No Water Supply': PowerOff,
-    'Streetlight Out': Lightbulb,
-    'Garbage Overflow': Trash2,
-    'Blocked Drain': Waves,
-    'Road Damage': Wrench,
-    'Other': CircleAlert,
-};
+const statusConfig = {
+    'Pending Review': { variant: 'default', icon: Clock, label: 'Pending Review' },
+    'Approved': { variant: 'secondary', icon: CheckCircle, label: 'Approved' },
+    'Rejected': { variant: 'destructive', icon: CircleAlert, label: 'Rejected' },
+    'Assigned': { variant: 'default', icon: Wrench, label: 'Assigned' },
+    'In-Progress': { variant: 'default', icon: Wrench, label: 'In Progress' },
+    'Resolved': { variant: 'outline', icon: CheckCircle, label: 'Resolved' },
+} as const;
 
-const statusVariant: Record<PublicIssue['status'], 'default' | 'secondary' | 'destructive' | 'outline'> = {
-    'Pending Review': 'default',
-    'Approved': 'secondary',
-    'Rejected': 'destructive',
-    'Assigned': 'secondary',
-    'In-Progress': 'secondary',
-    'Resolved': 'outline',
-};
-
-const IssueCard = ({ issue }: { issue: PublicIssue }) => {
-    const Icon = categoryIcons[issue.category] || CircleAlert;
-
+function IssueCard({ issue }: { issue: PublicIssue }) {
+    const config = statusConfig[issue.status];
     return (
-        <Card className="hover:border-primary/50 transition-colors">
-            <CardHeader className="flex-row items-start gap-4 space-y-0 pb-3">
-                 <div className="bg-muted p-3 rounded-full">
-                    <Icon className="h-5 w-5 text-muted-foreground" />
+        <Card className="hover:border-primary transition-all">
+            <CardHeader className="pb-4">
+                <div className="flex justify-between items-start gap-4">
+                    <CardTitle className="text-md">{issue.title}</CardTitle>
+                    <Badge variant={config.variant} className="whitespace-nowrap flex-shrink-0">{config.label}</Badge>
                 </div>
-                <div className="flex-1">
-                     <div className="flex justify-between items-center mb-1">
-                        <CardTitle className="text-md font-semibold">{issue.title}</CardTitle>
-                        <Badge variant={statusVariant[issue.status]}>{issue.status}</Badge>
-                    </div>
-                    <CardDescription className="text-xs">
-                        {issue.category} &middot; Reported {formatDistanceToNow(new Date(issue.submittedAt), { addSuffix: true })}
-                    </CardDescription>
-                </div>
+                <CardDescription>
+                    Reported {formatDistanceToNow(new Date(issue.submittedAt), { addSuffix: true })}
+                </CardDescription>
             </CardHeader>
+            <CardContent>
+                <p className="text-sm text-muted-foreground line-clamp-2">
+                    {issue.description}
+                </p>
+            </CardContent>
         </Card>
     );
-};
-
+}
 
 export function IssueList() {
-    const [issues] = React.useState<PublicIssue[]>(initialPublicIssues);
-    
+    const [issues, setIssues] = React.useState<PublicIssue[]>(publicIssuesData);
+
     if (issues.length === 0) {
         return (
-            <div className="h-48 flex flex-col items-center justify-center rounded-lg border-2 border-dashed">
-                <p className="text-muted-foreground">You haven't reported any issues yet.</p>
+            <div className="h-48 flex flex-col items-center justify-center rounded-lg border border-dashed p-8 text-center">
+                <MessageSquare className="h-12 w-12 text-muted-foreground" />
+                <p className="mt-4 text-sm font-medium text-muted-foreground">You haven't reported any issues yet.</p>
+                <p className="text-xs text-muted-foreground">Click "Raise New Issue" to get started.</p>
             </div>
         );
     }
     
     return (
-        <div className="space-y-3">
-            {issues.map((issue) => (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {issues.map(issue => (
                 <IssueCard key={issue.id} issue={issue} />
             ))}
         </div>
     );
 }
-
-    
