@@ -8,7 +8,7 @@
     "gp_head_name": "ಗ್ರಾಮ ಪಂಚಾಯತ್ ಮುಖ್ಯಸ್ಥ",
     "gp_head_desc": "ಗ್ರಾಮ ಪಂಚಾಯತ್ ಮುಖ್ಯಸ್ಥರಾಗಿ ಸೈನ್ ಇನ್ ಮಾಡಲು ಕ್ಲಿಕ್ ಮಾಡಿ.",
     "engineer_name": "ಬ್ಲಾಕ್/ಜಿಲ್ಲಾ ఇంజనీర్",
-    "engineer_desc": "ಬ್ಲಾಕ್/ಜಿಲ್ಲಾ ఇంజనీర్ ಆಗಿ ಸೈನ್ ಇನ್ ಮಾಡಲು ಕ್ಲಿಕ್ ಮಾಡಿ.",
+    "engineer_desc": "ಬ್ಲಾಕ್/ಜಿಲ್ಲಾ ఇంజనీర్ ಆಗಿ ಸೈನ್ ಇన్ ಮಾಡಲು ಕ್ಲಿಕ್ ಮಾಡಿ.",
     "public_user_name": "ಸಾರ್ವಜನಿಕ ಬಳಕೆದಾರ",
     "public_user_desc": "ಸಾರ್vಜನಿಕ ಬಳಕೆದಾರರಾಗಿ ಸೈನ್ ಇನ್ ಮಾಡಲು ಕ್ಲಿಕ್ ಮಾಡಿ.",
     "back_button": "ಹಿಂದಕ್ಕೆ",
@@ -42,7 +42,6 @@
     "nav_map": "ಪೂರ್ಣಪರದೆ ನಕ್ಷೆ",
     "nav_photo_locator": "ಫೋಟೋ ಲൊಕೇಟರ್",
     "nav_public_home": "ಮುಖ್ಯ පිටුව",
-    "nav_public_alerts": "ಎಚ್ಚರಿಕೆಗಳು",
     "nav_public_quality": "ನೀರಿನ গুণಮಟ್ಟ",
     "nav_public_complaints": "ದೂರುಗಳು",
     "nav_public_assistant": "ಸಹಾಯಕ"

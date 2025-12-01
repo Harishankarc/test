@@ -26,9 +26,9 @@ export default function PublicDashboardPage() {
                     </p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <Button asChild variant="outline" className="h-20 flex-col gap-1">
-                            <Link href="/public-alerts">
-                                <Siren className="h-6 w-6" />
-                                <span>View Alerts</span>
+                            <Link href="/public/complaints">
+                                <MessageSquare className="h-6 w-6" />
+                                <span>Report a Complaint</span>
                             </Link>
                         </Button>
                         <Button asChild variant="default" className="h-20 flex-col gap-1">
