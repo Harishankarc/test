@@ -64,6 +64,7 @@ export const roles: Record<
       '/all-village-pumps',
       '/all-village-water-levels',
       '/water-quality-inspection',
+      '/leakage-approvals',
       '/atlas',
       '/map',
       '/analysis',
@@ -74,7 +75,7 @@ export const roles: Record<
   },
   engineer: {
     name: 'Block/District Engineer',
-    permissions: ['/dashboard', '/atlas', '/map', '/alerts', '/analysis', '/photo-locator', '/profile'],
+    permissions: ['/dashboard', '/atlas', '/map', '/alerts', '/analysis', '/photo-locator', '/profile', '/leakage-approvals'],
   },
   public_user: {
     name: 'Public User',
@@ -91,6 +92,7 @@ export const allNavItems: NavItem[] = [
   { path: '/all-village-water-levels', title: 'All Village Water Levels', icon: Waves, translationKey: 'nav_all_village_water_levels'},
   { path: '/water-quality-inspection', title: 'Water Quality Inspection', icon: Droplets, translationKey: 'nav_water_quality_inspection' },
   { path: '/leakage-reporting', title: 'Leakage Reporting', icon: ShieldAlert, translationKey: 'nav_leakage_reporting' },
+  { path: '/leakage-approvals', title: 'Work Verification', icon: CheckSquare, translationKey: 'nav_work_verification' },
   { path: '/maintenance', title: 'Citizen Complaints', icon: Wrench, translationKey: 'nav_maintenance' },
   { path: '/atlas', title: 'Atlas (GIS)', icon: Map, translationKey: 'nav_atlas' },
   { path: '/map', title: 'Fullscreen Map', icon: Map, translationKey: 'nav_map' },
