@@ -23,19 +23,13 @@ export default function PublicDashboardPage() {
                 </CardHeader>
                 <CardContent>
                     <p className="mb-6 text-muted-foreground">
-                        Here you can find important alerts, check water quality, report issues, and talk to our AI assistant.
+                        Here you can find important alerts, check water quality, and talk to our AI assistant.
                     </p>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <Button asChild variant="outline" className="h-20 flex-col gap-1">
                             <Link href="/public-alerts">
                                 <Siren className="h-6 w-6" />
                                 <span>View Alerts</span>
-                            </Link>
-                        </Button>
-                        <Button asChild variant="outline" className="h-20 flex-col gap-1 border-primary text-primary hover:bg-primary/5 hover:text-primary">
-                            <Link href="/public/complaints">
-                                <AlertTriangle className="h-6 w-6" />
-                                <span>Report Issue</span>
                             </Link>
                         </Button>
                         <Button asChild variant="default" className="h-20 flex-col gap-1">

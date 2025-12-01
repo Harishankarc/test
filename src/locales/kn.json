@@ -7,7 +7,7 @@
     "vwsc_name": "VWSC ಸದಸ್ಯ / ಆಪರೇಟರ್",
     "vwsc_desc": "VWSC ಸದಸ್ಯ / ಆಪರೇಟರ್ ಆಗಿ ಸೈನ್ ಇನ್ ಮಾಡಲು ಕ್ಲಿಕ್ ಮಾಡಿ.",
     "gp_head_name": "ಗ್ರಾಮ ಪಂಚಾಯತ್ ಮುಖ್ಯಸ್ಥ",
-    "gp_head_desc": "ಗ್ರಾಮ ಪಂಚಾಯತ್ ಮುಖ್ಯಸ್ಥರಾಗಿ ಸೈನ್ ಇನ್ ಮಾಡಲು ಕ್ಲಿಕ್ ಮಾಡಿ.",
+    "gp_head_desc": "ಗ್ರಾಮ ಪಂಚಾಯತ್ ಮುಖ್ಯಸ್ಥರಾಗಿ ಸೈನ್ ಇన్ ಮಾಡಲು ಕ್ಲಿಕ್ ಮಾಡಿ.",
     "engineer_name": "ಬ್ಲಾಕ್/ಜಿಲ್ಲಾ ఇంజనీర్",
     "engineer_desc": "ಬ್ಲಾಕ್/ಜಿಲ್ಲಾ ఇంజనీర్ ಆಗಿ ಸೈನ್ ಇನ್ ಮಾಡಲು ಕ್ಲಿಕ್ ಮಾಡಿ.",
     "public_user_name": "ಸಾರ್ವಜನಿಕ ಬಳಕೆದಾರ",
@@ -25,7 +25,7 @@
     "login_failed_title": "ಲಾಗಿನ್ ವಿಫಲವಾಗಿದೆ",
     "login_failed_desc": "ಒಂದು ಅപ്രതീക്ഷിത ದೋಷ ಸಂಭವಿಸಿದೆ.",
     "notifications_button": "ಸೂಚನೆಗಳು",
-    "profile_button": "ಪ್ರೊಫೈಲ್",
+    "profile_button": "ಪ್ರೊಫైల్",
     "logout_button": "ಲಾಗ್ ಔಟ್",
     "logging_out_button": "ಲಾಗ್ ಔట్ ಆಗುತ್ತಿದೆ...",
     "nav_dashboard": "ಡ್ಯಾഷ്బోర్డ్",
@@ -45,6 +45,5 @@
     "nav_public_home": "ಮುಖ್ಯ පිටුව",
     "nav_public_alerts": "ಎಚ್ಚರಿಕೆಗಳು",
     "nav_public_quality": "ನೀರಿನ গুণಮಟ್ಟ",
-    "nav_public_complaints": "ಸಮಸ್ಯೆಯನ್ನು ವರದಿ ಮಾಡಿ",
     "nav_public_assistant": "ಸಹಾಯಕ"
 }
