@@ -77,7 +77,7 @@ export const roles: Record<
   },
   public_user: {
     name: 'Public User',
-    permissions: ['/home', '/updates', '/issues', '/issues/new', '/assistant', '/support', '/support/contact', '/support/faq', '/support/how-to-use', '/support/issue-process', '/profile', '/education'],
+    permissions: ['/home', '/updates', '/issues', '/issues/new', '/assistant', '/support', '/support/contact', '/support/faq', '/support/how-to-use', '/support/issue-process', '/profile', '/education', '/water-quality', '/water-quality/report'],
   }
 };
 
@@ -101,6 +101,7 @@ export const allNavItems: NavItem[] = [
   { path: '/home', title: 'Home', icon: Home, translationKey: 'nav_public_home' },
   { path: '/updates', title: 'Community Updates', icon: Megaphone, translationKey: 'nav_updates' },
   { path: '/issues', title: 'Issues', icon: MessageSquare, translationKey: 'nav_issues' },
+  { path: '/water-quality', title: 'Water Quality', icon: Droplets, translationKey: 'nav_public_water_quality' },
   { path: '/assistant', title: 'Assistant', icon: Bot, translationKey: 'nav_public_assistant' },
   { path: '/support', title: 'Support & Help', icon: LifeBuoy, translationKey: 'nav_support' },
   { path: '/education', title: 'Education', icon: BookOpen, translationKey: 'nav_education' },
@@ -117,8 +118,8 @@ export const getNavItemsForRole = (role: UserRole): NavItem[] => {
       // Do not show profile link in sidebar, it is in the user dropdown
       if (item.path === '/profile') return false;
       
-      // Do not show the 'new issue' page in the nav, it's accessed from the issues page
-      if (item.path === '/issues/new') return false;
+      // Do not show the 'new issue' or 'report' pages in the nav, they are accessed from other pages
+      if (item.path.endsWith('/new') || item.path.endsWith('/report')) return false;
       
       if (item.path.startsWith('/support/')) return false;
 
@@ -127,6 +128,16 @@ export const getNavItemsForRole = (role: UserRole): NavItem[] => {
       if(item.path === '/atlas' && ['vwsc', 'gp_head', 'engineer'].includes(role)) {
           return true;
       }
+      
+      // Special check to only show the correct water quality link for public vs. other users
+      if (item.path === '/water-quality') {
+        if(role === 'public_user') {
+          return item.translationKey === 'nav_public_water_quality';
+        } else {
+            return item.translationKey === 'nav_water_quality';
+        }
+      }
+
       return allowedPaths.includes(item.path)
   });
 };

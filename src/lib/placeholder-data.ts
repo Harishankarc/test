@@ -425,4 +425,82 @@ export const communityUpdatesData: CommunityUpdate[] = [
   }
 ];
 
-    
+export type PublicIssue = {
+  id: string;
+  userId: string;
+  title: string;
+  category: 'Leakage' | 'Pipe Burst' | 'Water Quality' | 'Pump Noise' | 'No Water Supply' | 'Streetlight Out' | 'Garbage Overflow' | 'Blocked Drain' | 'Road Damage' | 'Other';
+  description: string;
+  urgency: 'Low' | 'Medium' | 'High';
+  status: 'Pending Review' | 'Approved' | 'Rejected' | 'Assigned' | 'In-Progress' | 'Resolved';
+  submittedAt: string; // ISO string
+  location: {
+    latitude: number;
+    longitude: number;
+  };
+  manualLocation: string;
+  mediaUrls: string[];
+};
+
+export const publicIssuesData: PublicIssue[] = [
+  { id: 'ISSUE-001', userId: 'user123', title: 'Streetlight near temple not working', category: 'Streetlight Out', description: 'The streetlight on the main road near the temple has been off for 3 days.', urgency: 'Medium', status: 'Pending Review', submittedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(), location: { latitude: 13.801, longitude: 77.615 }, manualLocation: 'Near the temple', mediaUrls: [] },
+  { id: 'ISSUE-002', userId: 'user456', title: 'Minor leak from public tap', category: 'Leakage', description: 'The public tap in the market square is dripping constantly.', urgency: 'Low', status: 'Assigned', submittedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(), location: { latitude: 13.803, longitude: 77.611 }, manualLocation: 'Market square tap', mediaUrls: [] },
+  { id: 'ISSUE-003', userId: 'user789', title: 'No water supply this morning', category: 'No Water Supply', description: 'We have not received any water today during the scheduled time.', urgency: 'High', status: 'In-Progress', submittedAt: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString(), location: { latitude: 13.798, longitude: 77.613 }, manualLocation: 'South Colony, House 42', mediaUrls: [] },
+  { id: 'ISSUE-004', userId: 'user123', title: 'Garbage not collected', category: 'Garbage Overflow', description: 'The community bin at the end of the street is overflowing.', urgency: 'Medium', status: 'Resolved', submittedAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(), location: { latitude: 13.800, longitude: 77.610 }, manualLocation: 'End of Mill Street', mediaUrls: [] },
+];
+
+
+export type WaterQualityReport = {
+  id: string;
+  type: 'Official Test' | 'Citizen Report';
+  source: string; // "Lab Test", "Field Test Kit", "User Observation"
+  submittedAt: string;
+  status: 'Safe' | 'Warning' | 'Unsafe' | 'Pending Review' | 'Action Taken' | 'Resolved';
+  parameters?: Record<string, string | number | null>;
+  citizenObservation?: {
+    category: string;
+    description: string;
+    mediaUrl?: string;
+  }
+};
+
+export const waterQualityHistoryData: WaterQualityReport[] = [
+  { 
+    id: 'WQ-001', 
+    type: 'Official Test', 
+    source: 'Field Test Kit (Operator)',
+    submittedAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(), 
+    status: 'Safe',
+    parameters: { pH: 7.4, Turbidity: '0.8 NTU', 'Residual Chlorine': '0.5 ppm' }
+  },
+  {
+    id: 'WQ-002',
+    type: 'Citizen Report',
+    source: 'Citizen (user-abc)',
+    submittedAt: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(),
+    status: 'Pending Review',
+    citizenObservation: {
+      category: 'Unusual Colour',
+      description: 'The water from my tap looks slightly yellow this morning.'
+    }
+  },
+   {
+    id: 'WQ-003',
+    type: 'Official Test',
+    source: 'District Lab',
+    submittedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
+    status: 'Safe',
+    parameters: { pH: 7.6, Hardness: '180 mg/L', TDS: '210 mg/L', Iron: '0.1 mg/L', Fluoride: '0.8 mg/L' }
+  },
+  {
+    id: 'WQ-004',
+    type: 'Citizen Report',
+    source: 'Citizen (user-xyz)',
+    submittedAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
+    status: 'Resolved',
+    citizenObservation: {
+      category: 'Foul Smell',
+      description: 'There was a strong bleach-like smell yesterday. It seems okay now.'
+    }
+  }
+];

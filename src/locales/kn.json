@@ -1,7 +1,7 @@
 {
     "welcome_title": "ಜಲ ಸುರಕ್ಷಾಗೆ ಸ್ವಾಗತ",
     "app_subtitle": "ಗ್ರಾಮೀಣ ನೀರು ಸರಬರಾಜು",
-    "select_role_prompt": "ಸೈನ್ ಇన్ ಮಾಡಲು ನಿಮ್ಮ ಪಾತ್ರವನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+    "select_role_prompt": "ಸೈನ್ ಇನ್ ಮಾಡಲು ನಿಮ್ಮ ಪಾತ್ರವನ್ನು ಆಯ್ಕೆಮಾಡಿ",
     "select_language_prompt_multi": "Select your preferred language / உங்கள் விருப்ப மொழியை தேர்ந்தெடுக்கவும் / మీ ఇష్టభాషను ఎంచుకోండి / आपली प्राधान्य भाषा निवडा",
     "vwsc_name": "VWSC ಸದಸ್ಯ / ಆಪರೇಟರ್",
     "vwsc_desc": "VWSC ಸದಸ್ಯ / ಆಪರೇಟರ್ ಆಗಿ ಸೈನ್ ಇನ್ ಮಾಡಲು ಕ್ಲಿಕ್ ಮಾಡಿ.",
@@ -44,6 +44,7 @@
     "nav_public_home": "ಮುಖ್ಯ පිටුව",
     "nav_updates": "ಸಮುದಾಯ ನವೀಕರಣಗಳು",
     "nav_issues": "ಸಮಸ್ಯೆಗಳು",
+    "nav_public_water_quality": "ನೀರಿನ ಗುಣಮಟ್ಟ",
     "nav_public_assistant": "ಸಹಾಯಕ",
     "nav_support": "ಬೆಂಬಲ",
     "nav_education": "ಶಿಕ್ಷಣ"
