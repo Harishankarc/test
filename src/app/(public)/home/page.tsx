@@ -32,10 +32,10 @@ export default function PublicDashboardPage() {
                                 <span>View Alerts</span>
                             </Link>
                         </Button>
-                        <Button asChild variant="outline" className="h-20 flex-col gap-1">
+                        <Button asChild variant="destructive" className="h-20 flex-col gap-1">
                             <Link href="/public/complaints">
-                                <MessageSquare className="h-6 w-6" />
-                                <span>Report Issue</span>
+                                <AlertTriangle className="h-6 w-6" />
+                                <span>Report a Complaint</span>
                             </Link>
                         </Button>
                         <Button asChild variant="default" className="h-20 flex-col gap-1">
