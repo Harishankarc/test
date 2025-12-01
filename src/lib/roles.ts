@@ -74,7 +74,7 @@ export const roles: Record<
   },
   public_user: {
     name: 'Public User',
-    permissions: ['/home', '/public/complaints', '/public/complaints/new', '/assistant', '/profile'],
+    permissions: ['/home', '/assistant', '/profile'],
   }
 };
 
@@ -96,7 +96,6 @@ export const allNavItems: NavItem[] = [
   { path: '/profile', title: 'Profile', icon: User, translationKey: 'nav_profile' },
   // Public user specific
   { path: '/home', title: 'Home', icon: Home, translationKey: 'nav_public_home' },
-  { path: '/public/complaints', title: 'Complaints', icon: MessageSquare, translationKey: 'nav_public_complaints' },
   { path: '/assistant', title: 'Assistant', icon: Bot, translationKey: 'nav_public_assistant' },
 ];
 

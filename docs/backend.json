@@ -221,20 +221,6 @@
         "repairEndedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["operatorId", "location", "leakType", "description", "status", "reportedAt"]
-    },
-    "PublicComplaint": {
-        "title": "Public Complaint",
-        "description": "A complaint submitted by a public user.",
-        "type": "object",
-        "properties": {
-            "userId": { "type": "string" },
-            "category": { "type": "string" },
-            "description": { "type": "string" },
-            "location": { "type": "string" },
-            "status": { "type": "string", "enum": ["Submitted", "Under Review", "Assigned", "Work In Progress", "Completed", "Rejected", "Delayed"] },
-            "submittedAt": { "type": "string", "format": "date-time" }
-        },
-        "required": ["userId", "category", "description", "location", "status", "submittedAt"]
     }
   },
   "auth": {
@@ -263,10 +249,6 @@
      "/leakageReports/{reportId}": {
       "schema": { "$ref": "#/entities/LeakageReport" },
       "description": "Collection of all leakage reports from all panchayats."
-    },
-    "/publicComplaints/{complaintId}": {
-      "schema": { "$ref": "#/entities/PublicComplaint" },
-      "description": "Collection of complaints submitted by public users."
     },
     "/states/{stateId}": {
       "schema": { "$ref": "#/entities/State" },

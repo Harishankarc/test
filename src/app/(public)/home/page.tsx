@@ -24,13 +24,7 @@ export default function PublicDashboardPage() {
                     <p className="mb-6 text-muted-foreground">
                         Here you can find important alerts, report issues, and talk to our AI assistant.
                     </p>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <Button asChild variant="outline" className="h-20 flex-col gap-1">
-                            <Link href="/public/complaints">
-                                <MessageSquare className="h-6 w-6" />
-                                <span>Report a Complaint</span>
-                            </Link>
-                        </Button>
+                    <div className="grid grid-cols-1 gap-4">
                         <Button asChild variant="default" className="h-20 flex-col gap-1">
                             <Link href="/assistant">
                                 <Bot className="h-6 w-6" />
