@@ -152,4 +152,3 @@ export const getNavItemsForRole = (role: UserRole): NavItem[] => {
       return allowedPaths.includes(item.path)
   });
 };
-
