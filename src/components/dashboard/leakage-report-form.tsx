@@ -97,16 +97,20 @@ export function LeakageReportForm({ onSubmit }: LeakageReportFormProps) {
         <FormItem>
             <FormLabel>GPS Location</FormLabel>
             <div className="flex items-center gap-2">
-                <Input 
-                    value={form.getValues('location.latitude') !== 0 ? `${form.getValues('location.latitude').toFixed(5)}, ${form.getValues('location.longitude').toFixed(5)}` : 'No location captured'} 
+                 <Input 
+                    value={
+                        isGettingLocation 
+                        ? 'Capturing location...' 
+                        : form.getValues('location.latitude') !== 0 
+                            ? `${form.getValues('location.latitude').toFixed(5)}, ${form.getValues('location.longitude').toFixed(5)}` 
+                            : 'No location captured'
+                    } 
                     readOnly 
                     className="bg-muted"
                 />
-                <Button type="button" variant="outline" size="icon" onClick={handleGetLocation} disabled={isGettingLocation}>
-                    {isGettingLocation ? <Loader2 className="animate-spin" /> : <LocateFixed />}
-                </Button>
+                {isGettingLocation && <Loader2 className="animate-spin" />}
             </div>
-            <FormDescription>Click the button to capture your current GPS coordinates.</FormDescription>
+            <FormDescription>Your current GPS coordinates are captured automatically.</FormDescription>
         </FormItem>
         
         <FormField control={form.control} name="leakType" render={({ field }) => (
