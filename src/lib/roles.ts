@@ -48,7 +48,6 @@ export const roles: Record<
       '/pump-status',
       '/water-level',
       '/water-quality-inspection',
-      '/reports',
       '/leakage-reporting',
       '/maintenance',
       '/atlas',
