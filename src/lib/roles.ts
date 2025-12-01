@@ -59,7 +59,6 @@ export const roles: Record<
       '/dashboard',
       '/all-village-pumps',
       '/all-village-water-levels',
-      '/water-quality',
       '/maintenance',
       '/atlas',
       '/map',
@@ -81,7 +80,7 @@ export const roles: Record<
 export const allNavItems: NavItem[] = [
   { path: '/dashboard', title: 'Dashboard', icon: LayoutDashboard, translationKey: 'nav_dashboard' },
   { path: '/operator-profile', title: 'Operator Profile', icon: Settings, translationKey: 'nav_operator_profile' },
-  { path: '/pump-status', title: 'Pump Status', icon: Power, translationKey: 'nav_pump_status' },
+  { path: '/pump-status', title: 'All Pump Status', icon: Power, translationKey: 'nav_pump_status' },
   { path: '/water-level', title: 'Water Level', icon: Waves, translationKey: 'nav_water_level' },
   { path: '/all-village-pumps', title: 'All Village Pumps', icon: Power, translationKey: 'nav_all_village_pumps'},
   { path: '/all-village-water-levels', title: 'All Village Water Levels', icon: Waves, translationKey: 'nav_all_village_water_levels'},
