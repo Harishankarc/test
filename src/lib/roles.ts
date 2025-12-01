@@ -74,7 +74,7 @@ export const roles: Record<
   },
   public_user: {
     name: 'Public User',
-    permissions: ['/home', '/public-alerts', '/assistant', '/profile', '/public/complaints', '/public/complaints/new'],
+    permissions: ['/home', '/public-alerts', '/assistant', '/profile'],
   }
 };
 
@@ -97,7 +97,6 @@ export const allNavItems: NavItem[] = [
   // Public user specific
   { path: '/home', title: 'Home', icon: Home, translationKey: 'nav_public_home' },
   { path: '/public-alerts', title: 'Alerts', icon: Siren, translationKey: 'nav_public_alerts'},
-  { path: '/public/complaints', title: 'Complaints', icon: MessageSquare, translationKey: 'nav_public_complaints'},
   { path: '/assistant', title: 'Assistant', icon: Bot, translationKey: 'nav_public_assistant' },
 ];
 
@@ -107,7 +106,6 @@ export const getNavItemsForRole = (role: UserRole): NavItem[] => {
   return allNavItems.filter((item) => {
       // Hide the fullscreen map link from the sidebar nav itself, but keep the permission
       if (item.path === '/map') return false;
-      if (item.path === '/public/complaints/new') return false;
 
 
       // Do not show profile link in sidebar, it is in the user dropdown
