@@ -3,6 +3,7 @@ export interface Operator {
     name: string;
     contactNumber: string;
     email?: string;
+    role: 'Pump Operator' | 'Field Technician' | 'VWSC Member';
     assignedVillage: string;
     status: 'Active' | 'Inactive';
     completedTasks: number;
@@ -15,6 +16,7 @@ export const operatorData: Operator[] = [
         name: 'Ram Singh',
         contactNumber: '+91 98765 43210',
         email: 'ram.singh@example.com',
+        role: 'Pump Operator',
         assignedVillage: 'Lepakshi',
         status: 'Active',
         completedTasks: 15,
@@ -25,6 +27,7 @@ export const operatorData: Operator[] = [
         name: 'Sita Devi',
         contactNumber: '+91 98765 43211',
         email: 'sita.devi@example.com',
+        role: 'Field Technician',
         assignedVillage: 'Kothapatnam',
         status: 'Active',
         completedTasks: 12,
@@ -34,6 +37,7 @@ export const operatorData: Operator[] = [
         id: 'OP-03',
         name: 'Arjun Kumar',
         contactNumber: '+91 98765 43212',
+        role: 'VWSC Member',
         assignedVillage: 'Chettipalayam',
         status: 'Inactive',
         completedTasks: 25,
@@ -44,6 +48,7 @@ export const operatorData: Operator[] = [
         name: 'Lakshmi Priya',
         contactNumber: '+91 98765 43213',
         email: 'lakshmi.priya@example.com',
+        role: 'Pump Operator',
         assignedVillage: 'Melur',
         status: 'Active',
         completedTasks: 8,

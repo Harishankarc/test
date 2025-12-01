@@ -20,6 +20,7 @@ const formSchema = z.object({
   contactNumber: z.string().regex(/^\+?[1-9]\d{1,14}$/, { message: 'Please enter a valid phone number.' }),
   email: z.string().email({ message: 'Please enter a valid email.' }).optional().or(z.literal('')),
   assignedVillage: z.string().min(1, { message: 'Please select a village.' }),
+  role: z.enum(['Pump Operator', 'Field Technician', 'VWSC Member']),
   status: z.enum(['Active', 'Inactive']),
 });
 
@@ -39,6 +40,7 @@ export default function OperatorEditPage() {
             contactNumber: existingOperator?.contactNumber || '',
             email: existingOperator?.email || '',
             assignedVillage: existingOperator?.assignedVillage || '',
+            role: existingOperator?.role || 'Field Technician',
             status: existingOperator?.status || 'Active',
         },
     });
@@ -99,6 +101,28 @@ export default function OperatorEditPage() {
                                         <Input placeholder="operator@example.com" {...field} />
                                     </FormControl>
                                     <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={form.control}
+                            name="role"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>Work Role</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                    <FormControl>
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Select operator's role" />
+                                    </SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent>
+                                        <SelectItem value="Pump Operator">Pump Operator</SelectItem>
+                                        <SelectItem value="Field Technician">Field Technician</SelectItem>
+                                        <SelectItem value="VWSC Member">VWSC Member</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                                <FormMessage />
                                 </FormItem>
                             )}
                         />

@@ -4,7 +4,7 @@ import React from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Phone, Edit, UserX, CheckCircle, ListTodo } from 'lucide-react';
+import { Phone, Edit, UserX, CheckCircle, ListTodo, UserCog } from 'lucide-react';
 import Link from 'next/link';
 import type { Operator } from '@/lib/operator-data';
 import { Progress } from '../ui/progress';
@@ -33,6 +33,10 @@ export function OperatorCard({ operator }: { operator: Operator }) {
                  <div className="text-sm text-muted-foreground flex items-center gap-2">
                     <Phone className="h-4 w-4" />
                     <span>{operator.contactNumber}</span>
+                </div>
+                 <div className="text-sm text-muted-foreground flex items-center gap-2">
+                    <UserCog className="h-4 w-4" />
+                    <span>{operator.role || 'Operator'}</span>
                 </div>
                 <div>
                     <div className="flex justify-between text-xs text-muted-foreground mb-1">
