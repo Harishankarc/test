@@ -1,3 +1,4 @@
+
 import type { LeakageReport } from "@/components/dashboard/leakage-report-list";
 import {
   AlertTriangle,
@@ -119,8 +120,9 @@ export const leakageReports: LeakageReport[] = [
     leakType: 'Major',
     description: 'Main pipeline to Hamlet B seems to be leaking heavily.',
     mediaUrls: [],
-    status: 'Pending Approval',
-    reportedAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(), // 2 hours ago
+    status: 'Resolved', // Changed to Resolved for verification
+    reportedAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
+    repairEndedAt: new Date(Date.now() - 1 * 60 * 60 * 1000).toISOString(),
   },
   {
     id: 'LEAK-002',
@@ -132,7 +134,7 @@ export const leakageReports: LeakageReport[] = [
     description: 'Small but steady drip from the distribution line joint.',
     mediaUrls: [],
     status: 'Approved',
-    reportedAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(), // 1 day ago
+    reportedAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
     approvedAt: new Date(Date.now() - 22 * 60 * 60 * 1000).toISOString(),
   },
   {
@@ -144,10 +146,11 @@ export const leakageReports: LeakageReport[] = [
     leakType: 'Burst',
     description: 'Pipe has burst at the public tap stand. Water gushing out.',
     mediaUrls: [],
-    status: 'In Progress',
-    reportedAt: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString(), // 4 hours ago
+    status: 'Resolved', // Changed to Resolved for verification
+    reportedAt: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString(),
     approvedAt: new Date(Date.now() - 3.5 * 60 * 60 * 1000).toISOString(),
-    repairStartedAt: new Date(Date.now() - 1 * 60 * 60 * 1000).toISOString(), // 1 hour ago
+    repairStartedAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
+    repairEndedAt: new Date(Date.now() - 30 * 60 * 1000).toISOString(),
   },
   {
     id: 'LEAK-004',
