@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useState } from 'react';
+import React, 'use client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { maintenanceTaskData as initialMaintenanceTaskData, MaintenanceTask } from "@/lib/placeholder-data";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,8 @@ import { Badge } from "@/components/ui/badge";
 import { LogComplaintForm } from '@/components/dashboard/log-complaint-form';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { getUserRole } from '@/lib/auth';
+import type { UserRole } from '@/lib/roles';
 
 const statusVariant = {
   'Todo': 'secondary',
@@ -60,8 +62,17 @@ const KanbanBoard = ({ tasks }: { tasks: MaintenanceTask[] }) => {
 
 
 export default function MaintenancePage() {
-    const [maintenanceTaskData, setMaintenanceTaskData] = useState<MaintenanceTask[]>(initialMaintenanceTaskData);
-    const [isDialogOpen, setIsDialogOpen] = useState(false);
+    const [maintenanceTaskData, setMaintenanceTaskData] = React.useState<MaintenanceTask[]>(initialMaintenanceTaskData);
+    const [isDialogOpen, setIsDialogOpen] = React.useState(false);
+    const [userRole, setUserRole] = React.useState<UserRole | null>(null);
+    
+    React.useEffect(() => {
+        const fetchRole = async () => {
+            const role = await getUserRole();
+            setUserRole(role);
+        }
+        fetchRole();
+    }, []);
     
     const villages = Array.from(new Set(maintenanceTaskData.map(task => task.village)));
 
@@ -80,22 +91,24 @@ export default function MaintenancePage() {
         <div className="space-y-6">
             <div className="flex justify-between items-center">
                 <h1 className="text-2xl font-bold font-headline">Citizen Complaints</h1>
-                <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-                    <DialogTrigger asChild>
-                        <Button>
-                            <PlusCircle className="mr-2 h-4 w-4" /> Log Complaint
-                        </Button>
-                    </DialogTrigger>
-                    <DialogContent>
-                        <DialogHeader>
-                            <DialogTitle>Log a New Complaint or Task</DialogTitle>
-                            <DialogDescription>
-                                Fill out the form below to report an issue or create a new maintenance task.
-                            </DialogDescription>
-                        </DialogHeader>
-                        <LogComplaintForm onSubmit={handleAddTask} />
-                    </DialogContent>
-                </Dialog>
+                {userRole && userRole !== 'gp_head' && (
+                    <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                        <DialogTrigger asChild>
+                            <Button>
+                                <PlusCircle className="mr-2 h-4 w-4" /> Log Complaint
+                            </Button>
+                        </DialogTrigger>
+                        <DialogContent>
+                            <DialogHeader>
+                                <DialogTitle>Log a New Complaint or Task</DialogTitle>
+                                <DialogDescription>
+                                    Fill out the form below to report an issue or create a new maintenance task.
+                                </DialogDescription>
+                            </DialogHeader>
+                            <LogComplaintForm onSubmit={handleAddTask} />
+                        </DialogContent>
+                    </Dialog>
+                )}
             </div>
             
             <Tabs defaultValue={villages[0]} className="w-full">
