@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, 'use client';
+import React from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { maintenanceTaskData as initialMaintenanceTaskData, MaintenanceTask } from "@/lib/placeholder-data";
 import { Button } from "@/components/ui/button";
