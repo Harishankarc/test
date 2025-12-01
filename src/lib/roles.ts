@@ -74,7 +74,7 @@ export const roles: Record<
   },
   public_user: {
     name: 'Public User',
-    permissions: ['/home', '/assistant', '/profile', '/issues'],
+    permissions: ['/home', '/assistant', '/profile', '/issues', '/issues/new'],
   }
 };
 
@@ -110,6 +110,9 @@ export const getNavItemsForRole = (role: UserRole): NavItem[] => {
 
       // Do not show profile link in sidebar, it is in the user dropdown
       if (item.path === '/profile') return false;
+      
+      // Do not show the 'new issue' page in the nav, it's accessed from the issues page
+      if (item.path === '/issues/new') return false;
 
       // Always show atlas nav item for roles that should have it
       if(item.path === '/atlas' && ['vwsc', 'gp_head', 'engineer'].includes(role)) {

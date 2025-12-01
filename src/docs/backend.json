@@ -222,19 +222,29 @@
       },
       "required": ["operatorId", "location", "leakType", "description", "status", "reportedAt"]
     },
-    "PublicComplaint": {
-        "title": "Public Complaint",
-        "description": "A complaint submitted by a public user.",
+    "PublicIssue": {
+        "title": "Public Issue",
+        "description": "A civic issue submitted by a public user.",
         "type": "object",
         "properties": {
             "userId": { "type": "string" },
-            "category": { "type": "string" },
+            "title": { "type": "string" },
+            "category": { "type": "string", "enum": ["Leakage", "Pipe Burst", "Water Quality", "Pump Noise", "No Water Supply", "Streetlight Out", "Garbage Overflow", "Blocked Drain", "Road Damage", "Other"] },
             "description": { "type": "string" },
-            "location": { "type": "string" },
-            "status": { "type": "string", "enum": ["Submitted", "Under Review", "Assigned", "Work In Progress", "Completed", "Rejected", "Delayed"] },
-            "submittedAt": { "type": "string", "format": "date-time" }
+            "urgency": { "type": "string", "enum": ["Low", "Medium", "High"] },
+            "status": { "type": "string", "enum": ["Pending Review", "Approved", "Rejected", "Assigned", "In-Progress", "Resolved"] },
+            "submittedAt": { "type": "string", "format": "date-time" },
+            "location": {
+              "type": "object",
+              "properties": {
+                "latitude": { "type": "number" },
+                "longitude": { "type": "number" }
+              }
+            },
+            "manualLocation": { "type": "string" },
+            "mediaUrls": { "type": "array", "items": { "type": "string", "format": "uri" } }
         },
-        "required": ["userId", "category", "description", "location", "status", "submittedAt"]
+        "required": ["userId", "title", "category", "description", "urgency", "status", "submittedAt", "location"]
     }
   },
   "auth": {
@@ -264,9 +274,9 @@
       "schema": { "$ref": "#/entities/LeakageReport" },
       "description": "Collection of all leakage reports from all panchayats."
     },
-    "/publicComplaints/{complaintId}": {
-      "schema": { "$ref": "#/entities/PublicComplaint" },
-      "description": "Collection of complaints submitted by public users."
+    "/publicIssues/{issueId}": {
+      "schema": { "$ref": "#/entities/PublicIssue" },
+      "description": "Collection of issues submitted by public users."
     },
     "/states/{stateId}": {
       "schema": { "$ref": "#/entities/State" },

@@ -336,3 +336,60 @@ export const supplyTimingsData: SupplyTiming[] = [
     { area: 'Hamlet 3, 4', time: '8:30 AM - 10:30 AM', status: 'Ongoing' },
     { area: 'Village Center', time: '5:00 PM - 7:00 PM', status: 'Upcoming' },
 ];
+
+
+export interface PublicIssue {
+  id: string;
+  userId: string;
+  title: string;
+  category: 'Leakage' | 'Pipe Burst' | 'Water Quality' | 'Pump Noise' | 'No Water Supply' | 'Streetlight Out' | 'Garbage Overflow' | 'Blocked Drain' | 'Road Damage' | 'Other';
+  description: string;
+  urgency: 'Low' | 'Medium' | 'High';
+  status: 'Pending Review' | 'Approved' | 'Rejected' | 'Assigned' | 'In-Progress' | 'Resolved';
+  submittedAt: string;
+  location: {
+    latitude: number;
+    longitude: number;
+  };
+  manualLocation?: string;
+  mediaUrls?: string[];
+}
+
+export const initialPublicIssues: PublicIssue[] = [
+    {
+        id: 'ISSUE-001',
+        userId: 'user-123',
+        title: 'Streetlight near temple not working',
+        category: 'Streetlight Out',
+        description: 'The streetlight on the main road near the old temple has been out for 3 days.',
+        urgency: 'Medium',
+        status: 'Pending Review',
+        submittedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
+        location: { latitude: 13.804, longitude: 77.609 },
+        manualLocation: 'Near old temple',
+    },
+    {
+        id: 'ISSUE-002',
+        userId: 'user-123',
+        title: 'Water leakage from main pipe',
+        category: 'Leakage',
+        description: 'There is a constant drip from the large blue pipe running along the canal.',
+        urgency: 'High',
+        status: 'Assigned',
+        submittedAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
+        location: { latitude: 13.805, longitude: 77.612 },
+        manualLocation: 'Along the canal',
+    },
+    {
+        id: 'ISSUE-003',
+        userId: 'user-123',
+        title: 'Garbage not collected',
+        category: 'Garbage Overflow',
+        description: 'The community bin at the market square is overflowing.',
+        urgency: 'Medium',
+        status: 'Resolved',
+        submittedAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(),
+        location: { latitude: 13.802, longitude: 77.615 },
+        manualLocation: 'Market Square',
+    },
+];
