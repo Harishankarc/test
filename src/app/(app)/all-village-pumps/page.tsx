@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -52,7 +51,6 @@ export default function AllVillagePumpsPage() {
               <TableHead>Village Name</TableHead>
               <TableHead>Pump ID</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead>Current (A)</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -63,7 +61,6 @@ export default function AllVillagePumpsPage() {
                 <TableCell>
                   <Badge variant={getStatusVariant(pump.status)}>{pump.status}</Badge>
                 </TableCell>
-                <TableCell>{pump.current}</TableCell>
               </TableRow>
             ))}
           </TableBody>
